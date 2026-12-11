@@ -1,1 +1,3 @@
-export const schemaTypes = []
+import { guideSection } from "./guideSection";
+
+export const schemaTypes = [guideSection];

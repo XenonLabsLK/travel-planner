@@ -1,0 +1,54 @@
+import Image from "next/image";
+
+interface ArchPhotoFrameProps {
+  src: string;
+  alt: string;
+  leftCaption?: string;
+  rightCaption?: string;
+  showTopAccent?: boolean;
+  className?: string;
+}
+
+export function ArchPhotoFrame({
+  src,
+  alt,
+  leftCaption,
+  rightCaption,
+  showTopAccent = true,
+  className = "",
+}: ArchPhotoFrameProps) {
+  return (
+    <div className={`relative mx-auto w-full max-w-md ${className}`}>
+
+      {/* Top Amber Dot & Vertical Tick */}
+      {showTopAccent && (
+        <div
+          aria-hidden="true"
+          className="relative z-10 mx-auto mb-16 flex flex-col items-center"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+          <span className="h-9 w-px bg-amber/70" />
+        </div>
+      )}
+
+      {/* Arched Photo Container */}
+      <div className="relative z-10 mx-auto aspect-[4/4.7] w-[88%] overflow-hidden rounded-t-full border border-border/70 bg-border/30">
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes="(max-width: 768px) 90vw, 420px"
+          className="object-cover object-top"
+        />
+      </div>
+
+      {/* Bottom Left & Right Captions */}
+      {(leftCaption || rightCaption) && (
+        <div className="relative z-10 mx-auto mt-3 flex w-[88%] items-center justify-between gap-4 font-sans text-[11px] font-medium uppercase tracking-[1.4px]">
+          <span className="text-forest/65">{leftCaption}</span>
+          <span className="text-amber">{rightCaption}</span>
+        </div>
+      )}
+    </div>
+  );
+}

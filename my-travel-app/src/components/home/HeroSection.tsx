@@ -21,7 +21,7 @@ export default function HeroSection() {
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-black/10"
+        className="absolute inset-0 bg-black/30"
       />
 
       {/* Soft Atmospheric Gradient for Readability */}
