@@ -1,11 +1,12 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 @config "../../tailwind.config.js";
 
 :root {
   --background: #F7F4EC;
   --foreground: #233128;
   --forest: #233128;
-  --amber: #C9822F;
+  --amber: #F59E0B;
   --text: #233128;
   --border: #D8D1C3;
 }
