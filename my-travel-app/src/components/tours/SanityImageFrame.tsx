@@ -8,6 +8,7 @@ type SanityImageFrameProps = {
   height: number;
   sizes: string;
   className: string;
+  priority?: boolean;
 };
 
 export function SanityImageFrame({
@@ -16,15 +17,21 @@ export function SanityImageFrame({
   height,
   sizes,
   className,
+  priority = false,
 }: SanityImageFrameProps) {
+  const isAbsolutelyPositioned = className.split(/\s+/).includes("absolute");
+
   return (
-    <div className={`relative overflow-hidden bg-[#E9E5DD] ${className}`}>
+    <div
+      className={`${isAbsolutelyPositioned ? "" : "relative"} overflow-hidden bg-[#E9E5DD] ${className}`}
+    >
       {image?.asset ? (
         <Image
           src={getSanityImageUrl(image, width, height)}
           alt={image.alt}
           fill
           sizes={sizes}
+          priority={priority}
           unoptimized
           placeholder={image.assetData?.metadata?.lqip ? "blur" : "empty"}
           blurDataURL={image.assetData?.metadata?.lqip}

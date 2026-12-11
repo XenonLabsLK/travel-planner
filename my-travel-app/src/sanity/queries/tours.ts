@@ -28,7 +28,15 @@ const tourFields = `
   fromPrice,
   currency,
   "featuredImage": featuredImage { ${imageFields} },
-  "cardImages": cardImages[]{ _key, ${imageFields} },
+  "galleryImages": galleryImages[]{ _key, ${imageFields} },
+  "googleReviewRating": select(
+    defined(googleReviewRating.sourceUrl) && defined(googleReviewRating.asOf) =>
+      googleReviewRating { value, count, sourceUrl, asOf }
+  ),
+  "tripadvisorReviewRating": select(
+    defined(tripadvisorReviewRating.sourceUrl) && defined(tripadvisorReviewRating.asOf) =>
+      tripadvisorReviewRating { value, count, sourceUrl, asOf }
+  ),
   "rating": select(
     defined(rating.sourceUrl) && defined(rating.asOf) => rating { source, value, count, sourceUrl, asOf }
   )
@@ -40,11 +48,17 @@ export const toursLandingPageQuery = `
     _id == "toursLandingPage"
   ][0]{
     "featuredImage": featuredImage { ${imageFields} },
+    featuredTitle,
+    featuredSummary,
     "featuredTour": featuredTour->{ ${tourFields} },
-    "tours": tours[]->{ ${tourFields} },
-    "reviewRating": select(
-      defined(reviewRating.sourceUrl) && defined(reviewRating.asOf) =>
-        reviewRating { source, value, count, sourceUrl, asOf }
+    "tours": array::compact(tours[]->{ ${tourFields} }),
+    "googleReviewRating": select(
+      defined(googleReviewRating.sourceUrl) && defined(googleReviewRating.asOf) =>
+        googleReviewRating { value, count, sourceUrl, asOf }
+    ),
+    "tripadvisorReviewRating": select(
+      defined(tripadvisorReviewRating.sourceUrl) && defined(tripadvisorReviewRating.asOf) =>
+        tripadvisorReviewRating { value, count, sourceUrl, asOf }
     )
   }
 `;
@@ -80,7 +94,9 @@ export type TourCardData = {
   fromPrice: number;
   currency: "USD" | "LKR";
   featuredImage: SanityImageValue | null;
-  cardImages?: Array<SanityImageValue & { _key: string }>;
+  galleryImages?: Array<SanityImageValue & { _key: string }>;
+  googleReviewRating?: ReviewRatingData;
+  tripadvisorReviewRating?: ReviewRatingData;
   rating?: {
     source: "Google" | "Tripadvisor";
     value: number;
@@ -92,15 +108,19 @@ export type TourCardData = {
 
 export type ToursLandingPageData = {
   featuredImage: SanityImageValue | null;
+  featuredTitle?: string | null;
+  featuredSummary?: string | null;
   featuredTour: TourCardData | null;
   tours: TourCardData[];
-  reviewRating?: {
-    source: "Google" | "Tripadvisor";
+  googleReviewRating?: ReviewRatingData;
+  tripadvisorReviewRating?: ReviewRatingData;
+};
+
+export type ReviewRatingData = {
     value: number;
     count: number;
     sourceUrl: string;
     asOf: string;
-  };
 };
 
 export async function getToursLandingPage() {
@@ -110,7 +130,7 @@ export async function getToursLandingPage() {
       toursLandingPageQuery,
       {},
       {
-        next: { revalidate: 3600, tags: ["sanity:tours"] },
+        next: { revalidate: 60, tags: ["sanity:tours"] },
       },
     );
 }

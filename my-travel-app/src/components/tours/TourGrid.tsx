@@ -114,6 +114,18 @@ function TourCardPlaceholder() {
 export function TourGrid({ tours }: TourGridProps) {
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(6);
+  const filters = [
+    { label: "All Tours", value: "all" },
+    ...Array.from(
+      new Set(
+        tours
+          .map((tour) => tour.interestCategory)
+          .filter((category): category is string => Boolean(category)),
+      ),
+    )
+      .sort((first, second) => first.localeCompare(second))
+      .map((category) => ({ label: category, value: category })),
+  ];
   const filteredTours =
     activeFilter === "all"
       ? tours
@@ -143,7 +155,7 @@ export function TourGrid({ tours }: TourGridProps) {
           role="group"
           aria-label="Filter tours"
         >
-          {toursPageCopy.filters.map((filter) => (
+          {filters.map((filter) => (
             <button
               key={filter.value}
               type="button"
