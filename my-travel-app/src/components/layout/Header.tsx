@@ -37,9 +37,7 @@ export default function Header() {
       }`}
     >
       <Container className="pointer-events-auto">
-        <div
-          className="flex items-center justify-between rounded-full border border-white/25 bg-white/50 px-3 py-1.5 shadow-none backdrop-blur-md transition-all duration-300 sm:px-4"
-        >
+        <div className="flex items-center justify-between rounded-full border border-white/25 bg-white/50 px-3 py-1.5 shadow-none backdrop-blur-md transition-all duration-300 sm:px-4">
           {/* Left: Compact Monogram + Brand Name */}
           <Link
             href="/"
@@ -100,12 +98,32 @@ export default function Header() {
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-background transition-colors hover:bg-forest/90 md:hidden motion-safe:animate-[brand-zoom-out_650ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
           >
             {mobileMenuOpen ? (
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             ) : (
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               </svg>
             )}
           </button>
@@ -117,7 +135,10 @@ export default function Header() {
             id="mobile-nav-drawer"
             className="mt-2 rounded-3xl border border-border bg-background/95 p-4 shadow-xl backdrop-blur-lg md:hidden"
           >
-            <nav aria-label="Mobile Navigation" className="flex flex-col gap-1.5">
+            <nav
+              aria-label="Mobile Navigation"
+              className="flex flex-col gap-1.5"
+            >
               {primaryNavLinks.map((link, index) => {
                 const active = isLinkActive(link.href);
 
