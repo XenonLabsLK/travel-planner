@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { heroData } from "@/data/home";
+import { HeroCtaButtons } from "./HeroCtaButtons";
 
 export default function HeroSection() {
   return (
@@ -16,6 +17,11 @@ export default function HeroSection() {
         quality={90}
         sizes="100vw"
         className="object-cover object-[center_24%]"
+      />
+
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-black/10"
       />
 
       {/* Soft Atmospheric Gradient for Readability */}
@@ -36,25 +42,9 @@ export default function HeroSection() {
             {heroData.subheadline}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3.5">
-            <Link
-              href={heroData.primaryCta.href}
-              className="inline-flex items-center gap-2.5 rounded-full bg-amber px-6 py-3 text-sm font-medium text-white shadow-sm transition-all hover:bg-amber/90 active:scale-[0.99]"
-            >
-              <span>{heroData.primaryCta.label}</span>
-              <span aria-hidden="true" className="text-base leading-none">
-                →
-              </span>
-            </Link>
-
-            <Link
-              href={heroData.secondaryCta.href}
-              className="inline-flex items-center justify-center rounded-full border border-white/25 bg-forest/75 px-6 py-3 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-forest/90"
-            >
-              {heroData.secondaryCta.label}
-            </Link>
-          </div>
+        <HeroCtaButtons className="mt-7" />
         </div>
+        
       </Container>
     </section>
   );
