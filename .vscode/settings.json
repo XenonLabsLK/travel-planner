@@ -1,4 +1,5 @@
 {
   "chat.promptFiles": true,
-  "chat.useAgentSkills": true
+  "chat.useAgentSkills": true,
+  "css.lint.unknownAtRules": "ignore"
 }
