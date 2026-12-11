@@ -1,6 +1,37 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+function reviewRatingField(name: string, title: string) {
+  return defineField({
+    name,
+    title,
+    type: 'object',
+    group: 'trust',
+    fields: [
+      defineField({
+        name: 'value',
+        type: 'number',
+        validation: (rule) => rule.required().min(1).max(5),
+      }),
+      defineField({
+        name: 'count',
+        type: 'number',
+        validation: (rule) => rule.required().positive(),
+      }),
+      defineField({
+        name: 'sourceUrl',
+        type: 'url',
+        validation: (rule) => rule.required(),
+      }),
+      defineField({
+        name: 'asOf',
+        type: 'date',
+        validation: (rule) => rule.required(),
+      }),
+    ],
+  })
+}
+
 export const toursLandingPageType = defineType({
   name: 'toursLandingPage',
   title: 'Tours Landing Page',
@@ -17,6 +48,19 @@ export const toursLandingPageType = defineType({
     {name: 'seo', title: 'SEO'},
   ],
   fields: [
+    defineField({
+      name: 'featuredTitle',
+      title: 'Featured Itinerary Title',
+      type: 'string',
+      group: 'hero',
+    }),
+    defineField({
+      name: 'featuredSummary',
+      title: 'Featured Itinerary Summary',
+      type: 'text',
+      group: 'hero',
+      rows: 3,
+    }),
     defineField({
       name: 'featuredImage',
       title: 'Featured Image',
@@ -39,7 +83,6 @@ export const toursLandingPageType = defineType({
       type: 'reference',
       group: 'featured',
       to: [{type: 'tour'}],
-      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'tours',
@@ -47,39 +90,9 @@ export const toursLandingPageType = defineType({
       type: 'array',
       group: 'featured',
       of: [defineArrayMember({type: 'reference', to: [{type: 'tour'}]})],
-      validation: (rule) => rule.required().min(1),
     }),
-    defineField({
-      name: 'reviewRating',
-      type: 'object',
-      group: 'trust',
-      fields: [
-        defineField({
-          name: 'source',
-          type: 'string',
-          options: {
-            list: [
-              {title: 'Google', value: 'Google'},
-              {title: 'Tripadvisor', value: 'Tripadvisor'},
-            ],
-            layout: 'radio',
-          },
-          validation: (rule) => rule.required(),
-        }),
-        defineField({
-          name: 'value',
-          type: 'number',
-          validation: (rule) => rule.required().min(1).max(5),
-        }),
-        defineField({
-          name: 'count',
-          type: 'number',
-          validation: (rule) => rule.required().positive(),
-        }),
-        defineField({name: 'sourceUrl', type: 'url', validation: (rule) => rule.required()}),
-        defineField({name: 'asOf', type: 'date', validation: (rule) => rule.required()}),
-      ],
-    }),
+    reviewRatingField('googleReviewRating', 'Google Reviews'),
+    reviewRatingField('tripadvisorReviewRating', 'Tripadvisor Reviews'),
   ],
   preview: {
     prepare() {

@@ -14,6 +14,37 @@ const imageMember = defineArrayMember({
   fields: [imageAltField],
 })
 
+function reviewRatingField(name: string, title: string) {
+  return defineField({
+    name,
+    title,
+    type: 'object',
+    group: 'trust',
+    fields: [
+      defineField({
+        name: 'value',
+        type: 'number',
+        validation: (rule) => rule.required().min(1).max(5),
+      }),
+      defineField({
+        name: 'count',
+        type: 'number',
+        validation: (rule) => rule.required().positive(),
+      }),
+      defineField({
+        name: 'sourceUrl',
+        type: 'url',
+        validation: (rule) => rule.required(),
+      }),
+      defineField({
+        name: 'asOf',
+        type: 'date',
+        validation: (rule) => rule.required(),
+      }),
+    ],
+  })
+}
+
 export const tourType = defineType({
   name: 'tour',
   title: 'Tours',
@@ -122,16 +153,21 @@ export const tourType = defineType({
       group: 'media',
       options: {hotspot: true},
       fields: [imageAltField],
-      validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'cardImages',
-      title: 'Card Image Collage',
+      name: 'featuredImageAlt',
+      title: 'Featured Image Alt Text',
+      type: 'string',
+      group: 'media',
+      description: 'Store the planned image description until a featured image is uploaded.',
+    }),
+    defineField({
+      name: 'galleryImages',
+      title: 'Gallery Images',
       type: 'array',
       group: 'media',
-      description: 'Optional additional images used in the tour card collage.',
+      description: 'Additional tour photos reserved for the future single-tour page gallery.',
       of: [imageMember],
-      validation: (rule) => rule.max(2),
     }),
     defineField({
       name: 'highlights',
@@ -181,10 +217,14 @@ export const tourType = defineType({
       of: [defineArrayMember({type: 'reference', to: [{type: 'tour'}]})],
       validation: (rule) => rule.max(3),
     }),
+    reviewRatingField('googleReviewRating', 'Google Reviews'),
+    reviewRatingField('tripadvisorReviewRating', 'Tripadvisor Reviews'),
     defineField({
       name: 'rating',
+      title: 'Legacy Single-Source Rating',
       type: 'object',
       group: 'trust',
+      hidden: true,
       fields: [
         defineField({
           name: 'source',
