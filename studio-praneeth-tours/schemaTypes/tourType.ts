@@ -1,0 +1,231 @@
+import {TagIcon} from '@sanity/icons/Tag'
+import {defineArrayMember, defineField, defineType} from 'sanity'
+
+const imageAltField = defineField({
+  name: 'alt',
+  title: 'Alternative Text',
+  type: 'string',
+  validation: (rule) => rule.required().min(8).max(125),
+})
+
+const imageMember = defineArrayMember({
+  type: 'image',
+  options: {hotspot: true},
+  fields: [imageAltField],
+})
+
+export const tourType = defineType({
+  name: 'tour',
+  title: 'Tours',
+  type: 'document',
+  icon: TagIcon,
+  groups: [
+    {name: 'listing', title: 'Listing'},
+    {name: 'media', title: 'Images'},
+    {name: 'details', title: 'Tour Details'},
+    {name: 'trust', title: 'Verified Information'},
+    {name: 'seo', title: 'SEO'},
+  ],
+  fields: [
+    defineField({
+      name: 'title',
+      type: 'string',
+      group: 'listing',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      type: 'slug',
+      group: 'listing',
+      options: {source: 'title', maxLength: 60},
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'summary',
+      type: 'text',
+      group: 'listing',
+      rows: 3,
+      validation: (rule) => rule.required().max(160),
+    }),
+    defineField({
+      name: 'category',
+      type: 'string',
+      group: 'listing',
+      options: {
+        list: [
+          {title: 'Day tour', value: 'day'},
+          {title: 'Multi-day tour', value: 'multi-day'},
+        ],
+        layout: 'radio',
+      },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'interestCategory',
+      type: 'string',
+      group: 'listing',
+      description: 'Matches one of the Tours landing-page filter labels.',
+    }),
+    defineField({
+      name: 'duration',
+      type: 'string',
+      group: 'listing',
+      description: 'Display format, for example: 7 Days · 6 Nights',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'locationLabel',
+      type: 'string',
+      group: 'listing',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'distinguishingDetail',
+      type: 'string',
+      group: 'listing',
+    }),
+    defineField({
+      name: 'fromPrice',
+      type: 'number',
+      group: 'listing',
+      validation: (rule) => rule.required().positive(),
+    }),
+    defineField({
+      name: 'currency',
+      type: 'string',
+      group: 'listing',
+      options: {
+        list: [
+          {title: 'US dollar (USD)', value: 'USD'},
+          {title: 'Sri Lankan rupee (LKR)', value: 'LKR'},
+        ],
+        layout: 'radio',
+      },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'groupSize',
+      type: 'string',
+      group: 'details',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'pickupRegion',
+      type: 'string',
+      group: 'details',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'featuredImage',
+      title: 'Featured Image',
+      type: 'image',
+      group: 'media',
+      options: {hotspot: true},
+      fields: [imageAltField],
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'cardImages',
+      title: 'Card Image Collage',
+      type: 'array',
+      group: 'media',
+      description: 'Optional additional images used in the tour card collage.',
+      of: [imageMember],
+      validation: (rule) => rule.max(2),
+    }),
+    defineField({
+      name: 'highlights',
+      type: 'array',
+      group: 'details',
+      of: [defineArrayMember({type: 'string'})],
+      validation: (rule) => rule.required().length(4),
+    }),
+    defineField({
+      name: 'itinerary',
+      type: 'array',
+      group: 'details',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'timeOrDay', type: 'string', validation: (rule) => rule.required()}),
+            defineField({name: 'title', type: 'string', validation: (rule) => rule.required()}),
+            defineField({name: 'description', type: 'text', validation: (rule) => rule.required()}),
+            defineField({name: 'icon', type: 'string'}),
+          ],
+          preview: {select: {title: 'title', subtitle: 'timeOrDay'}},
+        }),
+      ],
+      validation: (rule) => rule.required().min(1),
+    }),
+    defineField({
+      name: 'faqs',
+      type: 'array',
+      group: 'details',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'question', type: 'string', validation: (rule) => rule.required()}),
+            defineField({name: 'answer', type: 'text', validation: (rule) => rule.required()}),
+          ],
+          preview: {select: {title: 'question'}},
+        }),
+      ],
+      validation: (rule) => rule.required().min(3),
+    }),
+    defineField({
+      name: 'relatedTours',
+      type: 'array',
+      group: 'details',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'tour'}]})],
+      validation: (rule) => rule.max(3),
+    }),
+    defineField({
+      name: 'rating',
+      type: 'object',
+      group: 'trust',
+      fields: [
+        defineField({
+          name: 'source',
+          type: 'string',
+          options: {
+            list: [
+              {title: 'Google', value: 'Google'},
+              {title: 'Tripadvisor', value: 'Tripadvisor'},
+            ],
+            layout: 'radio',
+          },
+          validation: (rule) => rule.required(),
+        }),
+        defineField({name: 'value', type: 'number', validation: (rule) => rule.min(1).max(5)}),
+        defineField({name: 'count', type: 'number', validation: (rule) => rule.min(1)}),
+        defineField({name: 'sourceUrl', type: 'url'}),
+        defineField({name: 'asOf', type: 'date'}),
+      ],
+      validation: (rule) =>
+        rule.custom((value) => {
+          if (!value) return true
+          return value.value && value.count && value.sourceUrl && value.asOf
+            ? true
+            : 'Ratings require a value, count, source URL, and verification date.'
+        }),
+    }),
+    defineField({
+      name: 'seo',
+      type: 'object',
+      group: 'seo',
+      fields: [
+        defineField({name: 'title', type: 'string', validation: (rule) => rule.required().max(65)}),
+        defineField({
+          name: 'description',
+          type: 'text',
+          validation: (rule) => rule.required().max(165),
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: {title: 'title', subtitle: 'locationLabel', media: 'featuredImage'},
+  },
+})
