@@ -4,7 +4,7 @@ export function LotusPageBreaker() {
   return (
     <div
       aria-hidden="true"
-      className="mx-auto w-full max-w-[1075px] px-6 py-20 sm:py-24"
+      className="mx-auto my-5 w-full max-w-[1075px] px-6 py-6 sm:py-8"
     >
       <Image
         src="/images/lotus-page-breaker.svg"
