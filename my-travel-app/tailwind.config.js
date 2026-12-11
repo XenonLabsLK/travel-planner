@@ -9,7 +9,7 @@ module.exports = {
       colors: {
         background: "#F7F4EC",
         forest: "#233128",
-        amber: "#C9822F",
+        amber: "#F59E0B",
         text: "#233128",
         border: "#D8D1C3",
       },
