@@ -3,7 +3,7 @@ export const heroData = {
   headlineLine1: "See the Island",
   headlineLine2: "Through Local Eyes",
   subheadline:
-    "Skip the standard guidebook itineraries. Wake to distant temple chants, walk hidden trails, and discover the places only locals know.",
+    "Skip the standard guidebook itineraries. Wake to distant temple chants, walk hidden trails and discover the places only locals know.",
   primaryCta: {
     label: "Plan my trip",
     href: "/contact",
