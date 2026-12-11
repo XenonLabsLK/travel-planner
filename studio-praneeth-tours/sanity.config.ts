@@ -10,7 +10,28 @@ export default defineConfig({
   projectId: 'nwg23tw6',
   dataset: 'production',
 
-  plugins: [structureTool(), visionTool()],
+  plugins: [
+    structureTool({
+      structure: (S) =>
+        S.list()
+          .title("Content")
+          .items([
+            S.listItem()
+              .title("Tours Landing Page")
+              .id("toursLandingPage")
+              .child(
+                S.document()
+                  .schemaType("toursLandingPage")
+                  .documentId("toursLandingPage"),
+              ),
+            S.divider(),
+            ...S.documentTypeListItems().filter(
+              (item) => item.getId() !== "toursLandingPage",
+            ),
+          ]),
+    }),
+    visionTool(),
+  ],
 
   schema: {
     types: schemaTypes,
