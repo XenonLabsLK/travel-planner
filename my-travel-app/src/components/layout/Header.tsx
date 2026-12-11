@@ -38,11 +38,7 @@ export default function Header() {
     >
       <Container className="pointer-events-auto">
         <div
-          className={`flex items-center justify-between rounded-full border px-3 py-1.5 transition-all duration-300 sm:px-4 ${
-            isScrolled
-              ? "border-border bg-background/95 shadow-[0_10px_28px_rgba(35,49,40,0.12)] backdrop-blur-lg"
-              : "border-white/25 bg-white/20 shadow-[0_6px_20px_rgba(35,49,40,0.08)] backdrop-blur-md"
-          }`}
+          className="flex items-center justify-between rounded-full border border-white/25 bg-white/50 px-3 py-1.5 shadow-none backdrop-blur-md transition-all duration-300 sm:px-4"
         >
           {/* Left: Compact Monogram + Brand Name */}
           <Link
@@ -101,7 +97,7 @@ export default function Header() {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label="Toggle navigation menu"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest transition-colors hover:bg-forest/20 md:hidden motion-safe:animate-[brand-zoom-out_650ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-background transition-colors hover:bg-forest/90 md:hidden motion-safe:animate-[brand-zoom-out_650ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
           >
             {mobileMenuOpen ? (
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
