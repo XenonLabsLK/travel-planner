@@ -7,7 +7,7 @@ export const testimonials = defineType({
   fields: [
     defineField({
       name: 'reviews',
-      title: 'Reviews (up to 3)',
+      title: 'Reviews',
       type: 'array',
       of: [
         defineArrayMember({
@@ -50,6 +50,25 @@ export const testimonials = defineType({
               title: 'Link to the original review',
               type: 'url',
             }),
+            defineField({
+    name: 'showOnHomePage',
+    title: 'Show on Home Page (Shared Memories)',
+    type: 'boolean',
+    initialValue: false,
+    description: 'Select up to 6 reviews to feature in the Home Page Shared Memories section.',
+  }),
+  defineField({
+    name: 'tourTag',
+    title: 'Tour / Experience Tag',
+    type: 'string',
+    description: 'Optional orange label above the quote, e.g. "Minneriya & Backroads"',
+  }),
+  defineField({
+    name: 'tripSubtitle',
+    title: 'Trip Type Subtitle',
+    type: 'string',
+    description: 'Optional muted line below guest name, e.g. "Private Jeep and rock tour"',
+  }),
             defineField({
               name: 'reviewDate',
               title: 'Review date',
@@ -102,22 +121,36 @@ export const testimonials = defineType({
       ],
       validation: (rule) =>
         rule
-          .max(6)
           .custom((reviews) => {
             if (!Array.isArray(reviews)) return true
+
+            const websiteSelectionCount = reviews.filter(
+              (review) =>
+                typeof review === 'object' &&
+                review !== null &&
+                'showOnWebsite' in review &&
+                review.showOnWebsite === true,
+            ).length
+
+            if (websiteSelectionCount > 3) {
+              return 'Choose no more than three reviews to show on the website.'
+            }
+
+            const homePageSelectionCount = reviews.filter(
+              (review) =>
+                typeof review === 'object' &&
+                review !== null &&
+                'showOnHomePage' in review &&
+                review.showOnHomePage === true,
+            ).length
+
             return (
-              reviews.filter(
-                (review) =>
-                  typeof review === 'object' &&
-                  review !== null &&
-                  'showOnWebsite' in review &&
-                  review.showOnWebsite === true,
-              ).length <= 3 ||
-              'Choose no more than three reviews to show on the website.'
+              homePageSelectionCount <= 6 ||
+              'Choose no more than six reviews to show on the Home Page.'
             )
           }),
       description:
-        'Manage up to six genuine reviews and select up to three to display. Only exact excerpts with permission confirmed appear publicly. Links can be added later.',
+        'Add any number of genuine reviews and select up to three for the website and up to three for the Home Page. Only exact excerpts with permission confirmed appear publicly.',
     }),
   ],
   preview: {

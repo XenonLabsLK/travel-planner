@@ -1,5 +1,5 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 
 export const homePageType = defineType({
   name: 'homePage',
@@ -7,6 +7,21 @@ export const homePageType = defineType({
   type: 'document',
   icon: DocumentTextIcon,
   fields: [
+    defineField({
+      name: 'featuredDestinations',
+      title: 'Featured Destinations',
+      description:
+        'Choose up to three destinations and arrange them in the order they should appear on the home page.',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'reference',
+          to: [{type: 'destination'}],
+        }),
+      ],
+      validation: (rule) =>
+        rule.unique().max(3).error('Choose no more than three destinations.'),
+    }),
     defineField({
       name: 'guide',
       title: 'Guide Section',
@@ -18,6 +33,46 @@ export const homePageType = defineType({
           type: 'image',
           options: {hotspot: true},
           validation: (rule) => rule.required(),
+        }),
+      ],
+    }),
+    defineField({
+      name: 'planJourney',
+      title: 'Plan Journey Section',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'pillImage',
+          title: 'Pill Image',
+          type: 'image',
+          options: {hotspot: true},
+          description:
+            'Small pill photo above the "2,500 Years of History..." headline.',
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt Text',
+              type: 'string',
+              initialValue:
+                'Aerial view of turquoise waves meeting a sandy beach bordered by tropical forest in Sri Lanka.',
+            }),
+          ],
+        }),
+        defineField({
+          name: 'bannerImage',
+          title: 'Wide Scenic Banner Image',
+          type: 'image',
+          options: {hotspot: true},
+          description: 'Wide landscape photo below the "Plan my Journey" button.',
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt Text',
+              type: 'string',
+              initialValue:
+                'Misty green valley and cascading waterfall in the central highlands of Sri Lanka',
+            }),
+          ],
         }),
       ],
     }),
