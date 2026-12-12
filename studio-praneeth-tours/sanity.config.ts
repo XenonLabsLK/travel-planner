@@ -17,6 +17,14 @@ export default defineConfig({
           .title("Content")
           .items([
             S.listItem()
+              .title("Home Page")
+              .id("homePage")
+              .child(
+                S.document()
+                  .schemaType("homePage")
+                  .documentId("homePage"),
+              ),
+            S.listItem()
               .title("Tours Landing Page")
               .id("toursLandingPage")
               .child(
@@ -35,6 +43,7 @@ export default defineConfig({
             S.divider(),
             ...S.documentTypeListItems().filter(
               (item) =>
+                item.getId() !== "homePage" &&
                 item.getId() !== "toursLandingPage" &&
                 item.getId() !== "testimonials",
             ),

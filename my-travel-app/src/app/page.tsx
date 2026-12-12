@@ -3,11 +3,11 @@ import HeroSection from "@/components/home/HeroSection";
 import { GuideSection } from "@/components/home/GuideSection";
 import { DestinationsSection } from "@/components/home/DestinationsSection";
 import { PrivateToursSection } from "@/components/home/ToursSection";
-import { PrivateToursCarousel } from "@/components/tours/PrivateToursCarousel";
 import { client } from "@/sanity/client";
 import { GUIDE_SECTION_QUERY } from "@/sanity/queries/arch";
 import { getHomeDestinations } from "@/sanity/queries/destinations";
 import { getHomeTours } from "@/sanity/queries/tours";
+import { WhyTravelWithPraneethSection } from "@/components/home/WhyChooseUsSection";
 
 export default async function HomePage() {
   const [guideData, destinations, tours] = await Promise.all([
@@ -27,8 +27,8 @@ export default async function HomePage() {
         <HeroSection />
         <GuideSection data={guideData} />
         <DestinationsSection destinations={destinations} />
-        <PrivateToursSection />
-        <PrivateToursCarousel tours={tours} />
+        <PrivateToursSection tours={tours} />
+        <WhyTravelWithPraneethSection />
       </main>
     </>
   );
