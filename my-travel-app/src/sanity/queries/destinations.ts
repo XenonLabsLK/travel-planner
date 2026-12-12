@@ -26,9 +26,10 @@ const DESTINATION_FIELDS = `{
 
 export async function getHomeDestinations(): Promise<DestinationCardItem[]> {
   return client.fetch(
-    `*[_type == "destination"] | order(order asc, _createdAt asc)[0...3] ${DESTINATION_FIELDS}`,
-    {},
-    { next: { revalidate: REVALIDATE.destination } },
+    `coalesce(
+      *[_type == "homePage" && _id == "homePage"][0].featuredDestinations[]->${DESTINATION_FIELDS},
+      *[_type == "destination"] | order(order asc, _createdAt asc)[0...3] ${DESTINATION_FIELDS}
+    )`
   );
 }
 
