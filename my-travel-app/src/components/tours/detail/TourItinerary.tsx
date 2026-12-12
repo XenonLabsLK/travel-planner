@@ -29,12 +29,15 @@ export function TourItinerary({
                 isLast ? "" : "pb-8"
               }`}
             >
+              {isLast ? null : (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-[9px] top-[20px] -bottom-[2px] w-px -translate-x-1/2 bg-amber"
+                />
+              )}
               <span className="relative block w-[18px] self-stretch" aria-hidden="true">
                 <span className="absolute top-0.5 left-0 size-[18px] rounded-full border-2 border-amber bg-background" />
                 <span className="absolute top-[7px] left-[5px] size-2 rounded-full bg-amber" />
-                {isLast ? null : (
-                  <span className="absolute top-[22px] -bottom-[2rem] left-1/2 w-px -translate-x-1/2 bg-amber" />
-                )}
               </span>
               <p className={`${sans} text-sm font-medium text-forest sm:pt-0.5`}>
                 {step.timeOrDay}
@@ -47,7 +50,7 @@ export function TourItinerary({
                 <h3 className="font-serif text-base leading-snug font-semibold text-forest">
                   {step.title}
                 </h3>
-                <p className={`mt-1 pr-5 ${sans} text-sm leading-6 text-justify text-forest/65`}>
+                <p className={`mt-1 pr-5 ${sans} text-justify text-sm leading-6 text-forest/65`}>
                   {step.description}
                 </p>
               </div>

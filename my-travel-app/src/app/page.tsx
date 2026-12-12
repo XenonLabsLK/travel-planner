@@ -6,6 +6,7 @@ import { PrivateToursSection } from "@/components/home/ToursSection";
 import { WhyTravelWithPraneethSection } from "@/components/home/WhyChooseUsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { client } from "@/sanity/client";
+import { REVALIDATE } from "@/config/content-freshness";
 import { GUIDE_SECTION_QUERY } from "@/sanity/queries/arch";
 import { getHomeDestinations } from "@/sanity/queries/destinations";
 import { getHomeTours } from "@/sanity/queries/tours";

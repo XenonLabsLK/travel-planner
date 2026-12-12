@@ -33,7 +33,7 @@ export function TourGallery({ images }: { images: SanityImageValue[] }) {
             {row.map((image, index) => (
               <div
                 key={`${image.asset._ref}-${index}`}
-                className={`relative h-36 overflow-hidden sm:h-52 lg:h-[275px] ${
+                className={`relative h-32 overflow-hidden sm:h-52 lg:h-[275px] ${
                   index === 2 ? "rounded-br-[48px] sm:rounded-br-[72px]" : ""
                 }`}
               >
