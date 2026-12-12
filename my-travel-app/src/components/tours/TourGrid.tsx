@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TourCard } from "@/components/tours/TourCard";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
+import { useMobileCardStack } from "@/components/tours/useMobileCardStack";
 import { toursPageCopy } from "@/data/toursPage";
 import type { TourCardData } from "@/sanity/queries/tours";
 
@@ -88,7 +89,7 @@ function StandardIcon({
 
 function TourCardPlaceholder() {
   return (
-    <li aria-hidden="true">
+    <li aria-hidden="true" className="mb-6 sm:mb-0">
       <div className="overflow-hidden rounded-[24px] border border-border bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)]">
         <SanityImageFrame
           width={900}
@@ -131,11 +132,34 @@ export function TourGrid({ tours }: TourGridProps) {
       ? tours
       : tours.filter((tour) => tour.interestCategory === activeFilter);
   const visibleTours = filteredTours.slice(0, visibleCount);
+  const listRef = useMobileCardStack(`${activeFilter}:${visibleTours.length}`);
+
+  const railRef = useRef<HTMLDivElement>(null);
+  const [showFiltersHint, setShowFiltersHint] = useState(false);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    const updateHint = () => {
+      const remaining = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
+      setShowFiltersHint(remaining > 8);
+    };
+
+    updateHint();
+    rail.addEventListener("scroll", updateHint, { passive: true });
+    window.addEventListener("resize", updateHint);
+
+    return () => {
+      rail.removeEventListener("scroll", updateHint);
+      window.removeEventListener("resize", updateHint);
+    };
+  }, []);
 
   return (
     <section
       id="featured-tours"
-      className="mx-auto max-w-[1240px] px-5 pb-24 pt-8 sm:px-8 sm:pt-10 lg:px-0"
+      className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pb-16 pt-8 sm:px-8 sm:pb-24 sm:pt-10 lg:px-0"
     >
         <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -150,36 +174,71 @@ export function TourGrid({ tours }: TourGridProps) {
             </p>
           </div>
 
-          <div
-            className="flex flex-wrap gap-2.5"
-            role="group"
-            aria-label="Filter tours"
-          >
-            {filters.map((filter) => (
-              <button
-                key={filter.value}
-                type="button"
-                aria-pressed={activeFilter === filter.value}
-                onClick={() => {
-                  setActiveFilter(filter.value);
-                  setVisibleCount(6);
-                }}
-                className={`min-h-11 rounded-full border px-5 font-[family-name:var(--font-dm-sans)] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
-                  activeFilter === filter.value
-                    ? "border-forest bg-forest text-background"
-                    : "border-[#E6E3DC] bg-white text-forest/70 hover:border-forest/30"
-                }`}
+          <div className="relative -mx-5 sm:static sm:mx-0">
+            <div
+              ref={railRef}
+              className="flex gap-2 overflow-x-auto overscroll-x-contain px-5 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0"
+              role="group"
+              aria-label="Filter tours"
+            >
+              {filters.map((filter) => (
+                <button
+                  key={filter.value}
+                  type="button"
+                  aria-pressed={activeFilter === filter.value}
+                  onClick={() => {
+                    setActiveFilter(filter.value);
+                    setVisibleCount(6);
+                  }}
+                  className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:px-5 ${
+                    activeFilter === filter.value
+                      ? "border-forest bg-forest text-background"
+                      : "border-[#E6E3DC] bg-white text-forest/70 hover:border-forest/30"
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+            {showFiltersHint ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 bottom-1 flex items-center bg-gradient-to-l from-background via-background/90 to-transparent pl-10 pr-2 sm:hidden"
               >
-                {filter.label}
-              </button>
-            ))}
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-white/90 text-forest shadow-sm ring-1 ring-[#E6E3DC] motion-safe:animate-[filter-hint-nudge_1.6s_ease-in-out_infinite]">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </span>
+              </div>
+            ) : null}
           </div>
         </div>
 
-        <ul className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <ul
+          ref={listRef}
+          className="block sm:grid sm:gap-6 md:grid-cols-2 xl:grid-cols-3"
+        >
           {visibleTours.map((tour) => (
-            <li key={tour._id}>
-              <TourCard tour={tour} />
+            <li
+              key={tour._id}
+              data-stack-item
+              className="sticky top-24 mb-6 sm:static sm:mb-0 motion-reduce:static"
+            >
+              <div
+                data-stack-inner
+                className="origin-top transition-transform duration-200 ease-out motion-reduce:transition-none"
+              >
+                <TourCard tour={tour} />
+              </div>
             </li>
           ))}
           {tours.length === 0

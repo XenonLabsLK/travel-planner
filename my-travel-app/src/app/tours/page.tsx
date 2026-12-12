@@ -23,7 +23,7 @@ function InquiryField({
   type?: string;
 }) {
   return (
-    <label className="flex min-w-0 flex-1 scale-[0.95] flex-col justify-center rounded-[20px] border border-[#E6E3DC] bg-[#FAF9F6] px-5 py-4">
+    <label className="hidden min-w-0 flex-1 scale-[0.95] flex-col justify-center rounded-[20px] border border-[#E6E3DC] bg-[#FAF9F6] px-5 py-4 sm:flex">
       <span className="font-[family-name:var(--font-dm-sans)] text-[11px] font-semibold tracking-[0.1em] text-forest/55">
         {label}
       </span>
@@ -59,8 +59,8 @@ export default async function ToursPage() {
     <>
       <Header />
       <main className="min-w-0 w-full bg-background text-forest">
-        <section className="mx-auto max-w-[1240px] px-5 pb-0 pt-36 text-center sm:px-8 sm:pt-40 lg:px-0 lg:pb-6">
-          <h1 className="mx-auto max-w-5xl font-serif text-[42px] leading-[1.04] font-semibold sm:text-6xl lg:text-[68px]">
+        <section className="mx-auto max-w-[1240px] px-5 pb-0 pt-28 text-center sm:px-8 sm:pt-40 lg:px-0 lg:pb-6">
+          <h1 className="mx-auto max-w-5xl font-serif text-[clamp(2rem,8.5vw,2.625rem)] leading-[1.04] font-semibold sm:text-6xl lg:text-[68px]">
             {toursPageCopy.titleLineOne}
             <br />
             {toursPageCopy.titleLineTwoPrefix}{" "}
@@ -72,7 +72,7 @@ export default async function ToursPage() {
             {toursPageCopy.introduction}
           </p>
 
-          <div className="relative mt-10 aspect-[2.88] min-h-[360px] w-full overflow-hidden rounded-[26px] text-left sm:min-h-[520px]">
+          <div className="relative mt-8 aspect-[2.88] min-h-[360px] w-full overflow-hidden rounded-[26px] text-left sm:mt-10 sm:min-h-[520px]">
             <SanityImageFrame
               image={content?.featuredImage}
               width={1800}
@@ -87,14 +87,14 @@ export default async function ToursPage() {
             />
 
             {reviewRatings.length > 0 ? (
-              <div className="absolute right-4 top-4 flex max-w-[calc(100%-2rem)] items-center divide-x divide-forest/15 overflow-hidden rounded-full bg-white/95 shadow-md backdrop-blur-sm sm:right-8 sm:top-8">
+              <div className="absolute right-3 top-3 flex max-w-[calc(100%-2rem)] items-center divide-x divide-forest/15 overflow-hidden rounded-full bg-white/95 shadow-md backdrop-blur-sm sm:right-8 sm:top-8">
                 {reviewRatings.map(({ source, rating }) => (
                   <a
                     key={source}
                     href={rating.sourceUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 px-3 font-[family-name:var(--font-dm-sans)] text-sm text-forest transition duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-forest sm:px-4"
+                    className="inline-flex min-h-9 items-center gap-1.5 px-2.5 font-[family-name:var(--font-dm-sans)] text-xs text-forest transition duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-forest sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm"
                     aria-label={`${rating.value.toFixed(2)} out of 5 on ${source}, based on ${rating.count} reviews as of ${rating.asOf}; open ${source} reviews`}
                   >
                     <span className="text-amber" aria-hidden="true">
@@ -110,9 +110,14 @@ export default async function ToursPage() {
                       alt={`${source} logo`}
                       width={source === "Google" ? 55 : 18}
                       height={18}
+                      className={
+                        source === "Google"
+                          ? "h-3 w-auto sm:h-[18px]"
+                          : "h-3 w-3 sm:h-[18px] sm:w-[18px]"
+                      }
                       unoptimized
                     />
-                    <span className="text-xs text-forest/65">
+                    <span className="text-[10px] text-forest/65 sm:text-xs">
                       {rating.count.toLocaleString()}
                     </span>
                   </a>
@@ -120,12 +125,12 @@ export default async function ToursPage() {
               </div>
             ) : null}
 
-            <div className="absolute inset-x-0 bottom-0 px-6 pb-8 sm:px-10 sm:pb-16">
-              <p className="font-[family-name:var(--font-dm-sans)] text-sm font-semibold tracking-[0.1em] text-amber">
+            <div className="absolute inset-x-0 bottom-0 px-5 pb-6 sm:px-10 sm:pb-16">
+              <p className="font-[family-name:var(--font-dm-sans)] text-[11px] font-semibold tracking-[0.1em] text-amber sm:text-sm">
                 {toursPageCopy.featuredEyebrow}
               </p>
               {featuredTitle ? (
-                <h2 className="mt-3 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-[36px] leading-[1.08] font-bold text-background">
+                <h2 className="mt-2 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-[24px] leading-[1.08] font-bold text-background sm:mt-3 sm:text-[36px]">
                   {featuredTitle.split(" & ").map((part, index) => (
                     <span key={`${part}-${index}`} className="block">
                       {index > 0 ? `& ${part}` : part}
@@ -134,7 +139,7 @@ export default async function ToursPage() {
                 </h2>
               ) : null}
               {featuredSummary ? (
-                <p className="mt-2 max-w-3xl font-[family-name:var(--font-dm-sans)] text-sm leading-6 text-background/85">
+                <p className="mt-2 max-w-3xl font-[family-name:var(--font-dm-sans)] text-[13px] leading-5 text-background/85 sm:text-sm sm:leading-6">
                   {featuredSummary}
                 </p>
               ) : null}
@@ -143,7 +148,7 @@ export default async function ToursPage() {
 
           <div
             id="inquiry"
-            className="relative z-10 mx-auto -mt-8 grid max-w-[1020px] gap-3 rounded-[26px] border border-[#E5E3DE] bg-white p-2.5 text-left shadow-[0_16px_40px_rgba(35,49,40,0.12)] sm:grid-cols-2 sm:p-3 lg:-mt-[56px] lg:grid-cols-[1fr_1fr_1fr_1fr_auto]"
+            className="relative z-10 mx-auto mt-4 grid max-w-[1020px] scroll-mt-24 gap-3 rounded-none border-0 bg-transparent p-0 text-left shadow-none sm:-mt-8 sm:grid-cols-2 sm:rounded-[26px] sm:border sm:border-[#E5E3DE] sm:bg-white sm:p-3 sm:shadow-[0_16px_40px_rgba(35,49,40,0.12)] lg:-mt-[56px] lg:grid-cols-[1fr_1fr_1fr_1fr_auto]"
           >
             <InquiryField
               label={toursPageCopy.inquiry.departureFrom}
@@ -163,12 +168,23 @@ export default async function ToursPage() {
             />
             <Link
               href="#featured-tours"
-              className="inline-flex min-h-[74px] scale-[0.95] items-center justify-center gap-3 rounded-[20px] bg-amber px-7 font-[family-name:var(--font-dm-sans)] text-base font-semibold text-forest transition-transform transition-colors hover:scale-[0.97] hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+              className="inline-flex min-h-[74px] scale-[0.95] items-center justify-center gap-3 rounded-[20px] bg-amber px-7 font-[family-name:var(--font-dm-sans)] text-base font-semibold text-forest transition-transform transition-colors hover:scale-[0.97] hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:col-span-2 lg:col-span-1"
             >
-              <span aria-hidden="true" className="text-xl font-bold">
-                ➜
-              </span>
               {toursPageCopy.inquiry.action}
+              <svg
+                aria-hidden="true"
+                className="size-5 shrink-0"
+                viewBox="0 0 12 16"
+                fill="none"
+              >
+                <path
+                  d="m3 2 6 6-6 6"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </Link>
           </div>
         </section>
