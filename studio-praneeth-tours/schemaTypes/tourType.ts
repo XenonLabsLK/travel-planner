@@ -79,6 +79,13 @@ export const tourType = defineType({
       validation: (rule) => rule.required().max(160),
     }),
     defineField({
+      name: 'homeSubtitle',
+      title: 'Homepage Subtitle',
+      type: 'string',
+      group: 'listing',
+      description: 'Optional subtitle shown under the tour title in the homepage carousel.',
+    }),
+    defineField({
       name: 'category',
       type: 'string',
       group: 'listing',
