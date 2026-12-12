@@ -1,16 +1,40 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { createImageUrlBuilder } from "@sanity/image-url";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import { DestinationsBrowser } from "@/components/destinations/DestinationsBrowser";
 import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
 import { Container } from "@/components/ui/Container";
+import { client } from "@/sanity/client";
 import {
-  destinationCategories,
+  getDestinations,
+  getDestinationsLandingPage,
+  type DestinationImage,
+} from "@/sanity/queries/destinations";
+import {
   destinationFaqs,
-  destinations,
   destinationsPageCopy,
 } from "@/data/destinationsPage";
+
+const imageBuilder = createImageUrlBuilder(client);
+
+function getDestinationImageUrl(
+  image: DestinationImage | null | undefined,
+  width: number,
+  height: number,
+) {
+  if (!image?.asset?._ref) return null;
+
+  return imageBuilder
+    .image(image)
+    .width(width)
+    .height(height)
+    .fit("crop")
+    .quality(85)
+    .url();
+}
 
 export const metadata: Metadata = {
   title: "Destinations | Praneeth Tours",
@@ -24,7 +48,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DestinationsPage() {
+export default async function DestinationsPage() {
+  const [destinations, landingPage] = await Promise.all([
+    getDestinations(),
+    getDestinationsLandingPage(),
+  ]);
+  const faqs = landingPage?.faqs ?? destinationFaqs;
+  const heroImageUrl =
+    getDestinationImageUrl(landingPage?.heroImage, 900, 1100) ??
+    "/images/Destinations/destinations-hero.webp";
+  const secondaryHeroImageUrl =
+    getDestinationImageUrl(landingPage?.secondaryHeroImage, 500, 500) ??
+    "/images/Destinations/ella-highlands.webp";
+
   return (
     <>
       <Header />
@@ -69,8 +105,11 @@ export default function DestinationsPage() {
             <div className="relative mx-auto h-[420px] w-full max-w-[510px] sm:h-[500px] lg:h-[530px]">
               <div className="absolute right-2 top-0 h-[88%] w-[76%] overflow-hidden rounded-t-[50%] rounded-b-2xl bg-border">
                 <Image
-                  src="/images/Destinations/destinations-hero.webp"
-                  alt="Sigiriya Rock rising above the surrounding forest"
+                  src={heroImageUrl}
+                  alt={
+                    landingPage?.heroImage?.alt ||
+                    "Sigiriya Rock rising above the surrounding forest"
+                  }
                   fill
                   priority
                   sizes="(max-width: 640px) 72vw, (max-width: 1024px) 380px, 430px"
@@ -79,115 +118,24 @@ export default function DestinationsPage() {
               </div>
               <div className="absolute bottom-3 left-0 z-10 h-[43%] w-[42%] overflow-hidden rounded-3xl border-[7px] border-background shadow-lg">
                 <Image
-                  src="/images/Destinations/ella-highlands.webp"
-                  alt="A passenger train crossing a stone viaduct in the highlands"
+                  src={secondaryHeroImageUrl}
+                  alt={
+                    landingPage?.secondaryHeroImage?.alt ||
+                    "A passenger train crossing a stone viaduct in the highlands"
+                  }
                   fill
                   sizes="(max-width: 640px) 38vw, 200px"
                   className="object-cover"
                 />
               </div>
               <p className="absolute bottom-0 right-0 font-sans text-[11px] font-medium tracking-[0.12em] text-forest/65">
-                SIGIRIYA &amp; THE HILL COUNTRY
+                {landingPage?.heroCaption ?? "SIGIRIYA & THE HILL COUNTRY"}
               </p>
             </div>
           </div>
         </section>
 
-        <nav
-          aria-label="Browse destinations by landscape"
-        >
-          <Container className="flex flex-col gap-4 border-y border-[#d9d8ca] py-7 sm:flex-row sm:flex-wrap sm:items-center lg:gap-0 lg:!px-0">
-            <span className="font-sans text-xs font-medium tracking-[0.08em] text-forest/60 lg:w-[285px] lg:shrink-0">
-              FOLLOW YOUR CURIOSITY
-            </span>
-            <div className="flex flex-wrap gap-3 sm:min-w-0 sm:flex-1 sm:justify-between lg:flex-nowrap lg:gap-4">
-              {destinationCategories.map((category) => (
-                <a
-                  key={category.label}
-                  href={category.href}
-                  aria-current={category.active ? "location" : undefined}
-                  className={`inline-flex min-h-11 items-center justify-center rounded-full border px-5 font-sans text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:flex-1 ${
-                    category.active
-                      ? "border-forest bg-forest text-background hover:bg-forest/90"
-                      : "border-[#d9d8ca] text-forest hover:border-forest hover:bg-white/50"
-                  }`}
-                >
-                  {category.label}
-                </a>
-              ))}
-            </div>
-          </Container>
-        </nav>
-
-        <section
-          id="destinations"
-          aria-labelledby="destination-list-heading"
-          className="scroll-mt-28 py-16 sm:py-20 lg:py-24"
-        >
-          <Container>
-            <div className="mb-10 max-w-2xl sm:mb-12">
-              <h2
-                id="destination-list-heading"
-                className="font-serif text-3xl leading-tight font-normal sm:text-4xl lg:text-[44px]"
-              >
-                {destinationsPageCopy.sectionTitle}
-              </h2>
-              <p className="mt-4 max-w-xl font-sans text-base leading-7 text-forest/70 sm:text-lg">
-                {destinationsPageCopy.sectionIntroduction}
-              </p>
-            </div>
-
-            <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:gap-x-8 lg:gap-y-14">
-              {destinations.map((destination) => (
-                <article
-                  key={destination.id}
-                  id={destination.id}
-                  aria-labelledby={`${destination.id}-heading`}
-                  className="scroll-mt-28"
-                >
-                  <div className="relative h-[260px] overflow-hidden rounded-2xl sm:h-[300px] lg:h-[330px]">
-                    <Image
-                      src={destination.image}
-                      alt={destination.imageAlt}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 624px"
-                      className="object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                    <span className="absolute bottom-4 left-4 rounded-full bg-background/95 px-4 py-2 font-sans text-xs font-medium text-forest shadow-sm">
-                      {destination.places}
-                    </span>
-                  </div>
-                  <h3
-                    id={`${destination.id}-heading`}
-                    className="mt-6 font-serif text-2xl font-normal sm:text-[30px]"
-                  >
-                    {destination.name}
-                  </h3>
-                  <p className="mt-2 max-w-xl font-sans text-base leading-6 text-forest/70">
-                    {destination.description}
-                  </p>
-                  <Link
-                    href={destination.href}
-                    className="mt-4 inline-flex items-center gap-2 font-sans text-sm font-medium text-forest hover:text-forest/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
-                  >
-                    Explore the place <span aria-hidden="true">↗</span>
-                  </Link>
-                  <div className="mt-5 h-px bg-[#d9d8ca]" aria-hidden="true" />
-                </article>
-              ))}
-            </div>
-
-            <div className="mt-12 text-center">
-              <Link
-                href="/contact"
-                className="inline-flex min-h-13 items-center justify-center rounded-full border border-forest px-7 font-sans text-sm font-medium text-forest transition-colors hover:bg-forest hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-              >
-                Plan a journey around your favourite places
-                <span className="ml-2" aria-hidden="true">↓</span>
-              </Link>
-            </div>
-          </Container>
-        </section>
+        <DestinationsBrowser destinations={destinations} />
 
         <section
           aria-labelledby="local-host-heading"
@@ -245,8 +193,12 @@ export default function DestinationsPage() {
               </Link>
             </div>
             <div className="divide-y divide-[#d9d8ca]">
-              {destinationFaqs.map((faq) => (
-                <details key={faq.question} open className="group py-5 first:pt-0">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  open
+                  className="group py-5 first:pt-0"
+                >
                   <summary className="cursor-pointer list-none pr-8 font-sans text-base font-medium text-forest marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">
                     <span className="flex items-center justify-between gap-5">
                       {faq.question}

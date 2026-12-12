@@ -32,11 +32,20 @@ export default defineConfig({
                   .schemaType("testimonials")
                   .documentId("testimonials"),
               ),
+            S.listItem()
+              .title("Destinations Landing Page")
+              .id("destinationsLandingPage")
+              .child(
+                S.document()
+                  .schemaType("destinationsLandingPage")
+                  .documentId("destinationsLandingPage"),
+              ),
             S.divider(),
             ...S.documentTypeListItems().filter(
               (item) =>
                 item.getId() !== "toursLandingPage" &&
-                item.getId() !== "testimonials",
+                item.getId() !== "testimonials" &&
+                item.getId() !== "destinationsLandingPage",
             ),
           ]),
     }),

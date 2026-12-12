@@ -22,12 +22,20 @@ export const destinationType = defineType({
       name: "region",
       title: "Region",
       type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "places",
+      title: "Places Label",
+      type: "string",
+      description: "Optional short list of nearby places shown on the destinations page.",
     }),
     defineField({
       name: "summary",
       title: "Summary",
       type: "text",
       rows: 3,
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "seoTitle",
@@ -50,13 +58,16 @@ export const destinationType = defineType({
           name: "alt",
           title: "Alt Text",
           type: "string",
+          validation: (Rule) => Rule.required().min(8).max(125),
         }),
       ],
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "order",
       title: "Order",
       type: "number",
+      validation: (Rule) => Rule.required().integer().positive(),
     }),
   ],
   orderings: [
