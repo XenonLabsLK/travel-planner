@@ -1,3 +1,4 @@
+import { REVALIDATE } from "@/config/content-freshness";
 import { client } from "@/sanity/client";
 
 export interface DestinationCardItem {
@@ -25,12 +26,16 @@ const DESTINATION_FIELDS = `{
 
 export async function getHomeDestinations(): Promise<DestinationCardItem[]> {
   return client.fetch(
-    `*[_type == "destination"] | order(order asc, _createdAt asc)[0...3] ${DESTINATION_FIELDS}`
+    `*[_type == "destination"] | order(order asc, _createdAt asc)[0...3] ${DESTINATION_FIELDS}`,
+    {},
+    { next: { revalidate: REVALIDATE.destination } },
   );
 }
 
 export async function getDestinations(): Promise<DestinationCardItem[]> {
   return client.fetch(
-    `*[_type == "destination"] | order(order asc, _createdAt asc) ${DESTINATION_FIELDS}`
+    `*[_type == "destination"] | order(order asc, _createdAt asc) ${DESTINATION_FIELDS}`,
+    {},
+    { next: { revalidate: REVALIDATE.destination } },
   );
 }

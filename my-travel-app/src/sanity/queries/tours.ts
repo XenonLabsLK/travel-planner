@@ -1,3 +1,4 @@
+import { REVALIDATE } from "@/config/content-freshness";
 import { client } from "@/sanity/client";
 
 const imageFields = `
@@ -130,7 +131,7 @@ export async function getToursLandingPage() {
       toursLandingPageQuery,
       {},
       {
-        next: { revalidate: 60, tags: ["sanity:tours"] },
+        next: { revalidate: REVALIDATE.tourListing, tags: ["sanity:tours"] },
       },
     );
 }
@@ -178,7 +179,7 @@ export async function getHomeTours(): Promise<HomeTourCarouselItem[]> {
       homeToursQuery,
       {},
       {
-        next: { revalidate: 60, tags: ["sanity:tours"] },
+        next: { revalidate: REVALIDATE.tourListing, tags: ["sanity:tours"] },
       },
     );
 }
