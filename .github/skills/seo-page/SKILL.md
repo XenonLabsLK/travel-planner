@@ -1,8 +1,8 @@
 ---
 name: seo-page
 description: Build SEO-friendly Next.js pages using the approved Figma designs and Sanity CMS.
+disable-model-invocation: true
 ---
-
 # SEO-Friendly Page Development
 
 Use the `nextjs-seo-expert` skill and relevant references.

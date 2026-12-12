@@ -1,8 +1,8 @@
 ---
 name: seo-optimization
 description: Analyze SEO performance data and recommend improvements for Praneeth Tours.
+disable-model-invocation: true
 ---
-
 # SEO Performance Optimization
 
 Use the `nextjs-seo-expert` skill and relevant references.
