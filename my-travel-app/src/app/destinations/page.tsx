@@ -267,22 +267,26 @@ export default function DestinationsPage() {
           </Container>
         </section>
 
-        <section id="plan-your-journey" className="py-10 sm:py-14">
-          <Container>
-            <div className="rounded-3xl bg-forest px-6 py-12 text-center sm:px-10 sm:py-16 lg:py-20">
-              <h2 className="font-serif text-3xl leading-tight font-normal text-background sm:text-4xl lg:text-5xl">
-                {destinationsPageCopy.planningTitle}
-              </h2>
-              <p className="mx-auto mt-5 max-w-2xl font-sans text-base leading-7 text-background/85 sm:text-lg">
-                {destinationsPageCopy.planningCopy}
-              </p>
-              <Link
-                href="/contact"
-                className="mt-8 inline-flex min-h-14 items-center justify-center rounded-full bg-[#e8951a] px-8 font-sans text-base font-medium text-forest transition-colors hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-              >
-                Plan my trip <span className="ml-2" aria-hidden="true">↗</span>
-              </Link>
-            </div>
+        <section
+          id="plan-your-journey"
+          className="bg-[#f0ebdf] py-12 sm:py-14"
+        >
+          <Container className="flex flex-col items-center text-center">
+            <p className="font-handwriting text-lg text-amber sm:text-xl">
+              {destinationsPageCopy.planningEyebrow}
+            </p>
+            <h2 className="mt-2 font-serif text-3xl leading-tight font-normal text-forest sm:text-4xl">
+              {destinationsPageCopy.planningTitle}
+            </h2>
+            <p className="mx-auto mt-2 max-w-[520px] font-sans text-sm leading-6 text-forest sm:text-base">
+              {destinationsPageCopy.planningCopy}
+            </p>
+            <Link
+              href="/contact"
+              className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-[#e8951a] px-8 font-sans text-sm font-medium text-forest transition-colors hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            >
+              Plan my trip <span className="ml-2" aria-hidden="true">↗</span>
+            </Link>
           </Container>
         </section>
       </main>
