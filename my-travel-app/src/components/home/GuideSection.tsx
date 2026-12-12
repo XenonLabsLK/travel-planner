@@ -1,5 +1,8 @@
 import { Container } from "@/components/ui/Container";
 import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
+import Link from "next/link";
+import { guideData } from "@/data/home";
+import { LotusPageBreaker } from "../tours/LotusPageBreaker";
 
 function GoogleIcon() {
   return (
@@ -66,7 +69,10 @@ export function GuideSection({
   data: GuideSectionData | null;
 }) {
   return (
-    <section id="guide" className="bg-background py-16 text-text sm:py-20 lg:py-24">
+    <section
+      id="guide"
+      className="bg-background pt-20 pb-4 text-text sm:pt-24 sm:pb-6 lg:pt-28 lg:pb-8"
+    >
       <Container>
         <div className="w-full">
           <blockquote className="mx-auto w-fit text-left font-handwriting text-3xl font-normal leading-[1.35] text-forest sm:text-4xl lg:text-[48px]">
@@ -106,14 +112,78 @@ export function GuideSection({
           <div className="mt-16 sm:mt-20">
             <ArchPhotoFrame
               src={data.portraitUrl}
-              alt="Local host in Sigiriya"
+              alt={guideData.image.alt}
               leftCaption="Praneeth Senadheera"
               rightCaption="LOCAL HOST"
             />
           </div>
         )}
 
+        {/* Right Column: Editorial Copy & CTA */}
+        <div className="mx-auto mt-16 flex max-w-[845px] flex-col px-6 sm:mt-20 sm:px-0">
+        {/* Eyebrow */}
+        <span className="italic font-serif text-[21px] sm:text-[23px] text-amber tracking-normal">
+          {guideData.eyebrow}
+        </span>
+
+        {/* 2-line Headline */}
+        <h2
+          id="guide-section-heading"
+          className="mt-2 font-serif text-[40px] sm:text-[48px] font-normal leading-[1.25] text-forest tracking-tight"
+        >
+          {guideData.headline}
+        </h2>
+
+        {/* Body Copy */}
+        <p className="mt-5 max-w-[845px] font-sans text-[19px] sm:text-[21px] md:text-[24px] leading-[1.67] md:leading-[40px] tracking-normal text-text/85 font-normal">
+          <strong className="font-semibold text-forest">
+            {guideData.lead}
+          </strong>{" "}
+          {guideData.body}
+        </p>
+
+        {/* Read More Link */}
+        <div className="mt-5 flex">
+          <Link
+            href={guideData.readMoreCta.href}
+            className="group inline-flex items-center gap-1.5 border-b border-[#FF8000]/70 pb-1.2 pr-1 text-[14.5px] font-medium text-black transition-colors hover:border-[#FF8000]"
+          >
+            <span>{guideData.readMoreCta.label}</span>
+            <span
+              aria-hidden="true"
+              className="text-[#FF8000] font-semibold transition-transform group-hover:translate-x-1"
+            >
+              →
+            </span>
+          </Link>
+        </div>
+
+        {/* Divider */}
+        <hr className="mt-10 mb-5 border-t border-border" />
+
+        {/* Bottom Signature & CTA */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <span className="font-handwriting text-[28px] sm:text-[32px] leading-none text-black">
+            {guideData.signature}
+          </span>
+
+          <Link
+            href={guideData.primaryCta.href}
+            className="group inline-flex items-center gap-3 text-[14.5px] font-semibold text-black/80 hover:text-black transition-colors"
+          >
+            <span>{guideData.primaryCta.label}</span>
+            <span
+              aria-hidden="true"
+              className="text-[#FF8000] text-base transition-transform group-hover:translate-x-1"
+            >
+              →
+            </span>
+          </Link>
+        </div>
+      </div>
+      <LotusPageBreaker />
       </Container>
     </section>
   );
 }
+

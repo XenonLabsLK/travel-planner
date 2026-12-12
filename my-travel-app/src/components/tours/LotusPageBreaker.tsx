@@ -1,16 +1,16 @@
 import Image from "next/image";
 
-export function LotusPageBreaker() {
+export function LotusPageBreaker({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className="mx-auto w-full max-w-[1075px] px-6 py-20 sm:py-24"
+      className="mx-auto w-full max-w-[1140px] px-6 pt-16 pb-4 sm:pt-20 sm:pb-6"
     >
       <Image
-        src="/images/lotus-page-breaker.svg"
+        src="/images/Lotus.svg"
         alt=""
-        width={1075}
-        height={64}
+        width={1196}
+        height={63}
         loading="eager"
         className="h-auto w-full"
       />

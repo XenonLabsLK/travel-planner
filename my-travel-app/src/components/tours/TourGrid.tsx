@@ -89,7 +89,7 @@ function StandardIcon({
 function TourCardPlaceholder() {
   return (
     <li aria-hidden="true">
-      <div className="overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)]">
+      <div className="overflow-hidden rounded-[24px] border border-border bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)]">
         <SanityImageFrame
           width={900}
           height={556}
@@ -135,97 +135,96 @@ export function TourGrid({ tours }: TourGridProps) {
   return (
     <section
       id="featured-tours"
-      className="mx-auto max-w-[1240px] px-5 pb-24 pt-16 sm:px-8 sm:pt-20 lg:px-0"
+      className="mx-auto max-w-[1240px] px-5 pb-24 pt-8 sm:px-8 sm:pt-10 lg:px-0"
     >
-      <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="font-[family-name:var(--font-dm-sans)] text-sm font-semibold tracking-[0.12em] text-amber">
-            {toursPageCopy.sectionEyebrow}
-          </p>
-          <h2 className="mt-2 font-serif text-4xl leading-tight font-semibold text-forest sm:text-5xl">
-            {toursPageCopy.sectionTitle}
-          </h2>
-          <p className="mt-2 font-[family-name:var(--font-dm-sans)] text-base leading-7 text-forest/70">
-            {toursPageCopy.sectionDescription}
-          </p>
-        </div>
+        <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-[family-name:var(--font-dm-sans)] text-sm font-semibold tracking-[0.12em] text-amber">
+              {toursPageCopy.sectionEyebrow}
+            </p>
+            <h2 className="mt-2 font-serif text-4xl leading-tight font-semibold text-forest sm:text-5xl">
+              {toursPageCopy.sectionTitle}
+            </h2>
+            <p className="mt-2 font-[family-name:var(--font-dm-sans)] text-base leading-7 text-forest/70">
+              {toursPageCopy.sectionDescription}
+            </p>
+          </div>
 
-        <div
-          className="flex flex-wrap gap-2.5"
-          role="group"
-          aria-label="Filter tours"
-        >
-          {filters.map((filter) => (
-            <button
-              key={filter.value}
-              type="button"
-              aria-pressed={activeFilter === filter.value}
-              onClick={() => {
-                setActiveFilter(filter.value);
-                setVisibleCount(6);
-              }}
-              className={`min-h-11 rounded-full border px-5 font-[family-name:var(--font-dm-sans)] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
-                activeFilter === filter.value
-                  ? "border-forest bg-forest text-background"
-                  : "border-[#E6E3DC] bg-white text-forest/70 hover:border-forest/30"
-              }`}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <ul className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {visibleTours.map((tour) => (
-          <li key={tour._id}>
-            <TourCard tour={tour} />
-          </li>
-        ))}
-        {tours.length === 0
-          ? Array.from({ length: 6 }, (_, index) => (
-              <TourCardPlaceholder key={index} />
-            ))
-          : null}
-      </ul>
-
-      <div className="mt-12 py-5">
-        <div className="mx-auto max-w-[920px] px-1 text-center">
-          <p className="font-[family-name:var(--font-dm-sans)] text-xs text-forest/60">
-            {toursPageCopy.countPrefix} {visibleTours.length}{" "}
-            {toursPageCopy.countSeparator} {filteredTours.length}{" "}
-            {toursPageCopy.countSuffix}
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((count) => count + 6)}
-              disabled={visibleTours.length >= filteredTours.length}
-              className="min-h-10 rounded-full border border-[#D8D1C3] bg-white px-6 font-[family-name:var(--font-dm-sans)] text-xs font-semibold text-forest transition-colors hover:bg-[#F4F1EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
-            >
-              {toursPageCopy.loadMore}
-            </button>
-            <a
-              href="#inquiry"
-              className="inline-flex min-h-10 items-center gap-2 rounded-full px-5 font-[family-name:var(--font-dm-sans)] text-xs font-semibold text-forest hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-            >
-              <svg
-                aria-hidden="true"
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
+          <div
+            className="flex flex-wrap gap-2.5"
+            role="group"
+            aria-label="Filter tours"
+          >
+            {filters.map((filter) => (
+              <button
+                key={filter.value}
+                type="button"
+                aria-pressed={activeFilter === filter.value}
+                onClick={() => {
+                  setActiveFilter(filter.value);
+                  setVisibleCount(6);
+                }}
+                className={`min-h-11 rounded-full border px-5 font-[family-name:var(--font-dm-sans)] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
+                  activeFilter === filter.value
+                    ? "border-forest bg-forest text-background"
+                    : "border-[#E6E3DC] bg-white text-forest/70 hover:border-forest/30"
+                }`}
               >
-                <path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6" />
-              </svg>
-              {toursPageCopy.requestItinerary}
-            </a>
+                {filter.label}
+              </button>
+            ))}
           </div>
         </div>
-      </div>
 
+        <ul className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {visibleTours.map((tour) => (
+            <li key={tour._id}>
+              <TourCard tour={tour} />
+            </li>
+          ))}
+          {tours.length === 0
+            ? Array.from({ length: 6 }, (_, index) => (
+                <TourCardPlaceholder key={index} />
+              ))
+            : null}
+        </ul>
+
+        <div className="mt-[58px] py-5">
+          <div className="mx-auto max-w-[920px] px-1 text-center">
+            <p className="font-[family-name:var(--font-dm-sans)] text-xs text-forest/60">
+              {toursPageCopy.countPrefix} {visibleTours.length}{" "}
+              {toursPageCopy.countSeparator} {filteredTours.length}{" "}
+              {toursPageCopy.countSuffix}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((count) => count + 6)}
+                disabled={visibleTours.length >= filteredTours.length}
+                className="min-h-10 rounded-full border border-[#D8D1C3] bg-white px-6 font-[family-name:var(--font-dm-sans)] text-xs font-semibold text-forest transition-colors hover:bg-[#F4F1EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
+              >
+                {toursPageCopy.loadMore}
+              </button>
+              <a
+                href="#inquiry"
+                className="inline-flex min-h-10 items-center gap-2 rounded-full px-5 font-[family-name:var(--font-dm-sans)] text-xs font-semibold text-forest hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                >
+                  <path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6" />
+                </svg>
+                {toursPageCopy.requestItinerary}
+              </a>
+            </div>
+          </div>
+        </div>
       <section
         className="mt-20 rounded-[28px] border border-[#E8E6E0] bg-white px-6 py-12 sm:px-10 sm:py-14"
         aria-labelledby="praneeth-standard-heading"

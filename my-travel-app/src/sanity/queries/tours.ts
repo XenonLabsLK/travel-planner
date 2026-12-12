@@ -134,3 +134,51 @@ export async function getToursLandingPage() {
       },
     );
 }
+
+export type HomeTourCarouselItem = {
+  _id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  homeSubtitle?: string | null;
+  image: SanityImageValue | null;
+};
+
+export const homeToursQuery = `
+  coalesce(
+    array::compact(*[_type == "toursLandingPage" && _id == "toursLandingPage"][0].tours[]->{
+      _id,
+      "title": coalesce(shortTitle, title),
+      "slug": slug.current,
+      summary,
+      homeSubtitle,
+      "image": featuredImage {
+        ${imageFields},
+        "alt": coalesce(alt, ^.featuredImageAlt, ^.title)
+      }
+    }),
+    *[_type == "tour"] | order(_createdAt asc) {
+      _id,
+      "title": coalesce(shortTitle, title),
+      "slug": slug.current,
+      summary,
+      homeSubtitle,
+      "image": featuredImage {
+        ${imageFields},
+        "alt": coalesce(alt, ^.featuredImageAlt, ^.title)
+      }
+    }
+  )
+`;
+
+export async function getHomeTours(): Promise<HomeTourCarouselItem[]> {
+  return client
+    .withConfig({ perspective: "published" })
+    .fetch<HomeTourCarouselItem[]>(
+      homeToursQuery,
+      {},
+      {
+        next: { revalidate: 60, tags: ["sanity:tours"] },
+      },
+    );
+}
