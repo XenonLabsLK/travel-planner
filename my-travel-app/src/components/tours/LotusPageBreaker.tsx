@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export function LotusPageBreaker() {
+export function LotusPageBreaker({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"

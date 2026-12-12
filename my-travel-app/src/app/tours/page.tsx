@@ -72,7 +72,7 @@ export default async function ToursPage() {
             {toursPageCopy.introduction}
           </p>
 
-          <div className="relative mt-10 w-full aspect-[2.88] min-h-[360px] overflow-hidden rounded-[26px] text-left sm:min-h-[520px]">
+          <div className="relative mt-10 aspect-[2.88] min-h-[360px] w-full overflow-hidden rounded-[26px] text-left sm:min-h-[520px]">
             <SanityImageFrame
               image={content?.featuredImage}
               width={1800}
@@ -165,7 +165,9 @@ export default async function ToursPage() {
               href="#featured-tours"
               className="inline-flex min-h-[74px] scale-[0.95] items-center justify-center gap-3 rounded-[20px] bg-amber px-7 font-[family-name:var(--font-dm-sans)] text-base font-semibold text-forest transition-transform transition-colors hover:scale-[0.97] hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
             >
-              <span aria-hidden="true">⌕</span>
+              <span aria-hidden="true" className="text-xl font-bold">
+                ➜
+              </span>
               {toursPageCopy.inquiry.action}
             </Link>
           </div>

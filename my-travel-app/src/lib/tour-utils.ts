@@ -1,0 +1,38 @@
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://praneethtours.com"
+).replace(/\/$/, "");
+
+export function formatPrice(amount: number, currency: string) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function splitHighlight(text: string) {
+  const [title, ...rest] = text.split(" — ");
+  return { title: title.trim(), detail: rest.join(" — ").trim() };
+}
+
+export function shortDuration(duration: string) {
+  return duration.split("·")[0].trim();
+}
+
+export function perfectLabel(duration: string) {
+  const days = Number(/^(\d+)/.exec(duration.trim())?.[1] ?? 1);
+  if (days <= 1) return "Day";
+  if (days <= 7) return "Week";
+  return "Vacation";
+}
+
+export function mapQuery(locationLabel: string) {
+  const firstPlace = locationLabel.split(/[·,|]/)[0].trim();
+  return `${firstPlace}, Sri Lanka`;
+}
+
+export function whatsappLink(message: string) {
+  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
+  if (!number) return null;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
