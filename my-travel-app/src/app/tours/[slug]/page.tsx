@@ -25,7 +25,10 @@ import {
 } from "@/sanity/queries/tourDetail";
 import type { TourSummary } from "@/sanity/queries/tourDetail";
 
-export const revalidate = 60;
+// Route segment config must be a static literal (Next.js cannot statically
+// analyze an imported constant). Keep this in sync with REVALIDATE.tourDetail
+// in src/config/content-freshness.ts (currently 600s = 10 min).
+export const revalidate = 600;
 
 type PageProps = { params: Promise<{ slug: string }> };
 const sans = "font-[family-name:var(--font-dm-sans)]";

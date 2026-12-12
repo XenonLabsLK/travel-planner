@@ -5,6 +5,7 @@ import { DestinationsSection } from "@/components/home/DestinationsSection";
 import { PrivateToursSection } from "@/components/home/ToursSection";
 import { PrivateToursCarousel } from "@/components/tours/PrivateToursCarousel";
 import { client } from "@/sanity/client";
+import { REVALIDATE } from "@/config/content-freshness";
 import { GUIDE_SECTION_QUERY } from "@/sanity/queries/arch";
 import { getHomeDestinations } from "@/sanity/queries/destinations";
 import { getHomeTours } from "@/sanity/queries/tours";
@@ -14,7 +15,7 @@ export default async function HomePage() {
     client.fetch(
       GUIDE_SECTION_QUERY,
       {},
-      { next: { revalidate: 60 } },
+      { next: { revalidate: REVALIDATE.staticConfig } },
     ),
     getHomeDestinations(),
     getHomeTours(),
