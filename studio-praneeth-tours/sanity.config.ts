@@ -24,9 +24,19 @@ export default defineConfig({
                   .schemaType("toursLandingPage")
                   .documentId("toursLandingPage"),
               ),
+            S.listItem()
+              .title("Customer Reviews")
+              .id("testimonials")
+              .child(
+                S.document()
+                  .schemaType("testimonials")
+                  .documentId("testimonials"),
+              ),
             S.divider(),
             ...S.documentTypeListItems().filter(
-              (item) => item.getId() !== "toursLandingPage",
+              (item) =>
+                item.getId() !== "toursLandingPage" &&
+                item.getId() !== "testimonials",
             ),
           ]),
     }),
