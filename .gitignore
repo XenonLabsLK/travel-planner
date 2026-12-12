@@ -1,0 +1,14 @@
+
+# Local OpenCode copy of the Copilot SEO skill (source: .github/skills/nextjs-seo-expert)
+.opencode/skills/nextjs-seo-expert/
+
+# Local OpenCode command conversions of the Copilot prompts (source: .github/prompts)
+.opencode/commands/seo-research.md
+.opencode/commands/seo-content.md
+.opencode/commands/seo-page.md
+.opencode/commands/seo-audit.md
+.opencode/commands/seo-technical-audit.md
+.opencode/commands/seo-optimization.md
+
+#OpenCode Configuration
+opencode.json
