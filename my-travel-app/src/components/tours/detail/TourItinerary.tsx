@@ -47,7 +47,7 @@ export function TourItinerary({
                 <h3 className="font-serif text-base leading-snug font-semibold text-forest">
                   {step.title}
                 </h3>
-                <p className={`mt-1 pr-5 ${sans} text-sm leading-6 text-justify text-forest/65`}>
+                <p className={`mt-1 pr-5 ${sans} text-sm leading-6 text-left text-forest/65 sm:text-justify`}>
                   {step.description}
                 </p>
               </div>

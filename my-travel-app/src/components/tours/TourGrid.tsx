@@ -135,7 +135,7 @@ export function TourGrid({ tours }: TourGridProps) {
   return (
     <section
       id="featured-tours"
-      className="mx-auto max-w-[1240px] px-5 pb-24 pt-8 sm:px-8 sm:pt-10 lg:px-0"
+      className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pb-16 pt-8 sm:px-8 sm:pb-24 sm:pt-10 lg:px-0"
     >
         <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
