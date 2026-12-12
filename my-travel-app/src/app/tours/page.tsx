@@ -165,10 +165,21 @@ export default async function ToursPage() {
               href="#featured-tours"
               className="inline-flex min-h-[74px] scale-[0.95] items-center justify-center gap-3 rounded-[20px] bg-amber px-7 font-[family-name:var(--font-dm-sans)] text-base font-semibold text-forest transition-transform transition-colors hover:scale-[0.97] hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
             >
-              <span aria-hidden="true" className="text-xl font-bold">
-                ➜
-              </span>
               {toursPageCopy.inquiry.action}
+              <svg
+                aria-hidden="true"
+                className="size-5 shrink-0"
+                viewBox="0 0 12 16"
+                fill="none"
+              >
+                <path
+                  d="m3 2 6 6-6 6"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </Link>
           </div>
         </section>
