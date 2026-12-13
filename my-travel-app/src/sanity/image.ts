@@ -25,3 +25,14 @@ export function getSanityImageUrl(
     .auto("format")
     .url();
 }
+
+/**
+ * Width-only URL that keeps the asset's natural aspect ratio (no crop-fit).
+ * Used on phones so the full featured image stays visible.
+ */
+export function getSanityImageUrlNatural(
+  image: SanityImageValue,
+  width: number,
+) {
+  return imageBuilder.image(image).width(width).auto("format").url();
+}
