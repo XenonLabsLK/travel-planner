@@ -22,7 +22,7 @@ export function TourFaq({ faqs }: { faqs: TourFaqItem[] }) {
         </h2>
       </div>
 
-      <div className="mt-7 divide-y divide-border border-y border-border">
+      <div className="section-content-gap divide-y divide-border border-y border-border">
         {faqs.map(({ question, answer }) => (
           <details key={question} className="group py-5">
             <summary

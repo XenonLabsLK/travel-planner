@@ -16,7 +16,7 @@ export function RelatedTours({ tours }: { tours: TourSummary[] }) {
       <h2 id="related-heading" className="font-serif text-3xl font-semibold text-forest">
         Explore More Adventures
       </h2>
-      <ul className="mt-8 grid gap-6 md:grid-cols-3">
+      <ul className="section-content-gap grid gap-6 md:grid-cols-3">
         {tours.map((tour) => (
           <li
             key={tour._id}

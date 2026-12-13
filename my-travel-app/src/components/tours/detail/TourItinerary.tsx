@@ -19,7 +19,7 @@ export function TourItinerary({
       >
         Your Perfect {perfectLabel(duration)}
       </h2>
-      <ol className="mt-8">
+      <ol className="section-content-gap">
         {steps.map((step, index) => {
           const isLast = index === steps.length - 1;
           return (

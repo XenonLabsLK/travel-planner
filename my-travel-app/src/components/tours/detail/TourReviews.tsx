@@ -1,21 +1,10 @@
+import { ReviewCard } from "@/components/tours/detail/ReviewCard";
+import { ReviewRowCarousel } from "@/components/tours/detail/ReviewRowCarousel";
 import { ReviewStack } from "@/components/tours/detail/ReviewStack";
 import type { ReviewRatingData } from "@/sanity/queries/tours";
 import type { TourTestimonial } from "@/sanity/queries/tourDetail";
 
 const sans = "font-[family-name:var(--font-dm-sans)]";
-const dateFormatter = new Intl.DateTimeFormat("en", {
-  month: "short",
-  year: "numeric",
-});
-
-function reviewerInitials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
 
 function ReviewPlatformLogo({ source }: { source: "Google" | "Tripadvisor" }) {
   if (source === "Google") {
@@ -49,77 +38,6 @@ function ReviewPlatformLogo({ source }: { source: "Google" | "Tripadvisor" }) {
         d="M12 7.4c-2.3 0-4.36.74-5.95 1.96L4.6 8.3l.72 1.83A4.1 4.1 0 0 0 4.3 12.8a4.1 4.1 0 0 0 4.1 4.1c1.48 0 2.77-.78 3.49-1.95l.11.18.11-.18a4.1 4.1 0 0 0 3.49 1.95 4.1 4.1 0 0 0 4.1-4.1c0-1.02-.38-1.95-1.02-2.67L19.4 8.3l-1.45 1.06A9.85 9.85 0 0 0 12 7.4zm-3.6 8.1a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4zm7.2 0a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4zm-7.2-4.1a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm7.2 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"
       />
     </svg>
-  );
-}
-
-function ReviewCard({ review }: { review: TourTestimonial }) {
-  const card = (
-    <article className="flex h-full flex-col rounded-2xl border border-border bg-white p-4 shadow-[0_8px_24px_rgba(35,49,40,0.05)] transition-shadow group-hover:shadow-[0_12px_30px_rgba(35,49,40,0.12)]">
-      <div className="flex items-center justify-between gap-3">
-        <span
-          className={`${sans} text-base leading-none text-amber`}
-          role="img"
-          aria-label={`${review.stars} out of 5 stars`}
-        >
-          {"★".repeat(review.stars)}
-          <span className="sr-only"> out of 5 stars</span>
-        </span>
-        {review.platformVerified ? (
-          <span
-            className={`${sans} rounded-full bg-[#eaf4ec] px-2.5 py-1 text-[10px] font-medium text-forest`}
-          >
-            {review.source} Verified
-          </span>
-        ) : null}
-      </div>
-      <blockquote className={`mt-3 flex-1 ${sans} text-xs leading-[1.15rem] text-forest`}>
-        “{review.quote}”
-      </blockquote>
-      <footer className="mt-3 border-t border-border pt-3">
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className={`grid size-7 shrink-0 place-items-center rounded-full border border-border bg-background ${sans} text-[11px] font-semibold text-forest`}
-          >
-            {reviewerInitials(review.reviewerName)}
-          </span>
-          <div className="min-w-0">
-            <p className={`${sans} truncate text-[11px] font-semibold text-forest`}>
-              {review.reviewerName}
-            </p>
-            {review.experienceDate || review.reviewDate ? (
-              <p className={`${sans} mt-0.5 text-[9px] text-forest/60`}>
-                {review.experienceDate
-                  ? `Visited ${dateFormatter.format(
-                      new Date(`${review.experienceDate}T00:00:00`),
-                    )}`
-                  : `Reviewed ${dateFormatter.format(
-                      new Date(`${review.reviewDate}T00:00:00`),
-                    )}`}
-              </p>
-            ) : null}
-          </div>
-          <span className={`ml-auto shrink-0 ${sans} text-[9px] font-medium text-amber`}>
-            {review.source}
-            {review.sourceUrl ? <span className="sr-only"> · Read original review</span> : null}
-          </span>
-        </div>
-      </footer>
-    </article>
-  );
-
-  if (!review.sourceUrl) return card;
-
-  return (
-    <a
-      href={review.sourceUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${review.stars} star review by ${review.reviewerName} on ${review.source}. Opens original review in a new tab.`}
-      className="group block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
-    >
-      {card}
-    </a>
   );
 }
 
@@ -234,7 +152,7 @@ export function TourReviews({
       </div>
 
       {google || tripadvisor ? (
-        <div className="mt-7 flex items-stretch justify-center gap-2.5 sm:hidden">
+        <div className="section-content-gap flex items-stretch justify-center gap-2.5 sm:hidden">
           {google ? (
             <MobileRatingCard source="Google" rating={google} />
           ) : null}
@@ -246,8 +164,9 @@ export function TourReviews({
 
       {testimonials.length > 0 ? (
         <>
-          <ReviewStack reviews={testimonials} className="mt-8" />
-          <div className="mt-8 hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3">
+          <ReviewStack reviews={testimonials} className="section-content-gap" />
+          <ReviewRowCarousel reviews={testimonials} className="section-content-gap" />
+          <div className="section-content-gap hidden gap-4 lg:grid lg:grid-cols-3">
             {testimonials.map((review) => (
               <ReviewCard key={review._key} review={review} />
             ))}

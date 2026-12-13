@@ -1,4 +1,9 @@
 import Link from "next/link";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+} from "@/lib/tour-utils";
 
 const destinations = ["Sigiriya", "Kandy", "Dambulla", "Ella", "Polonnaruwa"];
 const channels = ["Facebook", "Instagram", "TripAdvisor"];
@@ -34,7 +39,7 @@ export function Footer() {
           <ul className="mt-5 space-y-3 font-[family-name:var(--font-dm-sans)] text-sm text-background/80">
             <li>
               <a
-                href="tel:+9476312479"
+                href={`tel:${CONTACT_PHONE}`}
                 className="inline-flex items-center gap-2 text-base text-background transition-colors hover:text-amber"
               >
                 <svg
@@ -49,15 +54,15 @@ export function Footer() {
                 >
                   <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z" />
                 </svg>
-                +9476312479
+                {CONTACT_PHONE_DISPLAY}
               </a>
             </li>
             <li>
               <a
-                href="mailto:info@praneethtours.com"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="transition-colors hover:text-amber"
               >
-                info@praneethtours.com
+                {CONTACT_EMAIL}
               </a>
             </li>
             <li>
