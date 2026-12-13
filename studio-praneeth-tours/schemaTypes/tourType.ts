@@ -124,14 +124,18 @@ export const tourType = defineType({
     }),
     defineField({
       name: 'fromPrice',
+      title: 'From price (optional)',
       type: 'number',
       group: 'listing',
-      validation: (rule) => rule.required().positive(),
+      description:
+        'Optional — leave blank for price on request. When blank, the site routes visitors to enquiries instead of showing a price.',
+      validation: (rule) => rule.positive(),
     }),
     defineField({
       name: 'currency',
       type: 'string',
       group: 'listing',
+      initialValue: 'USD',
       options: {
         list: [
           {title: 'US dollar (USD)', value: 'USD'},
