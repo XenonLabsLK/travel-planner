@@ -1,3 +1,6 @@
-export const GUIDE_SECTION_QUERY = `*[_type == "guideSection"][0]{
-  "portraitUrl": portrait.asset->url
+export const GUIDE_SECTION_QUERY = `{
+  "portraitUrl": coalesce(
+    *[_type == "homePage" && _id == "homePage"][0].guide.portrait.asset->url,
+    *[_type == "guideSection"][0].portrait.asset->url
+  )
 }`;

@@ -1,4 +1,9 @@
+import type { HomeTourCarouselItem } from "@/sanity/queries/tours";
+import { SectionFooterBar } from "../ui/SectionFooterBar";
+import { PrivateToursCarousel } from "../tours/PrivateToursCarousel";
+
 interface PrivateToursSectionProps {
+  tours: HomeTourCarouselItem[];
   headingPrefix?: string;
   highlightedWord?: string;
   headingSuffix?: string;
@@ -7,6 +12,7 @@ interface PrivateToursSectionProps {
 }
 
 export function PrivateToursSection({
+  tours,
   headingPrefix = "Private Tours shaped by your",
   highlightedWord = "pace",
   headingSuffix = ", not checklists",
@@ -16,7 +22,7 @@ export function PrivateToursSection({
   return (
     <section
       aria-labelledby="private-tours-heading"
-      className={`w-full bg-background pt-0 pb-10 sm:pt-2 sm:pb-12 ${className}`}
+      className={`w-full bg-background pt-0 pb-4 sm:pt-2 sm:pb-6 ${className}`}
     >
       <div className="mx-auto max-w-[1140px] px-6">
         <div className="max-w-[820px]">
@@ -33,6 +39,18 @@ export function PrivateToursSection({
             {description}
           </p>
         </div>
+      </div>
+
+      {/* 3-Frame Arch Carousel */}
+      <PrivateToursCarousel tours={tours} />
+
+      {/* Section Footer Bar */}
+      <div className="mx-auto max-w-[1140px] px-6">
+        <SectionFooterBar
+          note="Private guiding · Clear inclusions · Unhurried timing"
+          ctaLabel="See all Tours"
+          ctaHref="/tours"
+        />
       </div>
     </section>
   );

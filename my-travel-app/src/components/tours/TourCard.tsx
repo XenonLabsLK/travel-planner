@@ -81,8 +81,8 @@ export function TourCard({ tour }: TourCardProps) {
           {tour.summary}
         </p>
 
-        <div className="mt-5 flex min-h-10 items-center justify-between gap-5 font-[family-name:var(--font-dm-sans)] text-[11.5px] leading-5 text-forest/70">
-          <p className="flex shrink-0 items-center gap-2">
+        <div className="mt-5 flex min-h-10 flex-col items-start gap-2 font-[family-name:var(--font-dm-sans)] text-[11.5px] leading-5 text-forest/70 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+          <p className="flex min-w-0 items-center gap-2 sm:shrink-0">
             <svg
               aria-hidden="true"
               className="h-3.5 w-3.5 shrink-0 text-amber"
@@ -96,10 +96,10 @@ export function TourCard({ tour }: TourCardProps) {
               <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
               <circle cx="12" cy="10" r="2.5" />
             </svg>
-            <span className="whitespace-nowrap">{tour.locationLabel}</span>
+            <span className="sm:whitespace-nowrap">{tour.locationLabel}</span>
           </p>
           {tour.distinguishingDetail ? (
-            <p className="flex shrink-0 items-center justify-end gap-2 text-right">
+            <p className="flex min-w-0 items-center justify-start gap-2 text-left sm:shrink-0 sm:justify-end sm:text-right">
               <svg
                 aria-hidden="true"
                 className="h-3.5 w-3.5 shrink-0 text-amber"
@@ -113,7 +113,7 @@ export function TourCard({ tour }: TourCardProps) {
                 <circle cx="12" cy="9" r="6" />
                 <path d="m8.5 14-1 7 4.5-2.5 4.5 2.5-1-7M9.5 9l1.7 1.7L14.5 7.5" />
               </svg>
-              <span className="whitespace-nowrap">
+              <span className="sm:whitespace-nowrap">
                 {tour.distinguishingDetail}
               </span>
             </p>

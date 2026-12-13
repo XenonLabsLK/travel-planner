@@ -1,3 +1,4 @@
+import { REVALIDATE } from "@/config/content-freshness";
 import { client } from "@/sanity/client";
 import type {
   ReviewRatingData,
@@ -159,27 +160,40 @@ export type TourLandingRatings = {
   tripadvisor?: ReviewRatingData;
 } | null;
 
-const fetchOptions = {
-  next: { revalidate: 60, tags: ["sanity:tours"] },
+// Listing-derived data (slugs, sitemap, ratings) follows the listing window.
+const listingFetchOptions = {
+  next: { revalidate: REVALIDATE.tourListing, tags: ["sanity:tours"] },
+};
+
+// Full tour detail pages / related tours follow the detail window.
+const detailFetchOptions = {
+  next: { revalidate: REVALIDATE.tourDetail, tags: ["sanity:tours"] },
 };
 
 export function getTourSlugs() {
   return client
     .withConfig({ perspective: "published" })
-    .fetch<string[]>(tourSlugsQuery, {}, fetchOptions);
+    .fetch<string[]>(tourSlugsQuery, {}, listingFetchOptions);
 }
 
 export function getTourLandingRatings() {
   return client
     .withConfig({ perspective: "published" })
-    .fetch<TourLandingRatings>(tourLandingRatingsQuery, {}, fetchOptions);
+    .fetch<TourLandingRatings>(
+      tourLandingRatingsQuery,
+      {},
+      listingFetchOptions,
+    );
 }
 
 export function getTourTestimonials() {
   return client
     .withConfig({ perspective: "published" })
     .fetch<TourTestimonial[] | null>(testimonialsQuery, {}, {
-      next: { revalidate: 60, tags: ["sanity:testimonials"] },
+      next: {
+        revalidate: REVALIDATE.tourListing,
+        tags: ["sanity:testimonials"],
+      },
     })
     .then((reviews) => reviews ?? []);
 }
@@ -190,18 +204,18 @@ export function getTourSitemapEntries() {
     .fetch<Array<{ slug: string; updatedAt: string }>>(
       '*[_type == "tour" && defined(slug.current)]{"slug": slug.current, "updatedAt": _updatedAt}',
       {},
-      fetchOptions,
+      listingFetchOptions,
     );
 }
 
 export function getTourBySlug(slug: string) {
   return client
     .withConfig({ perspective: "published" })
-    .fetch<TourDetail | null>(tourBySlugQuery, { slug }, fetchOptions);
+    .fetch<TourDetail | null>(tourBySlugQuery, { slug }, detailFetchOptions);
 }
 
 export function getOtherTours(slug: string) {
   return client
     .withConfig({ perspective: "published" })
-    .fetch<TourSummary[]>(otherToursQuery, { slug }, fetchOptions);
+    .fetch<TourSummary[]>(otherToursQuery, { slug }, detailFetchOptions);
 }

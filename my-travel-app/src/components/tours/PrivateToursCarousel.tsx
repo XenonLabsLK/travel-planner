@@ -173,10 +173,7 @@ export function PrivateToursCarousel({
         </button>
       </div>
 
-      {/* Bottom Thin Divider Line */}
-      <div className="mx-auto mt-7 max-w-[1140px] px-6">
-        <div className="border-t border-border/80" />
-      </div>
+      
     </div>
   );
 }
