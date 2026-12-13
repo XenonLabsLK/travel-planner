@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { Container } from "@/components/ui/Container";
+import { useMobileCardStack } from "@/components/tours/useMobileCardStack";
 import { client } from "@/sanity/client";
 import type { DestinationCardItem } from "@/sanity/queries/destinations";
 
@@ -35,9 +36,9 @@ function DestinationCard({
     <article
       id={`destination-${destination.slug}`}
       aria-labelledby={`destination-${destination.slug}-heading`}
-      className="scroll-mt-28"
+      className="group overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] scroll-mt-28"
     >
-      <div className="relative h-[260px] overflow-hidden rounded-2xl sm:h-[300px] lg:h-[330px]">
+      <div className="relative h-[260px] overflow-hidden sm:h-[300px] lg:h-[330px]">
         {imageUrl ? (
           <Image
             src={imageUrl}
@@ -55,26 +56,27 @@ function DestinationCard({
             Image coming soon
           </div>
         )}
-        <span className="absolute bottom-4 left-4 rounded-full bg-background/95 px-4 py-2 font-sans text-xs font-medium text-forest shadow-sm">
+        <span className="absolute bottom-4 left-4 rounded-full bg-forest/90 px-4 py-2 font-sans text-xs font-medium text-background shadow-sm transition-opacity duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
           {destination.places || destination.region}
         </span>
       </div>
-      <h3
-        id={`destination-${destination.slug}-heading`}
-        className="mt-6 font-serif text-2xl font-normal sm:text-[30px]"
-      >
-        {destination.title}
-      </h3>
-      <p className="mt-2 max-w-xl font-sans text-base leading-6 text-forest/70">
-        {destination.summary}
-      </p>
-      <Link
-        href={`/destinations/${destination.slug}`}
-        className="mt-4 inline-flex items-center gap-2 font-sans text-sm font-medium text-forest hover:text-forest/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
-      >
-        Explore the place <span aria-hidden="true">↗</span>
-      </Link>
-      <div className="mt-5 h-px bg-[#d9d8ca]" aria-hidden="true" />
+      <div className="flex min-h-[220px] flex-col p-5 sm:min-h-[240px] sm:p-6">
+        <h3
+          id={`destination-${destination.slug}-heading`}
+          className="font-serif text-[23px] leading-[1.22] font-semibold text-forest"
+        >
+          {destination.title}
+        </h3>
+        <p className="mt-3 line-clamp-3 min-h-[72px] max-w-xl font-sans text-sm leading-6 text-forest/70">
+          {destination.summary}
+        </p>
+        <Link
+          href={`/destinations/${destination.slug}`}
+          className="mt-auto inline-flex items-center gap-2 border-t border-[#EAE7E1] pt-4 font-sans text-sm font-medium text-forest hover:text-forest/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
+        >
+          Explore the place <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
     </article>
   );
 }
@@ -86,9 +88,13 @@ export function DestinationsBrowser({
 }) {
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const railRef = useRef<HTMLDivElement>(null);
+  const [showFiltersHint, setShowFiltersHint] = useState(false);
   const regions = Array.from(
     new Set(destinations.map((destination) => destination.region.trim())),
-  ).filter(Boolean);
+  )
+    .filter(Boolean)
+    .sort((first, second) => first.localeCompare(second));
   const matchingDestinations =
     selectedRegion === null
       ? destinations
@@ -100,25 +106,53 @@ export function DestinationsBrowser({
     : matchingDestinations.slice(0, INITIAL_DESTINATION_COUNT);
   const hasMoreDestinations =
     matchingDestinations.length > INITIAL_DESTINATION_COUNT;
+  const listRef = useMobileCardStack(
+    `${selectedRegion ?? "all"}:${visibleDestinations.length}`,
+  );
 
   function selectRegion(region: string | null) {
     setSelectedRegion(region);
     setShowAll(false);
   }
 
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    const updateHint = () => {
+      const remaining = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
+      setShowFiltersHint(remaining > 8);
+    };
+
+    updateHint();
+    rail.addEventListener("scroll", updateHint, { passive: true });
+    window.addEventListener("resize", updateHint);
+
+    return () => {
+      rail.removeEventListener("scroll", updateHint);
+      window.removeEventListener("resize", updateHint);
+    };
+  }, []);
+
   return (
     <>
       <nav aria-label="Browse destinations by landscape">
-        <Container className="flex flex-col gap-4 border-y border-[#d9d8ca] py-7 sm:flex-row sm:flex-wrap sm:items-center lg:gap-0 lg:!px-0">
-          <span className="font-sans text-xs font-medium tracking-[0.08em] text-forest/60 lg:w-[285px] lg:shrink-0">
+        <Container className="flex flex-col gap-3 border-y border-[#d9d8ca] py-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:py-7 lg:gap-0 lg:!px-0">
+          <span className="font-sans text-[11px] font-medium tracking-[0.08em] text-forest/60 sm:text-xs lg:w-[285px] lg:shrink-0">
             FOLLOW YOUR CURIOSITY
           </span>
-          <div className="flex flex-wrap gap-3 sm:min-w-0 sm:flex-1 sm:justify-between lg:flex-nowrap lg:gap-4">
+          <div className="relative -mx-4 sm:static sm:mx-0 sm:min-w-0 sm:flex-1">
+            <div
+              ref={railRef}
+              role="group"
+              aria-label="Filter destinations"
+              className="flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-between sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0 lg:flex-nowrap lg:gap-4"
+            >
             <button
               type="button"
               aria-pressed={selectedRegion === null}
               onClick={() => selectRegion(null)}
-              className={`inline-flex min-h-11 items-center justify-center rounded-full border px-5 font-sans text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:flex-1 ${
+              className={`inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3.5 font-sans text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:flex-1 lg:px-5 ${
                 selectedRegion === null
                   ? "border-forest bg-forest text-background hover:bg-forest/90"
                   : "border-[#d9d8ca] text-forest hover:border-forest hover:bg-white/50"
@@ -132,7 +166,7 @@ export function DestinationsBrowser({
                 type="button"
                 aria-pressed={selectedRegion === region}
                 onClick={() => selectRegion(region)}
-                className={`inline-flex min-h-11 items-center justify-center rounded-full border px-5 font-sans text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:flex-1 ${
+                className={`inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3.5 font-sans text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:flex-1 lg:px-5 ${
                   selectedRegion === region
                     ? "border-forest bg-forest text-background hover:bg-forest/90"
                     : "border-[#d9d8ca] text-forest hover:border-forest hover:bg-white/50"
@@ -141,6 +175,27 @@ export function DestinationsBrowser({
                 {region}
               </button>
             ))}
+            </div>
+            {showFiltersHint ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 bottom-1 flex items-center bg-gradient-to-l from-background via-background/90 to-transparent pl-10 pr-2 sm:hidden"
+              >
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-white/90 text-forest shadow-sm ring-1 ring-[#E6E3DC] motion-safe:animate-[filter-hint-nudge_1.6s_ease-in-out_infinite]">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </span>
+              </div>
+            ) : null}
           </div>
         </Container>
       </nav>
@@ -148,21 +203,30 @@ export function DestinationsBrowser({
       <section
         id="destinations"
         aria-label="Destinations"
-        className="scroll-mt-28 py-16 sm:py-20 lg:py-24"
+        className="scroll-mt-24 py-10 sm:scroll-mt-28 sm:py-20 lg:py-24"
       >
         <Container>
           {visibleDestinations.length > 0 ? (
-            <div
+            <ul
+              ref={listRef}
               id="destination-grid"
-              className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:gap-x-8 lg:gap-y-14"
+              className="block list-none p-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 lg:gap-x-8 lg:gap-y-14"
             >
               {visibleDestinations.map((destination) => (
-                <DestinationCard
+                <li
                   key={destination._id}
-                  destination={destination}
-                />
+                  data-stack-item
+                  className="sticky top-24 mb-6 sm:static sm:mb-0 motion-reduce:static"
+                >
+                  <div
+                    data-stack-inner
+                    className="origin-top transition-transform duration-200 ease-out motion-reduce:transition-none"
+                  >
+                    <DestinationCard destination={destination} />
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
             <p className="font-sans text-base text-forest/70">
               No destinations are published yet. Add and publish destinations
@@ -171,7 +235,7 @@ export function DestinationsBrowser({
           )}
 
           {hasMoreDestinations ? (
-            <div className="mt-12 flex justify-end">
+            <div className="mt-10 flex justify-end sm:mt-12">
               <button
                 type="button"
                 aria-controls="destination-grid"

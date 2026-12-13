@@ -53,6 +53,28 @@ export const destinationsLandingPageType = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'object',
+      description: 'Used for search result and social sharing metadata.',
+      validation: (rule) => rule.required(),
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'SEO Title',
+          type: 'string',
+          validation: (rule) => rule.required().max(65),
+        }),
+        defineField({
+          name: 'description',
+          title: 'Meta Description',
+          type: 'text',
+          rows: 3,
+          validation: (rule) => rule.required().max(165),
+        }),
+      ],
+    }),
   ],
   preview: {
     prepare() {

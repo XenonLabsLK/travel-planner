@@ -30,6 +30,10 @@ export interface DestinationsLandingPageData {
   secondaryHeroImage?: DestinationImage | null;
   heroCaption?: string | null;
   faqs?: DestinationFaq[] | null;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  } | null;
 }
 
 const DESTINATION_FIELDS = `{
@@ -94,6 +98,7 @@ const destinationsLandingPageQuery = `*[
     crop
   },
   heroCaption,
+  seo { title, description },
   "faqs": faqs[]{_key, question, answer}
 }`;
 
