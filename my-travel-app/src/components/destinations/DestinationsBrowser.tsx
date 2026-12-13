@@ -10,7 +10,23 @@ import { client } from "@/sanity/client";
 import type { DestinationCardItem } from "@/sanity/queries/destinations";
 
 const imageBuilder = createImageUrlBuilder(client);
-const INITIAL_DESTINATION_COUNT = 4;
+const INITIAL_DESTINATION_COUNT = 6;
+const DESTINATION_REGIONS = [
+  "Ancient Cities",
+  "Coastal Beaches",
+  "Cultural Triangle",
+  "Wildlife & National Park",
+  "Hill Country",
+];
+
+function getDestinationRegions(destination: DestinationCardItem) {
+  return [
+    destination.primaryRegion ?? destination.region,
+    ...(destination.secondaryRegions ?? []),
+  ]
+    .map((region) => region.trim())
+    .filter(Boolean);
+}
 
 function getDestinationImageUrl(destination: DestinationCardItem) {
   const image = destination.image;
@@ -36,15 +52,15 @@ function DestinationCard({
     <article
       id={`destination-${destination.slug}`}
       aria-labelledby={`destination-${destination.slug}-heading`}
-      className="group overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] scroll-mt-28"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] scroll-mt-28"
     >
-      <div className="relative h-[260px] overflow-hidden sm:h-[300px] lg:h-[330px]">
+      <div className="relative aspect-[1.62] shrink-0 overflow-hidden">
         {imageUrl ? (
           <Image
             src={imageUrl}
             alt={destination.image?.alt || destination.title}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 624px"
+            sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
             className="object-cover transition-transform duration-500 hover:scale-[1.03]"
           />
         ) : (
@@ -57,10 +73,10 @@ function DestinationCard({
           </div>
         )}
         <span className="absolute bottom-4 left-4 rounded-full bg-forest/90 px-4 py-2 font-sans text-xs font-medium text-background shadow-sm transition-opacity duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
-          {destination.places || destination.region}
+          {destination.places || destination.primaryRegion || destination.region}
         </span>
       </div>
-      <div className="flex min-h-[220px] flex-col p-5 sm:min-h-[240px] sm:p-6">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <h3
           id={`destination-${destination.slug}-heading`}
           className="font-serif text-[23px] leading-[1.22] font-semibold text-forest"
@@ -90,16 +106,22 @@ export function DestinationsBrowser({
   const [showAll, setShowAll] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
   const [showFiltersHint, setShowFiltersHint] = useState(false);
-  const regions = Array.from(
-    new Set(destinations.map((destination) => destination.region.trim())),
-  )
-    .filter(Boolean)
-    .sort((first, second) => first.localeCompare(second));
+  const regions = DESTINATION_REGIONS.filter((region) =>
+    destinations.some((destination) =>
+      getDestinationRegions(destination).some(
+        (destinationRegion) =>
+          destinationRegion.toLowerCase() === region.toLowerCase(),
+      ),
+    ),
+  );
   const matchingDestinations =
     selectedRegion === null
       ? destinations
       : destinations.filter(
-          (destination) => destination.region.trim() === selectedRegion,
+          (destination) =>
+            getDestinationRegions(destination).some(
+              (region) => region.toLowerCase() === selectedRegion.toLowerCase(),
+            ),
         );
   const visibleDestinations = showAll
     ? matchingDestinations
@@ -137,7 +159,7 @@ export function DestinationsBrowser({
   return (
     <>
       <nav aria-label="Browse destinations by landscape">
-        <Container className="flex flex-col gap-3 border-y border-[#d9d8ca] py-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:py-7 lg:gap-0 lg:!px-0">
+        <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:py-7 lg:gap-0 lg:!px-0">
           <span className="font-sans text-[11px] font-medium tracking-[0.08em] text-forest/60 sm:text-xs lg:w-[285px] lg:shrink-0">
             FOLLOW YOUR CURIOSITY
           </span>
@@ -203,24 +225,24 @@ export function DestinationsBrowser({
       <section
         id="destinations"
         aria-label="Destinations"
-        className="scroll-mt-24 py-10 sm:scroll-mt-28 sm:py-20 lg:py-24"
+        className="scroll-mt-24 pt-6 pb-10 sm:scroll-mt-28 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24"
       >
         <Container>
           {visibleDestinations.length > 0 ? (
             <ul
               ref={listRef}
               id="destination-grid"
-              className="block list-none p-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 lg:gap-x-8 lg:gap-y-14"
+              className="block list-none p-0 sm:grid sm:gap-6 md:grid-cols-2 xl:grid-cols-3"
             >
               {visibleDestinations.map((destination) => (
                 <li
                   key={destination._id}
                   data-stack-item
-                  className="sticky top-24 mb-6 sm:static sm:mb-0 motion-reduce:static"
+                  className="sticky top-24 mb-6 sm:static sm:mb-0 sm:h-full motion-reduce:static"
                 >
                   <div
                     data-stack-inner
-                    className="origin-top transition-transform duration-200 ease-out motion-reduce:transition-none"
+                    className="h-full origin-top transition-transform duration-200 ease-out motion-reduce:transition-none"
                   >
                     <DestinationCard destination={destination} />
                   </div>

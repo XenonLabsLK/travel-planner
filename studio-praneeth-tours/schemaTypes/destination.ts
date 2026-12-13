@@ -1,5 +1,13 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+const destinationRegionOptions = [
+  { title: "Ancient Cities", value: "Ancient Cities" },
+  { title: "Coastal Beaches", value: "Coastal Beaches" },
+  { title: "Cultural Triangle", value: "Cultural Triangle" },
+  { title: "Wildlife & National Park", value: "Wildlife & National Park" },
+  { title: "Hill Country", value: "Hill Country" },
+];
+
 const detailImageField = (name: string, title: string) =>
   defineField({
     name,
@@ -37,9 +45,27 @@ export const destinationType = defineType({
     }),
     defineField({
       name: "region",
-      title: "Region",
+      title: "Primary Region",
       type: "string",
+      description: "Choose the main region this destination belongs to.",
+      options: { list: destinationRegionOptions, layout: "dropdown" },
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "secondaryRegions",
+      title: "Secondary Regions",
+      type: "array",
+      description: "Optional additional regions this destination belongs to.",
+      of: [
+        defineArrayMember({
+          type: "string",
+          options: {
+            list: destinationRegionOptions,
+            layout: "dropdown",
+          },
+        }),
+      ],
+      validation: (Rule) => Rule.unique(),
     }),
     defineField({
       name: "places",
