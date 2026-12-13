@@ -48,6 +48,17 @@ export function PrivateToursCarousel({
   const prevImg = getImg(prevTour, 450, 520);
   const activeImg = getImg(activeTour, 800, 920);
   const nextImg = getImg(nextTour, 450, 520);
+  const activeImage = activeImg ? (
+    <Image
+      key={activeTour._id}
+      src={activeImg}
+      alt={activeTour.image?.alt || activeTour.title}
+      fill
+      priority
+      sizes="(max-width: 768px) 85vw, 360px"
+      className="object-cover transition-all duration-700 ease-out"
+    />
+  ) : null;
 
   return (
     <div
