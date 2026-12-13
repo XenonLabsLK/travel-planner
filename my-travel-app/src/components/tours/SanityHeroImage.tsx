@@ -68,24 +68,28 @@ export function SanityHeroImage({
   className = "",
   desktopWidth = 2000,
   desktopHeight = 760,
+  coverMobile = false,
 }: {
   image?: SanityImageValue | null;
   priority?: boolean;
   className?: string;
   desktopWidth?: number;
   desktopHeight?: number;
+  coverMobile?: boolean;
 }) {
   const { clamped, extreme } = getHeroRatio(image);
   const displayed = getDisplayedDimensions(image);
+  const isAbsolutelyPositioned = className.split(/\s+/).includes("absolute");
+  const useContainOnMobile = extreme && !coverMobile;
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#E9E5DD] ${className}`}
+      className={`${isAbsolutelyPositioned ? "" : "relative"} overflow-hidden bg-[#E9E5DD] ${className}`}
       style={{ "--hero-ratio": clamped } as CSSProperties}
     >
       {image?.asset ? (
         <>
-          {extreme ? (
+          {useContainOnMobile ? (
             // Tiny (40px) blurred backdrop for extreme aspect ratios only.
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -97,20 +101,24 @@ export function SanityHeroImage({
               className="absolute inset-0 size-full scale-110 object-cover blur-xl"
             />
           ) : null}
-          <picture>
+          <picture className="block size-full">
             <source
               media="(min-width: 640px)"
               srcSet={getSanityImageUrl(image, desktopWidth, desktopHeight)}
             />
             <img
-              src={getSanityImageUrlNatural(image, 1200)}
+              src={
+                coverMobile
+                  ? getSanityImageUrl(image, 900, 760)
+                  : getSanityImageUrlNatural(image, 1200)
+              }
               alt={image.alt}
-              width={displayed?.width}
-              height={displayed?.height}
+              width={coverMobile ? 900 : displayed?.width}
+              height={coverMobile ? 760 : displayed?.height}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : undefined}
               className={`size-full ${
-                extreme
+                useContainOnMobile
                   ? "object-contain sm:object-cover"
                   : "object-cover"
               }`}

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { LotusPageBreaker } from "@/components/tours/LotusPageBreaker";
-import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
+import { SanityHeroImage } from "@/components/tours/SanityHeroImage";
 import { SectionStack } from "@/components/tours/SectionStack";
 import { TourGrid } from "@/components/tours/TourGrid";
 import { TourInquiry } from "@/components/tours/TourInquiry";
@@ -51,17 +51,17 @@ export default async function ToursPage() {
             </p>
 
             <div className="relative mt-8 aspect-[2.88] min-h-[360px] w-full overflow-hidden rounded-[26px] text-left sm:mt-10 sm:min-h-[520px]">
-              <SanityImageFrame
+              <SanityHeroImage
                 image={content?.featuredImage}
-                width={1800}
-                height={760}
-                sizes="(max-width: 1240px) 100vw, 1240px"
+                desktopWidth={1800}
+                desktopHeight={760}
+                coverMobile
                 priority
                 className="absolute inset-0"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent sm:from-black/85 sm:via-black/35"
               />
 
               {reviewRatings.length > 0 ? (
@@ -103,12 +103,12 @@ export default async function ToursPage() {
                 </div>
               ) : null}
 
-              <div className="absolute inset-x-0 bottom-0 px-5 pb-6 sm:px-10 sm:pb-16">
-                <p className="font-[family-name:var(--font-dm-sans)] text-[11px] font-semibold tracking-[0.1em] text-amber sm:text-sm">
+              <div className="absolute inset-x-0 bottom-0 px-4 pb-4 sm:px-10 sm:pb-16">
+                <p className="font-[family-name:var(--font-dm-sans)] text-[10px] font-semibold tracking-[0.1em] text-amber sm:text-sm">
                   {toursPageCopy.featuredEyebrow}
                 </p>
                 {featuredTitle ? (
-                  <h2 className="mt-2 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-[clamp(1.375rem,6vw,1.75rem)] leading-[1.08] font-bold text-background sm:mt-3 sm:text-[36px]">
+                  <h2 className="mt-1 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-[clamp(1.125rem,5vw,1.375rem)] leading-[1.15] font-bold text-background sm:mt-3 sm:text-[36px] sm:leading-[1.08]">
                     {featuredTitle.split(" & ").map((part, index) => (
                       <span key={`${part}-${index}`} className="block">
                         {index > 0 ? `& ${part}` : part}
@@ -117,7 +117,7 @@ export default async function ToursPage() {
                   </h2>
                 ) : null}
                 {featuredSummary ? (
-                  <p className="mt-2 line-clamp-3 max-w-3xl font-[family-name:var(--font-dm-sans)] text-[13px] leading-5 text-background/85 sm:text-sm sm:leading-6 sm:line-clamp-none">
+                  <p className="mt-1.5 line-clamp-2 max-w-3xl font-[family-name:var(--font-dm-sans)] text-xs leading-[1.125rem] text-background/90 sm:mt-2 sm:text-sm sm:leading-6 sm:text-background/85 sm:line-clamp-none">
                     {featuredSummary}
                   </p>
                 ) : null}

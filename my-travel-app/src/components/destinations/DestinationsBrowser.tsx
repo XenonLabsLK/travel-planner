@@ -22,6 +22,7 @@ function getDestinationImageUrl(destination: DestinationCardItem) {
     .height(600)
     .fit("crop")
     .quality(85)
+    .auto("format")
     .url();
 }
 
@@ -44,6 +45,7 @@ function DestinationCard({
             src={imageUrl}
             alt={destination.image?.alt || destination.title}
             fill
+            unoptimized
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 624px"
             className="object-cover transition-transform duration-500 hover:scale-[1.03]"
           />

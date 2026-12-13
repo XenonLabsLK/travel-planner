@@ -7,18 +7,16 @@ const sans = "font-[family-name:var(--font-dm-sans)]";
 
 /**
  * Fixed mobile booking bar with the original styling: price on the left,
- * amber Book/Enquire button on the right.
+ * amber Enquire Now button on the right.
  *
  * It is visible from the moment the page loads and hides as soon as the page
  * footer enters the viewport, so it never covers the footer.
  */
 export function MobileBookingBar({
   price,
-  bookHref,
   enquireHref,
 }: {
   price: string | null;
-  bookHref: string;
   enquireHref: string;
 }) {
   const [footerVisible, setFooterVisible] = useState(false);
@@ -39,8 +37,6 @@ export function MobileBookingBar({
   }, []);
 
   if (footerVisible) return null;
-
-  const ctaHref = price ? bookHref : enquireHref;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-border bg-white/95 px-5 pt-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
@@ -64,13 +60,13 @@ export function MobileBookingBar({
         )}
       </p>
       <a
-        href={ctaHref}
-        target={ctaHref.startsWith("http") ? "_blank" : undefined}
-        rel={ctaHref.startsWith("http") ? "noopener noreferrer" : undefined}
+        href={enquireHref}
+        target={enquireHref.startsWith("http") ? "_blank" : undefined}
+        rel={enquireHref.startsWith("http") ? "noopener noreferrer" : undefined}
         className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-amber px-6 whitespace-nowrap ${sans} text-sm font-semibold text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
       >
-        <TourIcon name={price ? "calendar" : "beach"} />
-        {price ? "Book This Tour" : "Enquire Now"}
+        <TourIcon name="beach" />
+        Enquire Now
       </a>
     </div>
   );

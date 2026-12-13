@@ -19,7 +19,6 @@ import {
   formatPrice,
   SITE_URL,
   splitHighlight,
-  whatsappLink,
 } from "@/lib/tour-utils";
 import {
   getOtherTours,
@@ -114,8 +113,6 @@ export default async function TourPage({ params }: PageProps) {
     `Hello Praneeth,\n\nI'm interested in ${tour.title} (${tour.duration}). Please share availability and details.\n\n${url}`,
   );
   const emailHref = `mailto:${CONTACT_EMAIL}?subject=${emailSubject}&body=${emailBody}`;
-  const bookHref =
-    whatsappLink(`Hi Praneeth, I'd like to book "${tour.title}". ${url}`) ?? emailHref;
   const enquireHref = emailHref;
   const price = formatPrice(tour.fromPrice, tour.currency);
   const highlights = (tour.highlights ?? []).map(splitHighlight);
@@ -183,23 +180,24 @@ export default async function TourPage({ params }: PageProps) {
       <Header />
       <main className="min-w-0 w-full bg-background pb-[calc(4.5rem_+_env(safe-area-inset-bottom))] text-forest lg:pb-0">
         <section>
-          <div className="relative w-full overflow-hidden bg-forest sm:h-[460px] lg:h-[540px]">
+          <div className="relative h-[380px] w-full overflow-hidden bg-forest sm:h-[460px] lg:h-[540px]">
             <SanityHeroImage
               image={tour.featuredImage}
               priority
-              className="aspect-[var(--hero-ratio)] sm:absolute sm:inset-0 sm:aspect-auto"
+              coverMobile
+              className="absolute inset-0"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 hidden bg-gradient-to-t from-black/80 via-black/25 to-transparent sm:block"
+              className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:via-black/25"
             />
-            <div className="relative bg-background sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-transparent">
-              <div className="mx-auto max-w-[1100px] px-5 pt-5 pb-1 sm:px-8 sm:pt-0 sm:pb-12">
-                <h1 className="max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-3xl leading-[1.1] font-bold text-forest sm:text-4xl sm:text-background lg:text-[44px]">
+            <div className="absolute inset-x-0 bottom-0">
+              <div className="mx-auto max-w-[1100px] px-5 pb-5 sm:px-8 sm:pb-12">
+                <h1 className="max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-xl leading-[1.15] font-bold text-background sm:text-4xl sm:leading-[1.1] lg:text-[44px]">
                   {tour.title}
                 </h1>
                 <p
-                  className={`mt-3 max-w-2xl ${sans} text-sm leading-6 text-forest/75 sm:text-base sm:text-background/90`}
+                  className={`mt-1.5 max-w-2xl ${sans} text-xs leading-5 text-background/90 sm:mt-3 sm:text-base sm:leading-6`}
                 >
                   {tour.summary}
                 </p>
@@ -253,7 +251,6 @@ export default async function TourPage({ params }: PageProps) {
                 pickupRegion={tour.pickupRegion}
                 fromPrice={tour.fromPrice}
                 currency={tour.currency}
-                bookHref={bookHref}
                 enquireHref={enquireHref}
               />
               <TourMap locationLabel={tour.locationLabel} />
@@ -274,7 +271,6 @@ export default async function TourPage({ params }: PageProps) {
 
         <MobileBookingBar
           price={price}
-          bookHref={bookHref}
           enquireHref={enquireHref}
         />
       </main>
