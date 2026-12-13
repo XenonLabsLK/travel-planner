@@ -17,8 +17,8 @@
 export const REVALIDATE = {
   /** Tour detail pages / related tours: 5–15 min. */
   tourDetail: 10 * 60,
-  /** Tour listing + home carousel + listings-derived data (slugs, sitemap, ratings): 5 min. */
-  tourListing: 5 * 60,
+  /** Tour listing + home carousel + listings-derived data (slugs, sitemap, ratings): 2 min. */
+  tourListing: 2 * 60,
   /** Destination cards / listings: 30–60 min. */
   destination: 30 * 60,
   /** Rarely-changing singletons (site/guide configuration): 1 hour. */

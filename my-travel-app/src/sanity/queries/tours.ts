@@ -21,6 +21,7 @@ const tourFields = `
   summary,
   category,
   interestCategory,
+  interestCategories,
   duration,
   locationLabel,
   distinguishingDetail,
@@ -87,13 +88,14 @@ export type TourCardData = {
   summary: string;
   category: "day" | "multi-day";
   interestCategory?: string;
+  interestCategories?: string[] | null;
   duration: string;
   locationLabel: string;
   distinguishingDetail?: string;
   groupSize: string;
   pickupRegion: string;
-  fromPrice: number;
-  currency: "USD" | "LKR";
+  fromPrice?: number | null;
+  currency?: "USD" | "LKR" | null;
   featuredImage: SanityImageValue | null;
   galleryImages?: Array<SanityImageValue & { _key: string }>;
   googleReviewRating?: ReviewRatingData;

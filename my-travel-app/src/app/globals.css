@@ -8,6 +8,24 @@
   --amber: #f59e0b;
   --text: #233128;
   --border: #d8d1c3;
+
+  /* Shared vertical rhythm for the tour pages. */
+  --section-gap: 3rem;
+  --section-content-gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --section-gap: 4rem;
+    --section-content-gap: 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --section-gap: 5rem;
+    --section-content-gap: 2rem;
+  }
 }
 
 @theme inline {
@@ -55,6 +73,34 @@
     transform: translateX(3px);
     opacity: 1;
   }
+}
+
+/* Heading-to-content spacing inside a tour section. */
+@utility section-content-gap {
+  margin-top: var(--section-content-gap);
+}
+
+/* Leaflet map pins and permanent place labels. */
+.tour-map-pin {
+  border: 0;
+  background: transparent;
+}
+
+.tour-map-label {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 2px 5px;
+  color: var(--forest);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 1px 4px rgba(35, 49, 40, 0.16);
+}
+
+.tour-map-label::before {
+  display: none;
 }
 
 body {
