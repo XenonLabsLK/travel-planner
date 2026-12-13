@@ -49,9 +49,6 @@ export interface DestinationQuickFact {
 export interface DestinationDetailData extends DestinationCardItem {
   detailDescription?: string | null;
   heroHeadline?: string | null;
-  heroImage?: DestinationImage | null;
-  coordinates?: string | null;
-  heritageLabel?: string | null;
   activities?: DestinationActivity[] | null;
   activitiesFeatureImage?: DestinationImage | null;
   activitiesImageCaption?: string | null;
@@ -110,8 +107,6 @@ const DESTINATION_DETAIL_FIELDS = `{
   summary,
   detailDescription,
   heroHeadline,
-  coordinates,
-  heritageLabel,
   activitiesImageCaption,
   "localAdvice": localAdvice[]{_key, label, value},
   itineraryTip,
@@ -123,13 +118,6 @@ const DESTINATION_DETAIL_FIELDS = `{
   seoTitle,
   seoDescription,
   "image": image{
-    _type,
-    asset,
-    alt,
-    hotspot,
-    crop
-  },
-  "heroImage": coalesce(heroImage, image){
     _type,
     asset,
     alt,

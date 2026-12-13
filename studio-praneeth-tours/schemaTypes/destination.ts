@@ -106,7 +106,6 @@ export const destinationType = defineType({
       ],
       validation: (Rule) => Rule.required(),
     }),
-    detailImageField("heroImage", "Destination Page Hero Image"),
     defineField({
       name: "heroHeadline",
       title: "Hero Headline",
@@ -119,18 +118,6 @@ export const destinationType = defineType({
       title: "Description",
       type: "text",
       rows: 5,
-    }),
-    defineField({
-      name: "coordinates",
-      title: "Coordinates",
-      type: "string",
-      description: "Optional coordinates shown on the destination hero.",
-    }),
-    defineField({
-      name: "heritageLabel",
-      title: "Heritage Label",
-      type: "string",
-      description: "Optional designation shown on the destination hero.",
     }),
     defineField({
       name: "activities",
