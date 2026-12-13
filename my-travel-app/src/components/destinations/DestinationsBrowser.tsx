@@ -38,6 +38,7 @@ function getDestinationImageUrl(destination: DestinationCardItem) {
     .height(600)
     .fit("crop")
     .quality(85)
+    .auto("format")
     .url();
 }
 

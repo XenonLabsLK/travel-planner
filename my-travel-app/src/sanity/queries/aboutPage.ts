@@ -1,0 +1,91 @@
+import { client } from "@/sanity/client";
+import type { CustomerReviewItem } from "./reviews";
+
+export type AboutHeroData = {
+  paragraphOne?: string | null;
+  paragraphTwo?: string | null;
+  archImageUrl?: string | null;
+  archImageAlt?: string | null;
+};
+
+export type GuestPhotoItem = {
+  _key?: string;
+  url?: string | null;
+  alt?: string | null;
+};
+
+export type GuideDetailsData = {
+  imageUrl?: string | null;
+  imageAlt?: string | null;
+  licence?: string | null;
+  languages?: string[] | null;
+  pickups?: string[] | null;
+};
+
+export type AboutPageData = {
+  hero?: AboutHeroData | null;
+  tourCount?: string | null;
+  guestPhotos?: GuestPhotoItem[] | null;
+  guideDetails?: GuideDetailsData | null;
+  featuredReview?: CustomerReviewItem | null;
+};
+
+export const aboutPageQuery = `
+  *[_type == "aboutPage"][0] {
+    hero {
+      paragraphOne,
+      paragraphTwo,
+      "archImageUrl": archImage.asset->url,
+      "archImageAlt": archImage.alt
+    },
+    tourCount,
+    guestPhotos[0...6] {
+      _key,
+      "url": asset->url,
+      alt
+    },
+    guideDetails {
+      "imageUrl": image.asset->url,
+      "imageAlt": image.alt,
+      licence,
+      languages,
+      pickups
+    },
+    "featuredReview": *[_type == "testimonials" && _id == "testimonials"][0].reviews[
+      showOnAboutPage == true &&
+      showOnWebsite == true &&
+      permissionConfirmed == true &&
+      defined(quote) &&
+      defined(reviewerName) &&
+      defined(source) &&
+      defined(stars)
+    ][0] {
+      _key,
+      quote,
+      reviewerName,
+      source,
+      stars,
+      sourceUrl,
+      reviewDate,
+      experienceDate,
+      platformVerified,
+      tourTag,
+      tripSubtitle
+    }
+  }
+`;
+
+export async function getAboutPageData(): Promise<AboutPageData | null> {
+  return client
+    .withConfig({ perspective: "published" })
+    .fetch<AboutPageData | null>(
+      aboutPageQuery,
+      {},
+      {
+        next: {
+          revalidate: 60,
+          tags: ["sanity:aboutPage", "sanity:testimonials"],
+        },
+      },
+    );
+}

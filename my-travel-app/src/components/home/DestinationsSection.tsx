@@ -53,7 +53,7 @@ export function DestinationsSection({ destinations }: DestinationsSectionProps) 
               : "/destinations";
 
             const imageUrl = item.image
-              ? urlFor(item.image).width(800).height(980).quality(85).url()
+              ? urlFor(item.image).width(800).height(980).quality(85).auto("format").url()
               : null;
 
             return (
@@ -68,6 +68,7 @@ export function DestinationsSection({ destinations }: DestinationsSectionProps) 
                       src={imageUrl}
                       alt={item.image?.alt || item.title}
                       fill
+                      unoptimized
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
