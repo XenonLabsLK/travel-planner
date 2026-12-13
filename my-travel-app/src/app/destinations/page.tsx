@@ -67,19 +67,9 @@ export default async function DestinationsPage() {
       <main className="w-full overflow-hidden bg-background text-forest">
         <section
           aria-labelledby="destinations-hero-heading"
-          className="mx-auto max-w-[1280px] px-5 pb-14 pt-32 sm:px-8 sm:pt-36 lg:px-0 lg:pb-20"
+          className="mx-auto max-w-7xl px-4 pb-14 pt-32 sm:px-6 sm:pt-36 lg:px-8 lg:pb-20"
         >
-          <p className="font-sans text-sm text-forest/60">
-            <Link href="/" className="transition-colors hover:text-forest">
-              Home
-            </Link>
-            <span className="px-2" aria-hidden="true">
-              /
-            </span>
-            Destinations
-          </p>
-
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
             <div className="max-w-[680px]">
               <h1
                 id="destinations-hero-heading"
@@ -128,7 +118,7 @@ export default async function DestinationsPage() {
                   className="object-cover"
                 />
               </div>
-              <p className="absolute bottom-0 right-0 font-sans text-[11px] font-medium tracking-[0.12em] text-forest/65">
+              <p className="absolute left-0 top-full mt-2 w-full whitespace-nowrap text-center font-sans text-[11px] font-medium tracking-[0.12em] text-forest/65">
                 {landingPage?.heroCaption ?? "SIGIRIYA & THE HILL COUNTRY"}
               </p>
             </div>
