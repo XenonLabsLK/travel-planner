@@ -25,6 +25,48 @@ export interface DestinationFaq {
   answer: string;
 }
 
+export interface DestinationDetailSection {
+  _key: string;
+  title: string;
+  description: string;
+  image: DestinationImage;
+}
+
+export interface DestinationActivity {
+  _key: string;
+  title: string;
+  description: string;
+}
+
+export interface DestinationQuickFact {
+  _key: string;
+  label: string;
+  value: string;
+}
+
+export interface DestinationDetailData extends DestinationCardItem {
+  detailDescription?: string | null;
+  heroHeadline?: string | null;
+  heroImage?: DestinationImage | null;
+  coordinates?: string | null;
+  heritageLabel?: string | null;
+  activities?: DestinationActivity[] | null;
+  activitiesFeatureImage?: DestinationImage | null;
+  activitiesImageCaption?: string | null;
+  quickFacts?: DestinationQuickFact[] | null;
+  localAdvice?: DestinationQuickFact[] | null;
+  itineraryTip?: string | null;
+  landmarks?: DestinationDetailSection[] | null;
+  closingTitle?: string | null;
+  closingDescription?: string | null;
+  closingQuote?: string | null;
+  closingCtaLabel?: string | null;
+  closingCtaTour?: { slug: string } | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  nextDestination?: Pick<DestinationCardItem, "_id" | "title" | "slug" | "image"> | null;
+}
+
 export interface DestinationsLandingPageData {
   heroImage?: DestinationImage | null;
   secondaryHeroImage?: DestinationImage | null;
@@ -52,6 +94,113 @@ const DESTINATION_FIELDS = `{
     crop
   }
 }`;
+
+const DESTINATION_DETAIL_FIELDS = `{
+  _id,
+  region,
+  places,
+  title,
+  "slug": slug.current,
+  summary,
+  detailDescription,
+  heroHeadline,
+  coordinates,
+  heritageLabel,
+  activitiesImageCaption,
+  "localAdvice": localAdvice[]{_key, label, value},
+  itineraryTip,
+  closingTitle,
+  closingDescription,
+  closingQuote,
+  closingCtaLabel,
+  "closingCtaTour": closingCtaTour->{"slug": slug.current},
+  seoTitle,
+  seoDescription,
+  "image": image{
+    _type,
+    asset,
+    alt,
+    hotspot,
+    crop
+  },
+  "heroImage": coalesce(heroImage, image){
+    _type,
+    asset,
+    alt,
+    hotspot,
+    crop
+  },
+  "activitiesFeatureImage": activitiesFeatureImage{
+    _type,
+    asset,
+    alt,
+    hotspot,
+    crop
+  },
+  "activities": activities[]{
+    _key,
+    title,
+    description
+  },
+  "quickFacts": quickFacts[]{_key, label, value},
+  "landmarks": landmarks[]{
+    _key,
+    title,
+    description,
+    "image": image{_type, asset, alt, hotspot, crop}
+  }
+}`;
+
+const destinationDetailFetchOptions = {
+  next: {
+    revalidate: REVALIDATE.destination,
+    tags: ["sanity:destinations"],
+  },
+};
+
+export function getDestinationSlugs() {
+  return client
+    .withConfig({ perspective: "published" })
+    .fetch<string[]>(
+      '*[_type == "destination" && defined(slug.current)].slug.current',
+      {},
+      destinationDetailFetchOptions,
+    );
+}
+
+export function getDestinationSitemapEntries() {
+  return client
+    .withConfig({ perspective: "published" })
+    .fetch<Array<{ slug: string; updatedAt: string }>>(
+      '*[_type == "destination" && defined(slug.current)]{"slug": slug.current, "updatedAt": _updatedAt}',
+      {},
+      destinationDetailFetchOptions,
+    );
+}
+
+export async function getDestinationBySlug(
+  slug: string,
+): Promise<DestinationDetailData | null> {
+  const [destination, destinations] = await Promise.all([
+    client
+      .withConfig({ perspective: "published" })
+      .fetch<DestinationDetailData | null>(
+        `*[_type == "destination" && slug.current == $slug][0]${DESTINATION_DETAIL_FIELDS}`,
+        { slug },
+        destinationDetailFetchOptions,
+      ),
+    getDestinations(),
+  ]);
+
+  if (!destination) return null;
+
+  const destinationIndex = destinations.findIndex((item) => item.slug === slug);
+  return {
+    ...destination,
+    nextDestination:
+      destinationIndex >= 0 ? (destinations[destinationIndex + 1] ?? null) : null,
+  };
+}
 
 export async function getHomeDestinations(): Promise<DestinationCardItem[]> {
   return client.fetch(
