@@ -1,8 +1,8 @@
 ---
 name: seo-content
 description: Create SEO-focused tourism content briefs and website copy for Praneeth Tours.
+disable-model-invocation: true
 ---
-
 # Tourism Content Development
 
 Use the `nextjs-seo-expert` skill, especially its keyword research, blog writing, landing pages and E-E-A-T references.

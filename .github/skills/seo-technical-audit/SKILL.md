@@ -1,8 +1,8 @@
 ---
 name: seo-technical-audit
 description: Perform a technical SEO audit of the complete Next.js and Sanity website.
+disable-model-invocation: true
 ---
-
 # Website Technical SEO Audit
 
 Use the `nextjs-seo-expert` skill, especially technical SEO, Next.js SEO and schema markup references.

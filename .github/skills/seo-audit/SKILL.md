@@ -1,8 +1,8 @@
 ---
 name: seo-audit
-description: Audit an individual Praneeth Tours page for SEO, content, accessibility and implementation quality.
+description: "Audit an individual Praneeth Tours page for SEO, content, accessibility and implementation quality."
+disable-model-invocation: true
 ---
-
 # Individual Page SEO Audit
 
 Use the `nextjs-seo-expert` skill and relevant references.

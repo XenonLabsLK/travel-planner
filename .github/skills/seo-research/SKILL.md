@@ -1,8 +1,8 @@
 ---
 name: seo-research
-description: Research SEO opportunities, search intent, keywords and content strategy for Praneeth Tours.
+description: "Research SEO opportunities, search intent, keywords and content strategy for Praneeth Tours."
+disable-model-invocation: true
 ---
-
 # SEO Research and Strategy
 
 Use the `nextjs-seo-expert` agent skill. Read its relevant references, particularly keyword research, landing pages, internal linking and E-E-A-T.
