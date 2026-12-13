@@ -55,8 +55,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = destination.seoTitle ?? `${destination.title} | Praneeth Tours`;
   const description = destination.seoDescription ?? destination.summary;
   const url = `${SITE_URL}/destinations/${destination.slug}`;
-  const image = getDestinationImageUrl(destination.heroImage, 1200, 630);
-  const imageAlt = destination.heroImage?.alt ?? destination.title;
+  const image = getDestinationImageUrl(destination.image, 1200, 630);
+  const imageAlt = destination.image?.alt ?? destination.title;
 
   return {
     title,
@@ -85,7 +85,7 @@ export default async function DestinationPage({ params }: PageProps) {
 
   const destinationUrl = `${SITE_URL}/destinations/${destination.slug}`;
   const destinationShortName = destination.title.split(" & ")[0];
-  const heroImageUrl = getDestinationImageUrl(destination.heroImage, 2200, 1100);
+  const heroImageUrl = getDestinationImageUrl(destination.image, 2200, 1100);
   const activitiesFeatureImageUrl = getDestinationImageUrl(
     destination.activitiesFeatureImage,
     900,
@@ -153,7 +153,7 @@ export default async function DestinationPage({ params }: PageProps) {
           {heroImageUrl ? (
             <Image
               src={heroImageUrl}
-              alt={destination.heroImage?.alt ?? destination.title}
+              alt={destination.image?.alt ?? destination.title}
               fill
               priority
               sizes="100vw"
@@ -162,7 +162,7 @@ export default async function DestinationPage({ params }: PageProps) {
           ) : null}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,31,25,0.2)_0%,rgba(22,31,25,0.08)_38%,rgba(20,28,23,0.78)_100%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,31,25,0.28)_0%,rgba(22,31,25,0.12)_40%,rgba(20,28,23,0.86)_100%)]"
           />
           <div className="relative z-10 mx-auto w-[calc(100%-2.5rem)] pb-12 text-background sm:w-[calc(100%-4rem)] sm:pb-16 lg:w-[62%] lg:max-w-[1186px] lg:pb-20">
             <p className="flex items-center gap-2 font-sans text-sm font-medium tracking-wide text-background/85 sm:text-base">
@@ -179,7 +179,7 @@ export default async function DestinationPage({ params }: PageProps) {
                 <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                 <circle cx="12" cy="10" r="2.5" />
               </svg>
-              {destination.title}
+              {destination.primaryRegion ?? destination.region}
             </p>
             <h1
               id="destination-heading"
@@ -191,32 +191,19 @@ export default async function DestinationPage({ params }: PageProps) {
             <p className="mt-4 max-w-[740px] font-sans text-base leading-6 text-background/90 sm:text-lg sm:leading-7 lg:text-[20px] lg:leading-[1.5]">
               {destination.summary}
             </p>
-            <Link
-              href="#explore"
-              className="mt-7 inline-flex min-h-12 items-center justify-center rounded-full bg-[#e8951a] px-6 font-sans text-sm font-semibold text-forest transition-colors hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
-            >
-              Explore Destination <span className="ml-2" aria-hidden="true">↓</span>
-            </Link>
           </div>
-          {destination.coordinates || destination.heritageLabel ? (
-            <p className="absolute right-[7.5%] bottom-7 z-10 max-w-[85%] text-right font-sans text-[9px] uppercase tracking-[0.1em] text-background/80 sm:text-xs lg:text-sm">
-                {[destination.coordinates, destination.heritageLabel]
-                  .filter(Boolean)
-                  .join(" · ")}
-            </p>
-          ) : null}
         </section>
 
         <div id="explore" className="scroll-mt-20">
           <div className="mx-auto max-w-[1213px] px-5 sm:px-8">
-            <section className="py-14 sm:py-20">
+            <section className="pt-14 pb-8 sm:pt-20 sm:pb-8">
               <p className="max-w-[900px] font-sans text-lg leading-8 text-forest/80">
                 {detailIntro}
               </p>
 
               {destination.activities?.length ? (
                 <section aria-labelledby="activities-heading" className="mt-14 sm:mt-16">
-                  <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1.85fr)_minmax(300px,1fr)] md:gap-5">
+                  <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1.85fr)_minmax(300px,1fr)] md:items-center md:gap-5">
                     <div>
                       <div className="flex items-center gap-6">
                         <h2
@@ -251,7 +238,7 @@ export default async function DestinationPage({ params }: PageProps) {
                     </div>
 
                     {activitiesFeatureImageUrl ? (
-                      <figure className="mt-6 w-full">
+                      <figure className="mt-6 w-full md:mt-0">
                         <div className="relative aspect-[0.82] overflow-hidden rounded-t-[50%] rounded-b-lg bg-[#efeade] shadow-[0_24px_48px_-24px_rgba(35,49,40,0.22)]">
                           <Image
                             src={activitiesFeatureImageUrl}
@@ -275,7 +262,7 @@ export default async function DestinationPage({ params }: PageProps) {
 
             <div
               aria-hidden="true"
-              className="mx-auto my-5 flex w-[52.8%] min-w-[180px] max-w-[640px] justify-center sm:my-7"
+              className="mx-auto my-3 flex w-[52.8%] min-w-[180px] max-w-[640px] justify-center"
             >
               <Image
                 src="/images/sigiriya-rock-divider.svg"
@@ -290,7 +277,7 @@ export default async function DestinationPage({ params }: PageProps) {
             {(destination.quickFacts?.length || destination.localAdvice?.length) ? (
               <section
                 aria-label="Visitor information"
-                className="grid gap-12 border-b border-forest/15 pt-5 pb-8 sm:pt-8 sm:pb-10 md:grid-cols-2 md:gap-14"
+                className="grid gap-12 pt-5 pb-4 sm:pt-8 sm:pb-5 md:grid-cols-2 md:gap-14"
               >
                 {destination.quickFacts?.length ? (
                   <div>
@@ -347,7 +334,7 @@ export default async function DestinationPage({ params }: PageProps) {
             ) : null}
 
             {destination.itineraryTip ? (
-              <p className="mt-2 mb-8 py-2 text-left font-handwriting text-[23px] leading-relaxed text-[#9a5b00]">
+              <p className="mt-2 mb-4 py-2 text-left font-handwriting text-[23px] leading-relaxed text-[#9a5b00] sm:mb-6">
                 {destination.itineraryTip}
               </p>
             ) : null}
