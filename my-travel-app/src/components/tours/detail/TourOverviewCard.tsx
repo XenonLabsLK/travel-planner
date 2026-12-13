@@ -39,7 +39,6 @@ type Props = {
   pickupRegion: string;
   fromPrice?: number | null;
   currency?: string | null;
-  bookHref: string;
   enquireHref: string;
 };
 
@@ -59,7 +58,6 @@ export function TourOverviewCard({
   pickupRegion,
   fromPrice,
   currency,
-  bookHref,
   enquireHref,
 }: Props) {
   const values = { duration, groupSize, pickupRegion };
@@ -112,22 +110,9 @@ export function TourOverviewCard({
       </div>
 
       <div className="mt-4 space-y-2.5">
-        {price ? (
-          <CtaLink
-            href={bookHref}
-            className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber ${sans} text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
-          >
-            <TourIcon name="calendar" />
-            Book This Tour
-          </CtaLink>
-        ) : null}
         <CtaLink
           href={enquireHref}
-          className={
-            price
-              ? `inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background ${sans} text-sm font-semibold text-forest transition-colors hover:border-forest/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`
-              : `inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber ${sans} text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`
-          }
+          className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber ${sans} text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
         >
           <TourIcon name="beach" />
           Enquire Now

@@ -77,7 +77,7 @@ export function ReviewStack({
       aria-label="Traveler reviews"
       className={`md:hidden ${className}`}
     >
-      <div className="relative mx-auto h-[370px] w-full max-w-[340px]">
+      <div className="relative mx-auto h-[268px] w-full max-w-[340px]">
         {reviews.map((review, index) => {
           const depth = (index - active + total) % total;
           const isFront = depth === 0;

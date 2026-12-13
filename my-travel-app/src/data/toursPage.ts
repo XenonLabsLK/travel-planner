@@ -1,3 +1,10 @@
+export const TOUR_INTEREST_CATEGORIES = [
+  "Cultural Heritage",
+  "Hill Country & Coast",
+  "Scenic Experiences",
+  "Wildlife & Safari",
+] as const;
+
 export const toursPageCopy = {
   titleLineOne: "Discover Your Next Adventure",
   titleLineTwoPrefix: "with",

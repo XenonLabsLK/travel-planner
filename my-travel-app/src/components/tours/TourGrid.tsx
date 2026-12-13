@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { TourCard } from "@/components/tours/TourCard";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 import { useMobileCardStack } from "@/components/tours/useMobileCardStack";
-import { toursPageCopy } from "@/data/toursPage";
+import {
+  TOUR_INTEREST_CATEGORIES,
+  toursPageCopy,
+} from "@/data/toursPage";
 import type { TourCardData } from "@/sanity/queries/tours";
 
 type TourGridProps = {
@@ -119,14 +122,21 @@ function TourCardPlaceholder() {
 export function TourGrid({ tours }: TourGridProps) {
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(6);
+  const tourCategories = (tour: TourCardData) =>
+    Array.from(
+      new Set(
+        [tour.interestCategory, ...(tour.interestCategories ?? [])].filter(
+          (category): category is string => Boolean(category),
+        ),
+      ),
+    );
   const filters = [
     { label: "All Tours", value: "all" },
     ...Array.from(
-      new Set(
-        tours
-          .map((tour) => tour.interestCategory)
-          .filter((category): category is string => Boolean(category)),
-      ),
+      new Set([
+        ...TOUR_INTEREST_CATEGORIES,
+        ...tours.flatMap((tour) => tourCategories(tour)),
+      ]),
     )
       .sort((first, second) => first.localeCompare(second))
       .map((category) => ({ label: category, value: category })),
@@ -134,12 +144,13 @@ export function TourGrid({ tours }: TourGridProps) {
   const filteredTours =
     activeFilter === "all"
       ? tours
-      : tours.filter((tour) => tour.interestCategory === activeFilter);
+      : tours.filter((tour) => tourCategories(tour).includes(activeFilter));
   const visibleTours = filteredTours.slice(0, visibleCount);
   const listRef = useMobileCardStack(`${activeFilter}:${visibleTours.length}`);
 
   const railRef = useRef<HTMLDivElement>(null);
-  const [showFiltersHint, setShowFiltersHint] = useState(false);
+  const [showLeftFade, setShowLeftFade] = useState(false);
+  const [showRightFade, setShowRightFade] = useState(false);
 
   useEffect(() => {
     const rail = railRef.current;
@@ -147,7 +158,8 @@ export function TourGrid({ tours }: TourGridProps) {
 
     const updateHint = () => {
       const remaining = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
-      setShowFiltersHint(remaining > 8);
+      setShowLeftFade(rail.scrollLeft > 8);
+      setShowRightFade(remaining > 8);
     };
 
     updateHint();
@@ -158,7 +170,7 @@ export function TourGrid({ tours }: TourGridProps) {
       rail.removeEventListener("scroll", updateHint);
       window.removeEventListener("resize", updateHint);
     };
-  }, []);
+  }, [filters.length]);
 
   return (
     <section
@@ -166,7 +178,7 @@ export function TourGrid({ tours }: TourGridProps) {
       className="mx-auto w-full max-w-[1240px] scroll-mt-24 px-5 sm:px-8 lg:px-0"
     >
         <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+          <div className="shrink-0">
             <p className="font-[family-name:var(--font-dm-sans)] text-sm font-semibold tracking-[0.12em] text-amber">
               {toursPageCopy.sectionEyebrow}
             </p>
@@ -178,10 +190,10 @@ export function TourGrid({ tours }: TourGridProps) {
             </p>
           </div>
 
-          <div className="relative -mx-5 sm:static sm:mx-0">
+          <div className="relative -mx-5 min-w-0 sm:mx-0 lg:max-w-[52%]">
             <div
               ref={railRef}
-              className="flex gap-2 overflow-x-auto overscroll-x-contain px-5 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0"
+              className="flex flex-nowrap gap-2 overflow-x-auto overscroll-x-contain px-5 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:gap-2.5 sm:px-0 sm:pb-0"
               role="group"
               aria-label="Filter tours"
             >
@@ -204,12 +216,18 @@ export function TourGrid({ tours }: TourGridProps) {
                 </button>
               ))}
             </div>
-            {showFiltersHint ? (
+            {showLeftFade ? (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-0 top-0 bottom-1 flex items-center bg-gradient-to-l from-background via-background/90 to-transparent pl-10 pr-2 sm:hidden"
+                className="pointer-events-none absolute left-0 top-0 bottom-1 w-14 bg-gradient-to-r from-background via-background/85 to-transparent sm:bottom-0"
+              />
+            ) : null}
+            {showRightFade ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 bottom-1 flex items-center bg-gradient-to-l from-background via-background/90 to-transparent pl-12 pr-2 sm:bottom-0 sm:pr-0"
               >
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-white/90 text-forest shadow-sm ring-1 ring-[#E6E3DC] motion-safe:animate-[filter-hint-nudge_1.6s_ease-in-out_infinite]">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-white/90 text-forest shadow-sm ring-1 ring-[#E6E3DC] motion-safe:animate-[filter-hint-nudge_1.6s_ease-in-out_infinite] sm:hidden">
                   <svg
                     viewBox="0 0 24 24"
                     className="h-4 w-4"

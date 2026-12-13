@@ -42,7 +42,7 @@ export function PrivateToursCarousel({
 
   const getImg = (tour: HomeTourCarouselItem, w: number, h: number) =>
     tour.image
-      ? builder.image(tour.image).width(w).height(h).quality(85).url()
+      ? builder.image(tour.image).width(w).height(h).quality(85).auto("format").url()
       : null;
 
   const prevImg = getImg(prevTour, 450, 520);
@@ -82,6 +82,7 @@ export function PrivateToursCarousel({
                 src={prevImg}
                 alt={prevTour.image?.alt || prevTour.title}
                 fill
+                unoptimized
                 sizes="200px"
                 className="object-cover transition-all duration-700 ease-out group-hover:scale-105"
               />
@@ -102,16 +103,17 @@ export function PrivateToursCarousel({
         {/* CENTER FIXED ARCH FRAME (Active Featured Tour) */}
         <div className="mx-auto flex w-full max-w-[330px] lg:max-w-[360px] flex-col items-center text-center">
           <div className="relative aspect-[3/3.35] w-full overflow-hidden rounded-t-full rounded-b-[4px] bg-border/30">
-            {activeImage && activeTour.slug ? (
-              <Link
-                href={`/tours/${activeTour.slug}`}
-                aria-label={`View ${activeTour.title} tour`}
-                className="absolute inset-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-forest"
-              >
-                {activeImage}
-              </Link>
-            ) : (
-              activeImage
+            {activeImg && (
+              <Image
+                key={activeTour._id}
+                src={activeImg}
+                alt={activeTour.image?.alt || activeTour.title}
+                fill
+                priority
+                unoptimized
+                sizes="(max-width: 768px) 85vw, 360px"
+                className="object-cover transition-all duration-700 ease-out"
+              />
             )}
           </div>
 
@@ -166,6 +168,7 @@ export function PrivateToursCarousel({
                 src={nextImg}
                 alt={nextTour.image?.alt || nextTour.title}
                 fill
+                unoptimized
                 sizes="200px"
                 className="object-cover transition-all duration-700 ease-out group-hover:scale-105"
               />

@@ -1,6 +1,13 @@
 import {TagIcon} from '@sanity/icons/Tag'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+const TOUR_INTEREST_CATEGORIES = [
+  {title: 'Cultural Heritage', value: 'Cultural Heritage'},
+  {title: 'Hill Country & Coast', value: 'Hill Country & Coast'},
+  {title: 'Scenic Experiences', value: 'Scenic Experiences'},
+  {title: 'Wildlife & Safari', value: 'Wildlife & Safari'},
+]
+
 const imageAltField = defineField({
   name: 'alt',
   title: 'Alternative Text',
@@ -100,9 +107,27 @@ export const tourType = defineType({
     }),
     defineField({
       name: 'interestCategory',
+      title: 'Primary Interest Category',
       type: 'string',
       group: 'listing',
-      description: 'Matches one of the Tours landing-page filter labels.',
+      description: 'Choose one primary filter category for this tour.',
+      options: {
+        list: TOUR_INTEREST_CATEGORIES,
+        layout: 'dropdown',
+      },
+    }),
+    defineField({
+      name: 'interestCategories',
+      title: 'Additional Interest Categories',
+      type: 'array',
+      group: 'listing',
+      description: 'Select any extra categories so this tour appears under multiple filter buttons.',
+      of: [defineArrayMember({type: 'string'})],
+      options: {
+        list: TOUR_INTEREST_CATEGORIES,
+        layout: 'grid',
+      },
+      validation: (rule) => rule.unique(),
     }),
     defineField({
       name: 'duration',
