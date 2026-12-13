@@ -12,6 +12,8 @@ export interface DestinationImage {
 export interface DestinationCardItem {
   _id: string;
   region: string;
+  primaryRegion?: string | null;
+  secondaryRegions?: string[] | null;
   places?: string;
   title: string;
   slug: string;
@@ -80,7 +82,9 @@ export interface DestinationsLandingPageData {
 
 const DESTINATION_FIELDS = `{
   _id,
-  region,
+  "region": coalesce(region, primaryRegion),
+  "primaryRegion": coalesce(region, primaryRegion),
+  "secondaryRegions": coalesce(secondaryRegions, []),
   places,
   title,
   "slug": slug.current,
@@ -97,7 +101,9 @@ const DESTINATION_FIELDS = `{
 
 const DESTINATION_DETAIL_FIELDS = `{
   _id,
-  region,
+  "region": coalesce(region, primaryRegion),
+  "primaryRegion": coalesce(region, primaryRegion),
+  "secondaryRegions": coalesce(secondaryRegions, []),
   places,
   title,
   "slug": slug.current,
