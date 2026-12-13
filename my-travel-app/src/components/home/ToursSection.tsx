@@ -16,7 +16,7 @@ export function PrivateToursSection({
   headingPrefix = "Private Tours shaped by your",
   highlightedWord = "pace",
   headingSuffix = ", not checklists",
-  description = "Whether you have a quiet morning around Sigiriya or a full week across the island, each route is planned around daylight, seasonal roads, and unhurried time on the ground.",
+  description = "Whether you have a quiet morning around Sigiriya or a full week across Sri Lanka, each private tour is planned around daylight, seasonal roads, and unhurried time on the ground.",
   className = "",
 }: PrivateToursSectionProps) {
   return (
@@ -48,7 +48,7 @@ export function PrivateToursSection({
       <div className="mx-auto max-w-[1140px] px-6">
         <SectionFooterBar
           note="Private guiding · Clear inclusions · Unhurried timing"
-          ctaLabel="See all Tours"
+          ctaLabel="See all private Tours"
           ctaHref="/tours"
         />
       </div>

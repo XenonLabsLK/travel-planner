@@ -48,6 +48,17 @@ export function PrivateToursCarousel({
   const prevImg = getImg(prevTour, 450, 520);
   const activeImg = getImg(activeTour, 800, 920);
   const nextImg = getImg(nextTour, 450, 520);
+  const activeImage = activeImg ? (
+    <Image
+      key={activeTour._id}
+      src={activeImg}
+      alt={activeTour.image?.alt || activeTour.title}
+      fill
+      priority
+      sizes="(max-width: 768px) 85vw, 360px"
+      className="object-cover transition-all duration-700 ease-out"
+    />
+  ) : null;
 
   return (
     <div
@@ -91,16 +102,16 @@ export function PrivateToursCarousel({
         {/* CENTER FIXED ARCH FRAME (Active Featured Tour) */}
         <div className="mx-auto flex w-full max-w-[330px] lg:max-w-[360px] flex-col items-center text-center">
           <div className="relative aspect-[3/3.35] w-full overflow-hidden rounded-t-full rounded-b-[4px] bg-border/30">
-            {activeImg && (
-              <Image
-                key={activeTour._id}
-                src={activeImg}
-                alt={activeTour.image?.alt || activeTour.title}
-                fill
-                priority
-                sizes="(max-width: 768px) 85vw, 360px"
-                className="object-cover transition-all duration-700 ease-out"
-              />
+            {activeImage && activeTour.slug ? (
+              <Link
+                href={`/tours/${activeTour.slug}`}
+                aria-label={`View ${activeTour.title} tour`}
+                className="absolute inset-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-forest"
+              >
+                {activeImage}
+              </Link>
+            ) : (
+              activeImage
             )}
           </div>
 

@@ -1,5 +1,9 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+function isReviewRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export const testimonials = defineType({
   name: 'testimonials',
   title: 'Customer Reviews',
@@ -57,6 +61,13 @@ export const testimonials = defineType({
     initialValue: false,
     description: 'Select up to 6 reviews to feature in the Home Page Shared Memories section.',
   }),
+            defineField({
+              name: 'showOnAboutPage',
+              title: 'Feature on About Page',
+              type: 'boolean',
+              initialValue: false,
+              description: 'Select the single review to feature on the About Page.',
+            }),
   defineField({
     name: 'tourTag',
     title: 'Tour / Experience Tag',
@@ -125,11 +136,7 @@ export const testimonials = defineType({
             if (!Array.isArray(reviews)) return true
 
             const websiteSelectionCount = reviews.filter(
-              (review) =>
-                typeof review === 'object' &&
-                review !== null &&
-                'showOnWebsite' in review &&
-                review.showOnWebsite === true,
+              (review) => isReviewRecord(review) && review.showOnWebsite === true,
             ).length
 
             if (websiteSelectionCount > 3) {
@@ -137,20 +144,37 @@ export const testimonials = defineType({
             }
 
             const homePageSelectionCount = reviews.filter(
-              (review) =>
-                typeof review === 'object' &&
-                review !== null &&
-                'showOnHomePage' in review &&
-                review.showOnHomePage === true,
+              (review) => isReviewRecord(review) && review.showOnHomePage === true,
             ).length
 
-            return (
-              homePageSelectionCount <= 6 ||
-              'Choose no more than six reviews to show on the Home Page.'
+            if (homePageSelectionCount > 6) {
+              return 'Choose no more than six reviews to show on the Home Page.'
+            }
+
+            const aboutPageSelectionCount = reviews.filter(
+              (review) => isReviewRecord(review) && review.showOnAboutPage === true,
+            ).length
+
+            if (aboutPageSelectionCount > 1) {
+              return 'Choose only one review to feature on the About Page.'
+            }
+
+            const aboutPageReview = reviews.find(
+              (review) => isReviewRecord(review) && review.showOnAboutPage === true,
             )
+
+            if (
+              isReviewRecord(aboutPageReview) &&
+              (aboutPageReview.permissionConfirmed !== true ||
+                aboutPageReview.showOnWebsite !== true)
+            ) {
+              return 'The About Page review must have confirmed permission and be enabled for the website.'
+            }
+
+            return true
           }),
       description:
-        'Add any number of genuine reviews and select up to three for the website and up to three for the Home Page. Only exact excerpts with permission confirmed appear publicly.',
+        'Add genuine reviews and choose which ones appear on the website, Home Page, and About Page. Only exact excerpts with permission confirmed appear publicly.',
     }),
   ],
   preview: {

@@ -3,7 +3,7 @@ export const heroData = {
   headlineLine1: "See the Island",
   headlineLine2: "Through Local Eyes",
   subheadline:
-    "Skip the standard guidebook itineraries. Wake to distant temple chants, walk hidden trails and discover the places only locals know.",
+    "Explore Sri Lanka on a private tour with your own local guide. Wander ancient sites, quiet trails and wildlife at a pace that feels like yours.",
   primaryCta: {
     label: "Plan my trip",
     href: "/contact",
