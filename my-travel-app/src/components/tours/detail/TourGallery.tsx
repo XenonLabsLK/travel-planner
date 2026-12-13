@@ -18,7 +18,7 @@ export function TourGallery({ images }: { images: SanityImageValue[] }) {
       >
         Miles of Memories.
       </h2>
-      <div className="mt-8 grid gap-1">
+      <div className="section-content-gap grid gap-1">
         <div className="relative aspect-[2.02] overflow-hidden rounded-tl-[48px]">
           <SanityImageFrame
             image={main}

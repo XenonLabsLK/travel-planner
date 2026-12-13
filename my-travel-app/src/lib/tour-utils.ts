@@ -1,8 +1,17 @@
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://praneethtours.com"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://travelwithpraneeth.com"
 ).replace(/\/$/, "");
 
-export function formatPrice(amount: number, currency: string) {
+export const CONTACT_PHONE = "+94763124796";
+export const CONTACT_PHONE_DISPLAY = "+94763124796";
+export const CONTACT_EMAIL = "info@travelwithpraneeth.com";
+export const CONTACT_WHATSAPP = "+94763124796";
+
+export function formatPrice(
+  amount: number | null | undefined,
+  currency: string | null | undefined,
+) {
+  if (amount == null || !currency) return null;
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
@@ -26,13 +35,10 @@ export function perfectLabel(duration: string) {
   return "Vacation";
 }
 
-export function mapQuery(locationLabel: string) {
-  const firstPlace = locationLabel.split(/[·,|]/)[0].trim();
-  return `${firstPlace}, Sri Lanka`;
-}
-
-export function whatsappLink(message: string) {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
+export function whatsappLink(message: string, fallbackNumber?: string) {
+  const number = (
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || fallbackNumber
+  )?.replace(/\D/g, "");
   if (!number) return null;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
