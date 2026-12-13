@@ -112,6 +112,7 @@ export default async function TourPage({ params }: PageProps) {
   const bookHref =
     whatsappLink(`Hi Praneeth, I'd like to book "${tour.title}". ${url}`) ?? emailHref;
   const enquireHref = emailHref;
+  const price = formatPrice(tour.fromPrice, tour.currency);
   const highlights = (tour.highlights ?? []).map(splitHighlight);
   const faqs = tour.faqs ?? [];
   const gallery = (tour.galleryImages ?? []).filter((image) => Boolean(image?.asset));
@@ -151,12 +152,16 @@ export default async function TourPage({ params }: PageProps) {
           name: "Praneeth Tours",
           url: SITE_URL,
         },
-        offers: {
-          "@type": "Offer",
-          price: tour.fromPrice,
-          priceCurrency: tour.currency,
-          url,
-        },
+        ...(price
+          ? {
+              offers: {
+                "@type": "Offer",
+                price: tour.fromPrice,
+                priceCurrency: tour.currency,
+                url,
+              },
+            }
+          : {}),
       },
       ...(faqSchema ? [faqSchema] : []),
     ],
@@ -273,26 +278,32 @@ export default async function TourPage({ params }: PageProps) {
               testimonials={testimonials}
             />
           </div>
-          <RelatedTours tours={relatedTours} />
+          <div className="-mt-10 sm:-mt-12">
+            <RelatedTours tours={relatedTours} />
+          </div>
         </div>
       </main>
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-border bg-white/95 px-5 py-3 backdrop-blur lg:hidden">
         <p className="min-w-0 leading-tight">
-          <span className={`block ${sans} text-[10px] font-medium uppercase tracking-[0.1em] text-forest/55`}>
-            From
-          </span>
-          <span className="font-serif text-xl font-semibold">
-            {formatPrice(tour.fromPrice, tour.currency)}
-          </span>
-          <span className={`ml-1 ${sans} text-xs text-forest/60`}>per person</span>
+          {price ? (
+            <>
+              <span className={`block ${sans} text-[10px] font-medium uppercase tracking-[0.1em] text-forest/55`}>
+                From
+              </span>
+              <span className="font-serif text-xl font-semibold">{price}</span>
+              <span className={`ml-1 ${sans} text-xs text-forest/60`}>per person</span>
+            </>
+          ) : (
+            <span className="font-serif text-xl font-semibold">Price on request</span>
+          )}
         </p>
         <CtaLink
-          href={bookHref}
+          href={price ? bookHref : enquireHref}
           className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-amber px-6 whitespace-nowrap ${sans} text-sm font-semibold text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
         >
-          <TourIcon name="calendar" />
-          Book This Tour
+          <TourIcon name={price ? "calendar" : "beach"} />
+          {price ? "Book This Tour" : "Enquire Now"}
         </CtaLink>
       </div>
 

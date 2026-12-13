@@ -102,8 +102,11 @@ function TourCardPlaceholder() {
           <div className="mt-4 h-4 rounded bg-[#F0EDE6]" />
           <div className="mt-2 h-4 w-3/4 rounded bg-[#F0EDE6]" />
           <div className="mt-8 h-4 w-2/3 rounded bg-[#F0EDE6]" />
-          <div className="mt-12 flex justify-between border-t border-[#EAE7E1] pt-5">
-            <div className="h-8 w-20 rounded bg-[#F0EDE6]" />
+          <div className="mt-12 flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
+            <div className="space-y-2">
+              <div className="h-3.5 w-28 rounded bg-[#F0EDE6]" />
+              <div className="h-3.5 w-32 rounded bg-[#F0EDE6]" />
+            </div>
             <div className="h-11 w-32 rounded-full bg-[#F0EDE6]" />
           </div>
         </div>

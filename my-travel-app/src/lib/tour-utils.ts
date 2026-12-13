@@ -2,7 +2,11 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://praneethtours.com"
 ).replace(/\/$/, "");
 
-export function formatPrice(amount: number, currency: string) {
+export function formatPrice(
+  amount: number | null | undefined,
+  currency: string | null | undefined,
+) {
+  if (amount == null || !currency) return null;
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,

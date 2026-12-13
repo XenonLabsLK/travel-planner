@@ -1,3 +1,4 @@
+import { ReviewStack } from "@/components/tours/detail/ReviewStack";
 import type { ReviewRatingData } from "@/sanity/queries/tours";
 import type { TourTestimonial } from "@/sanity/queries/tourDetail";
 
@@ -155,6 +156,46 @@ function RatingBadge({
   );
 }
 
+function MobileRatingCard({
+  source,
+  rating,
+}: {
+  source: "Google" | "Tripadvisor";
+  rating: ReviewRatingData;
+}) {
+  return (
+    <a
+      href={rating.sourceUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${rating.value.toFixed(1)} out of 5 on ${source}, based on ${rating.count} reviews as of ${rating.asOf}. Opens ${source}.`}
+      className="group relative w-[148px] max-w-[calc((100%-0.625rem)/2)] min-w-0 flex-none overflow-hidden rounded-2xl border border-[#E9E3D6] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+    >
+      <div className="relative flex items-center gap-1.5 bg-white/95 px-2 py-2">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-background ring-1 ring-[#E9E3D6]">
+          <ReviewPlatformLogo source={source} />
+        </span>
+        <span className="min-w-0">
+          <span className="flex items-baseline gap-1.5">
+            <span className={`${sans} text-base leading-none font-bold text-forest`}>
+              {rating.value.toFixed(1)}
+            </span>
+            <span
+              aria-hidden="true"
+              className="text-[9px] tracking-[0.05em] text-amber"
+            >
+              ★★★★★
+            </span>
+          </span>
+          <span className={`mt-0.5 block truncate ${sans} text-[8px] leading-tight text-forest/60`}>
+            {source} · {rating.count.toLocaleString()} reviews
+          </span>
+        </span>
+      </div>
+    </a>
+  );
+}
+
 export function TourReviews({
   google,
   tripadvisor,
@@ -186,18 +227,32 @@ export function TourReviews({
             </p>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="hidden flex-wrap gap-3 sm:flex">
           {google ? <RatingBadge source="Google" rating={google} /> : null}
           {tripadvisor ? <RatingBadge source="Tripadvisor" rating={tripadvisor} /> : null}
         </div>
       </div>
 
-      {testimonials.length > 0 ? (
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((review) => (
-            <ReviewCard key={review._key} review={review} />
-          ))}
+      {google || tripadvisor ? (
+        <div className="mt-7 flex items-stretch justify-center gap-2.5 sm:hidden">
+          {google ? (
+            <MobileRatingCard source="Google" rating={google} />
+          ) : null}
+          {tripadvisor ? (
+            <MobileRatingCard source="Tripadvisor" rating={tripadvisor} />
+          ) : null}
         </div>
+      ) : null}
+
+      {testimonials.length > 0 ? (
+        <>
+          <ReviewStack reviews={testimonials} className="mt-8" />
+          <div className="mt-8 hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((review) => (
+              <ReviewCard key={review._key} review={review} />
+            ))}
+          </div>
+        </>
       ) : null}
     </section>
   );

@@ -43,7 +43,7 @@ export function RelatedTours({ tours }: { tours: TourSummary[] }) {
               <div className="mt-4 flex items-center justify-between gap-3">
                 <p className={`flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 ${sans} text-xs text-forest/65`}>
                   <span>{shortDuration(tour.duration)}</span>
-                  <span>{formatPrice(tour.fromPrice, tour.currency)}</span>
+                  <span>{formatPrice(tour.fromPrice, tour.currency) ?? "Price on request"}</span>
                 </p>
                 <Link
                   href={`/tours/${tour.slug}`}
