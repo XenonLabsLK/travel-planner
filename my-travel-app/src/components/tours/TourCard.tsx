@@ -27,7 +27,7 @@ export function TourCard({ tour }: TourCardProps) {
         ? [{ source: tour.rating.source, rating: tour.rating }]
         : [];
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)]">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)]">
       <div className="relative aspect-[1.62] shrink-0 overflow-hidden">
         <SanityImageFrame
           image={tour.featuredImage}
@@ -42,7 +42,7 @@ export function TourCard({ tour }: TourCardProps) {
         </span>
 
         {displayedRatings.length > 0 ? (
-          <div className="absolute right-4 top-4 flex flex-wrap justify-end gap-1.5">
+          <div className="absolute right-4 top-4 flex flex-wrap justify-end gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
             {displayedRatings.map(({ source, rating }) => (
               <a
                 key={source}
