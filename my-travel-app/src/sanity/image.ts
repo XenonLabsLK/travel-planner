@@ -16,6 +16,7 @@ export function getSanityImageUrl(
   image: SanityImageValue,
   width: number,
   height: number,
+  quality = 80,
 ) {
   return imageBuilder
     .image(image)
@@ -23,6 +24,7 @@ export function getSanityImageUrl(
     .height(height)
     .fit("crop")
     .auto("format")
+    .quality(quality)
     .url();
 }
 
@@ -33,6 +35,12 @@ export function getSanityImageUrl(
 export function getSanityImageUrlNatural(
   image: SanityImageValue,
   width: number,
+  quality = 80,
 ) {
-  return imageBuilder.image(image).width(width).auto("format").url();
+  return imageBuilder
+    .image(image)
+    .width(width)
+    .auto("format")
+    .quality(quality)
+    .url();
 }
