@@ -1,9 +1,26 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Header from "@/components/layout/Header";
 import { Container } from "@/components/ui/Container";
 import { Footer } from "@/components/layout/Footer";
+import { CONTACT_PHONE_DISPLAY, SITE_URL } from "@/lib/tour-utils";
 import { getAboutPageData } from "@/sanity/queries/aboutPage";
 import { LotusPageBreaker } from "@/components/tours/LotusPageBreaker";
+
+export const metadata: Metadata = {
+  title: "About Praneeth | Sigiriya Private Driver & Trip Planner",
+  description:
+    "Meet Praneeth, a Sigiriya-born private tourist driver. He drives you across Sri Lanka in a private vehicle and arranges licensed guides at cultural sites.",
+  alternates: { canonical: `${SITE_URL}/about` },
+  openGraph: {
+    title: "About Praneeth | Travel with Praneeth",
+    description:
+      "Meet Praneeth, a Sigiriya-born private tourist driver. He drives you across Sri Lanka and arranges licensed guides at cultural sites.",
+    url: `${SITE_URL}/about`,
+    siteName: "Travel with Praneeth",
+    type: "website",
+  },
+};
 
 export default async function AboutPage() {
   const aboutData = await getAboutPageData();
@@ -11,11 +28,11 @@ export default async function AboutPage() {
 
   const paragraphOne =
     hero?.paragraphOne ||
-    "I’m Praneeth. Long before I became a licensed chauffeur-guide, the shaded tank paths around Sigiriya, the morning birdcalls in the dry-zone forest, and the quiet backroads between ancient capitals were simply home.";
+    "I’m Praneeth. Long before I drove travellers around Sigiriya, the shaded tank paths, the morning birdcalls in the dry-zone forest, and the quiet backroads between ancient capitals were simply home.";
 
   const paragraphTwo =
     hero?.paragraphTwo ||
-    "I started Praneeth Tours with one simple rule: never treat a trip like a rushed checklist. Every journey is private, unhurried, and shaped around the daylight, weather, and curiosity of the travelers sitting in the car.";
+    "I started Travel with Praneeth with one simple rule: never treat a trip like a rushed checklist. I drive you privately, and at cultural sites I arrange licensed guides so the history comes from someone who knows it properly.";
 
   const archImageUrl = hero?.archImageUrl;
   const archImageAlt = hero?.archImageAlt || "Sigiriya Home Base";
@@ -81,7 +98,7 @@ export default async function AboutPage() {
                     SIGIRIYA · CENTRAL PROVINCE
                   </span>
                   <span className="font-medium text-[#E8832A]">
-                    10+ YEARS GUIDING
+                    10+ YEARS ON THE ROAD
                   </span>
                 </div>
               </div>
@@ -282,7 +299,7 @@ export default async function AboutPage() {
                     src={aboutData.guideDetails.imageUrl}
                     alt={
                       aboutData.guideDetails.imageAlt ||
-                      "Licensed chauffeur-guide in Sri Lanka"
+                      "Praneeth, private tourist driver in Sri Lanka"
                     }
                     fill
                     sizes="(max-width: 1024px) 100vw, 42vw"
@@ -291,7 +308,7 @@ export default async function AboutPage() {
                 ) : (
                   <div className="flex h-full w-full items-center justify-center px-6 text-center">
                     <span className="font-sans text-[17px] font-medium text-forest/70">
-                      Guide &amp; Vehicle Photo
+                      Driver &amp; Vehicle Photo
                     </span>
                   </div>
                 )}
@@ -308,9 +325,11 @@ export default async function AboutPage() {
               </h2>
 
               <p className="mt-4 max-w-[580px] font-sans text-[16px] sm:text-[17px] leading-[1.68] text-text/75">
-                Registered with the Sri Lanka Tourism Development Authority, I
-                handle your driving, local logistics, and cultural guiding in a
-                private, air-conditioned vehicle from the moment you arrive.
+                Registered with the Sri Lanka Tourism Development Authority as a
+                tourist driver, I handle your transfers, driving and day-to-day
+                logistics in a private, air-conditioned vehicle. At cultural
+                sites, I arrange licensed local guides so the history comes from
+                the right expert.
               </p>
 
               <div className="mt-8 grid grid-cols-1 gap-8 border-t border-border/80 pt-8 sm:grid-cols-2">
@@ -322,7 +341,7 @@ export default async function AboutPage() {
                     </p>
                     <p className="mt-2.5 font-sans text-[15.5px] leading-[1.65] text-text/80">
                       {aboutData?.guideDetails?.licence ||
-                        "SLTDA Licensed National / Chauffeur-Guide"}
+                        "SLTDA Tourist Driver (Driving Only)"}
                     </p>
                   </div>
 
@@ -411,14 +430,14 @@ export default async function AboutPage() {
 
               <div className="mt-9 flex flex-wrap items-center justify-center gap-6 sm:gap-8">
                 <a
-                  href="/plan-tour"
+                  href="/contact"
                   className="inline-flex items-center justify-center rounded-full bg-[#E08A1E] px-7 py-3.5 font-sans text-[14.5px] font-medium text-forest transition-colors hover:bg-[#cf7c15]"
                 >
                   Plan Your Tour
                 </a>
 
                 <a
-                  href="https://wa.me/94700000000"
+                  href={`https://wa.me/${CONTACT_PHONE_DISPLAY.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 font-sans text-[14.5px] font-medium text-forest/80 transition-colors hover:text-forest"

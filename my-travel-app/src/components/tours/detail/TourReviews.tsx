@@ -140,7 +140,7 @@ export function TourReviews({
           {google || tripadvisor ? (
             <p className={`mt-1 ${sans} text-sm text-forest/65`}>
               {isOverall
-                ? "Overall ratings for Praneeth Tours."
+                ? "Overall ratings for Travel with Praneeth."
                 : "Verified ratings for this tour."}
             </p>
           ) : null}

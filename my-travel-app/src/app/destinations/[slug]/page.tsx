@@ -6,7 +6,7 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 import { DestinationLandmarkGallery } from "@/components/destinations/DestinationLandmarkGallery";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
-import { SITE_URL } from "@/lib/tour-utils";
+import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 import { client } from "@/sanity/client";
 import {
   getDestinationBySlug,
@@ -47,12 +47,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!destination) {
     return {
-      title: "Destination not found | Praneeth Tours",
+      title: "Destination not found | Travel with Praneeth",
       robots: { index: false },
     };
   }
 
-  const title = destination.seoTitle ?? `${destination.title} | Praneeth Tours`;
+  const title = destination.seoTitle ?? `${destination.title} | ${SITE_NAME}`;
   const description = destination.seoDescription ?? destination.summary;
   const url = `${SITE_URL}/destinations/${destination.slug}`;
   const image = getDestinationImageUrl(destination.image, 1200, 630);
@@ -67,6 +67,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url,
       type: "website",
+      siteName: SITE_NAME,
       images: image ? [{ url: image, alt: imageAlt }] : undefined,
     },
     twitter: {

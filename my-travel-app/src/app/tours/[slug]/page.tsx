@@ -15,8 +15,11 @@ import { TourMap } from "@/components/tours/detail/TourMap";
 import { TourOverviewCard } from "@/components/tours/detail/TourOverviewCard";
 import { TourReviews } from "@/components/tours/detail/TourReviews";
 import {
-  formatPrice,
+  CONTACT_ADDRESS,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
   SITE_URL,
+  formatPrice,
   splitHighlight,
 } from "@/lib/tour-utils";
 import {
@@ -57,10 +60,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const tour = await getTourBySlug(slug);
 
   if (!tour) {
-    return { title: "Tour not found | Praneeth Tours", robots: { index: false } };
+    return { title: "Tour not found | Travel with Praneeth", robots: { index: false } };
   }
 
-  const title = tour.seo?.title ?? `${tour.title} | Praneeth Tours`;
+  const title = tour.seo?.title ?? `${tour.title} | Travel with Praneeth`;
   const description = tour.seo?.description ?? tour.summary;
   const url = `${SITE_URL}/tours/${tour.slug}`;
   const image = tour.featuredImage?.assetData?.url;
@@ -75,6 +78,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url,
       type: "website",
+      siteName: "Travel with Praneeth",
       images: image ? [{ url: image, alt: imageAlt }] : undefined,
     },
     twitter: {
@@ -107,6 +111,7 @@ export default async function TourPage({ params }: PageProps) {
       }
     : overallRatings;
   const url = `${SITE_URL}/tours/${tour.slug}`;
+  const featuredImageUrl = tour.featuredImage?.assetData?.url;
   const enquiryMessage = `Hello Praneeth,\n\nI'm interested in ${tour.title} (${tour.duration}). Please share availability and details.\n\n${url}`;
   const price = formatPrice(tour.fromPrice, tour.currency);
   const highlights = (tour.highlights ?? []).map(splitHighlight);
@@ -143,10 +148,27 @@ export default async function TourPage({ params }: PageProps) {
         name: tour.title,
         description: tour.summary,
         url,
+        ...(featuredImageUrl ? { image: featuredImageUrl } : {}),
+        itinerary: {
+          "@type": "ItemList",
+          numberOfItems: tour.itinerary?.length ?? 0,
+          itemListElement: (tour.itinerary ?? []).map((step, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: step.title,
+            description: step.description,
+          })),
+        },
         provider: {
           "@type": "TravelAgency",
-          name: "Praneeth Tours",
+          name: "Travel with Praneeth",
           url: SITE_URL,
+          telephone: CONTACT_PHONE,
+          email: CONTACT_EMAIL,
+          address: {
+            "@type": "PostalAddress",
+            ...CONTACT_ADDRESS,
+          },
         },
         ...(price
           ? {

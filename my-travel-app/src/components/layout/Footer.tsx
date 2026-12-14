@@ -20,12 +20,12 @@ export function Footer() {
             <span className="grid h-12 w-12 place-items-center rounded-full bg-background font-[family-name:var(--font-dm-sans)] text-lg font-semibold text-amber">
               P
             </span>
-            Praneeth Tours
+            Travel with Praneeth
           </Link>
           <p className="mt-6 max-w-md font-[family-name:var(--font-dm-sans)] text-base leading-7 text-background/80">
-            Pioneering modern luxury and authentic exploration. Connecting
-            curious travelers with responsible, unforgettable expeditions across
-            9 provinces.
+            Private Sri Lanka trips from Sigiriya with your own local driver.
+            Praneeth drives you personally, with licensed guides arranged at
+            cultural sites — unhurried, flexible, and planned around you.
           </p>
         </div>
 
@@ -65,18 +65,16 @@ export function Footer() {
                 {CONTACT_EMAIL}
               </a>
             </li>
-            <li>
-              <span>FAQ</span>
+            <li className="pt-1 text-background/65">
+              Sigiriya, Sri Lanka · Private tourist driver
             </li>
           </ul>
         </div>
       </div>
 
       <div className="mx-auto flex max-w-[1240px] flex-col gap-5 border-t border-background/15 px-5 py-7 font-[family-name:var(--font-dm-sans)] text-sm text-background/85 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-0">
-        <p>© 2026 Praneeth Tours. All Rights Reserved.</p>
+        <p>© 2026 Travel with Praneeth. All Rights Reserved.</p>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <span>Privacy Policy</span>
-          <span>Terms of Service</span>
           <span>Crafted with 💚 by xenonLabsLK</span>
         </div>
       </div>

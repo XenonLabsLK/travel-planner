@@ -292,11 +292,11 @@ export const tourType = defineType({
       type: 'object',
       group: 'seo',
       fields: [
-        defineField({name: 'title', type: 'string', validation: (rule) => rule.required().max(65)}),
+        defineField({name: 'title', type: 'string', validation: (rule) => rule.required().max(80)}),
         defineField({
           name: 'description',
           type: 'text',
-          validation: (rule) => rule.required().max(165),
+          validation: (rule) => rule.required().max(200),
         }),
       ],
     }),

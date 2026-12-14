@@ -11,7 +11,7 @@ interface PlanJourneySectionProps {
 
 export function PlanJourneySection({
   data,
-  ctaHref = "/plan-journey",
+  ctaHref = "/contact",
   className = "",
 }: PlanJourneySectionProps) {
   const pillSrc = data?.pillImageUrl;

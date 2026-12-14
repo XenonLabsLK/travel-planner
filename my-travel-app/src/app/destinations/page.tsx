@@ -41,26 +41,24 @@ function getDestinationImageUrl(
 export async function generateMetadata(): Promise<Metadata> {
   const landingPage = await getDestinationsLandingPage();
   const url = `${SITE_URL}/destinations`;
-  const metadata: Metadata = {
-    alternates: { canonical: url },
-  };
-  const title = landingPage?.seo?.title;
-  const description = landingPage?.seo?.description;
-
-  if (!title || !description) return metadata;
-
+  const fallbackTitle = "Sri Lanka Destinations: Sigiriya, Ella, Minneriya";
+  const fallbackDescription =
+    "Explore Sri Lanka by region with a private local driver. Sigiriya and the Cultural Triangle, Ella's hill country, Minneriya's elephants and ancient Anuradhapura.";
+  const title = landingPage?.seo?.title ?? fallbackTitle;
+  const description = landingPage?.seo?.description ?? fallbackDescription;
   const image = getDestinationImageUrl(landingPage?.heroImage, 1200, 630);
   const imageAlt = landingPage?.heroImage?.alt ?? title;
 
   return {
-    ...metadata,
     title,
     description,
+    alternates: { canonical: url },
     openGraph: {
       title,
       description,
       url,
       type: "website",
+      siteName: "Travel with Praneeth",
       images: image ? [{ url: image, alt: imageAlt }] : undefined,
     },
     twitter: {

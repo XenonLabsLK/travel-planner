@@ -148,8 +148,8 @@ export function SharedMemoriesSection({
             </h2>
 
             <p className="mt-5 font-sans text-[17px] sm:text-[18.5px] leading-[1.6] text-text/75">
-              Notes from travelers who explored with our guide at an unhurried
-              pace.
+              Notes from travelers who explored Sri Lanka with Praneeth at an
+              unhurried pace.
             </p>
           </div>
 
