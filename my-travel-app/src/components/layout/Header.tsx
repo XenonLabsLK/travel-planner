@@ -47,7 +47,7 @@ export default function Header() {
               P
             </span>
             <span className="whitespace-nowrap font-serif text-base font-medium tracking-tight text-forest sm:text-lg">
-              Praneeth Tours
+              Travel with Praneeth
             </span>
           </Link>
 

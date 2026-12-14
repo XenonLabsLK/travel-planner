@@ -286,23 +286,6 @@ export function TourGrid({ tours }: TourGridProps) {
               >
                 {toursPageCopy.loadMore}
               </button>
-              <a
-                href="#inquiry"
-                className="inline-flex min-h-10 items-center gap-2 rounded-full px-5 font-[family-name:var(--font-dm-sans)] text-xs font-semibold text-forest hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                >
-                  <path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6" />
-                </svg>
-                {toursPageCopy.requestItinerary}
-              </a>
             </div>
           </div>
         </div>

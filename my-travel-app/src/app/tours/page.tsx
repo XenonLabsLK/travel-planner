@@ -8,10 +8,22 @@ import { SectionStack } from "@/components/tours/SectionStack";
 import { TourGrid } from "@/components/tours/TourGrid";
 import { TourInquiry } from "@/components/tours/TourInquiry";
 import { toursPageCopy } from "@/data/toursPage";
+import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 import { getToursLandingPage } from "@/sanity/queries/tours";
 
 export const metadata: Metadata = {
-  title: "Tours | Praneeth Tours",
+  title: "Private Sri Lanka Tours & Day Trips | Travel with Praneeth",
+  description:
+    "Private Sri Lanka tours from Sigiriya with your own driver. Day trips to Sigiriya, Dambulla, Minneriya and Polonnaruwa, plus 3, 5 and 7-day itineraries planned around you.",
+  alternates: { canonical: `${SITE_URL}/tours` },
+  openGraph: {
+    title: "Private Sri Lanka Tours & Day Trips | Travel with Praneeth",
+    description:
+      "Private Sri Lanka tours from Sigiriya with your own driver. Day trips and 3, 5 and 7-day itineraries planned around you.",
+    url: `${SITE_URL}/tours`,
+    siteName: SITE_NAME,
+    type: "website",
+  },
 };
 
 export default async function ToursPage() {
@@ -43,7 +55,8 @@ export default async function ToursPage() {
               <br />
               {toursPageCopy.titleLineTwoPrefix}{" "}
               <span className="rounded-md bg-amber px-2 text-forest">
-                {toursPageCopy.brandName}
+                {/* {toursPageCopy.brandName} */}
+                Praneeth
               </span>
             </h1>
             <p className="mx-auto mt-7 max-w-[760px] font-[family-name:var(--font-dm-sans)] text-base leading-[1.55] text-forest/70 sm:text-lg">
@@ -52,7 +65,7 @@ export default async function ToursPage() {
 
             <div className="relative mt-8 aspect-[2.88] min-h-[360px] w-full overflow-hidden rounded-[26px] text-left sm:mt-10 sm:min-h-[520px]">
               <SanityHeroImage
-                image={content?.featuredImage}
+                image={content?.featuredImage ?? featuredTour?.featuredImage}
                 desktopWidth={1800}
                 desktopHeight={760}
                 coverMobile

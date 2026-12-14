@@ -2,6 +2,14 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://travelwithpraneeth.com"
 ).replace(/\/$/, "");
 
+export const SITE_NAME = "Travel with Praneeth";
+
+export const CONTACT_ADDRESS = {
+  addressLocality: "Sigiriya",
+  addressRegion: "Central Province",
+  addressCountry: "LK",
+} as const;
+
 export const CONTACT_PHONE = "+94763124796";
 export const CONTACT_PHONE_DISPLAY = "+94763124796";
 export const CONTACT_EMAIL = "info@travelwithpraneeth.com";

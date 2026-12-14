@@ -3,7 +3,7 @@ export const heroData = {
   headlineLine1: "See the Island",
   headlineLine2: "Through Local Eyes",
   subheadline:
-    "Explore Sri Lanka on a private tour with your own local guide. Wander ancient sites, quiet trails and wildlife at a pace that feels like yours.",
+    "Explore Sri Lanka on a private tour with your own local driver. Praneeth drives you personally, and licensed guides lead the visits at cultural sites — at a pace that feels like yours.",
   primaryCta: {
     label: "Plan my trip",
     href: "/contact",
@@ -19,10 +19,10 @@ export const heroData = {
 };
 
 export const guideData = {
-  eyebrow: "Meet your personal guide",
+  eyebrow: "Meet your driver",
   headline: "A Sigiriya local who grew up on these quiet roads",
   lead: "I'm Praneeth.",
-  body: "Long before I ever guided travellers along misty highland passes or tracked elephants through the morning brush, these trails were simply home. Every trip I lead is private and shaped around your pace.",
+  body: "Long before I drove travellers along misty highland passes or to the elephant parks at dawn, these roads were simply home. I drive you personally in a private vehicle, and at cultural sites I arrange licensed guides so the history comes from the right expert.",
   readMoreCta: {
     label: "Read More",
     href: "/about",
@@ -33,6 +33,6 @@ export const guideData = {
     href: "/contact",
   },
   image: {
-    alt: "Praneeth Senadheera, local tour guide in Sigiriya, Sri Lanka",
+    alt: "Praneeth Senadheera, private tourist driver in Sigiriya, Sri Lanka",
   },
 };

@@ -11,9 +11,9 @@ import {
 } from "@/lib/tour-utils";
 
 const whatsappHref = `https://wa.me/${CONTACT_WHATSAPP.replace(/\D/g, "")}`;
-const homeStayName = "Sigiri Saman Home Stay";
-const homeStayMapSrc = `https://www.google.com/maps?q=${encodeURIComponent(
-  `${homeStayName}, Sigiriya, Sri Lanka`,
+const mapLocationName = "Praneeth Taxi Service & Jeep Safari";
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(
+  `${mapLocationName}, Sigiriya, Sri Lanka`,
 )}&z=15&output=embed`;
 
 const faqs = [
@@ -30,22 +30,23 @@ const faqs = [
   {
     question: "Can we change plans mid-trip?",
     answer:
-      "Always. Because your vehicle and guiding are 100% private, we can linger longer at a temple, add a village lunch, or adjust for mountain weather.",
+      "Always. Your vehicle is private and any licensed guide we arrange is just for your group, so we can linger longer at a temple, add a village lunch, or adjust for mountain weather.",
   },
 ];
 
 export const metadata: Metadata = {
   title:
-    "Contact Praneeth — Start Planning Your Sri Lanka Journey | Praneeth Tours",
+    "Contact Praneeth — Plan Your Sri Lanka Journey | Travel with Praneeth",
   description:
-    "Write to Praneeth directly to plan a private, unhurried Sri Lanka journey. Share your dates, arrival airport, and ideas—no automated sales replies.",
+    "Message Praneeth on WhatsApp or email to plan a private Sri Lanka journey with your own driver. Share your dates and arrival airport — no automated sales replies.",
   alternates: { canonical: `${SITE_URL}/contact` },
   openGraph: {
     title:
-      "Contact Praneeth — Start Planning Your Sri Lanka Journey | Praneeth Tours",
+      "Contact Praneeth — Plan Your Sri Lanka Journey | Travel with Praneeth",
     description:
-      "Write to Praneeth directly to plan a private, unhurried Sri Lanka journey. Share your dates, arrival airport, and ideas.",
+      "Message Praneeth on WhatsApp or email to plan a private Sri Lanka journey with your own driver.",
     url: `${SITE_URL}/contact`,
+    siteName: "Travel with Praneeth",
     type: "website",
   },
 };
@@ -151,8 +152,8 @@ export default function ContactPage() {
               <figure className="overflow-hidden rounded-[18px] border border-border/80 bg-[#EFEADE]">
                 <div className="relative aspect-[16/9.5] overflow-hidden">
                   <iframe
-                    title={`Map showing ${homeStayName} in Sigiriya, Sri Lanka`}
-                    src={homeStayMapSrc}
+                    title={`Map showing ${mapLocationName} in Sigiriya, Sri Lanka`}
+                    src={mapSrc}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                     allowFullScreen
@@ -165,7 +166,7 @@ export default function ContactPage() {
                       Local Time in Sri Lanka
                     </p>
                     <p className="font-sans text-[12.5px] text-forest/75">
-                      IST (UTC +5:30) · 7.9570° N, 80.7603° E
+                      IST (UTC +5:30) · Based in Sigiriya
                     </p>
                   </div>
                   <span

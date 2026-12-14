@@ -15,8 +15,11 @@ import { TourMap } from "@/components/tours/detail/TourMap";
 import { TourOverviewCard } from "@/components/tours/detail/TourOverviewCard";
 import { TourReviews } from "@/components/tours/detail/TourReviews";
 import {
-  formatPrice,
+  CONTACT_ADDRESS,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
   SITE_URL,
+  formatPrice,
   splitHighlight,
 } from "@/lib/tour-utils";
 import {
@@ -57,10 +60,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const tour = await getTourBySlug(slug);
 
   if (!tour) {
-    return { title: "Tour not found | Praneeth Tours", robots: { index: false } };
+    return { title: "Tour not found | Travel with Praneeth", robots: { index: false } };
   }
 
-  const title = tour.seo?.title ?? `${tour.title} | Praneeth Tours`;
+  const title = tour.seo?.title ?? `${tour.title} | Travel with Praneeth`;
   const description = tour.seo?.description ?? tour.summary;
   const url = `${SITE_URL}/tours/${tour.slug}`;
   const image = tour.featuredImage?.assetData?.url;
@@ -75,6 +78,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url,
       type: "website",
+      siteName: "Travel with Praneeth",
       images: image ? [{ url: image, alt: imageAlt }] : undefined,
     },
     twitter: {
@@ -107,6 +111,7 @@ export default async function TourPage({ params }: PageProps) {
       }
     : overallRatings;
   const url = `${SITE_URL}/tours/${tour.slug}`;
+  const featuredImageUrl = tour.featuredImage?.assetData?.url;
   const enquiryMessage = `Hello Praneeth,\n\nI'm interested in ${tour.title} (${tour.duration}). Please share availability and details.\n\n${url}`;
   const price = formatPrice(tour.fromPrice, tour.currency);
   const highlights = (tour.highlights ?? []).map(splitHighlight);
@@ -143,10 +148,27 @@ export default async function TourPage({ params }: PageProps) {
         name: tour.title,
         description: tour.summary,
         url,
+        ...(featuredImageUrl ? { image: featuredImageUrl } : {}),
+        itinerary: {
+          "@type": "ItemList",
+          numberOfItems: tour.itinerary?.length ?? 0,
+          itemListElement: (tour.itinerary ?? []).map((step, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: step.title,
+            description: step.description,
+          })),
+        },
         provider: {
           "@type": "TravelAgency",
-          name: "Praneeth Tours",
+          name: "Travel with Praneeth",
           url: SITE_URL,
+          telephone: CONTACT_PHONE,
+          email: CONTACT_EMAIL,
+          address: {
+            "@type": "PostalAddress",
+            ...CONTACT_ADDRESS,
+          },
         },
         ...(price
           ? {
@@ -237,6 +259,61 @@ export default async function TourPage({ params }: PageProps) {
 
               {tour.itinerary?.length > 0 ? (
                 <TourItinerary steps={tour.itinerary} duration={tour.duration} />
+              ) : null}
+
+              {(tour.included?.length || tour.notIncluded?.length) ? (
+                <section aria-labelledby="inclusions-heading" className="rounded-2xl border border-border bg-white/70 p-5 sm:p-6">
+                  <h2 id="inclusions-heading" className="font-serif text-2xl leading-tight font-semibold sm:text-[28px]">
+                    Good to know
+                  </h2>
+                  <div className="mt-4 grid gap-6 sm:grid-cols-2">
+                    {tour.included?.length ? (
+                      <div>
+                        <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>Included</h3>
+                        <ul className="mt-3 space-y-2">
+                          {tour.included.map((item) => (
+                            <li key={item} className={`flex gap-2 ${sans} text-sm leading-6 text-forest/80`}>
+                              <span aria-hidden="true" className="mt-0.5 text-amber">✓</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                    {tour.notIncluded?.length ? (
+                      <div>
+                        <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>Not included</h3>
+                        <ul className="mt-3 space-y-2">
+                          {tour.notIncluded.map((item) => (
+                            <li key={item} className={`flex gap-2 ${sans} text-sm leading-6 text-forest/70`}>
+                              <span aria-hidden="true" className="mt-0.5 text-forest/35">–</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </div>
+                </section>
+              ) : null}
+
+              {tour.destinations?.length ? (
+                <section aria-labelledby="destinations-heading">
+                  <h2 id="destinations-heading" className="font-serif text-2xl leading-tight font-semibold sm:text-[28px]">
+                    Places on this route
+                  </h2>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {tour.destinations.map((d) => (
+                      <a
+                        key={d.slug}
+                        href={`/destinations/${d.slug}`}
+                        className={`${sans} inline-flex items-center rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-forest transition-colors hover:border-amber hover:text-amber`}
+                      >
+                        {d.title}
+                      </a>
+                    ))}
+                  </div>
+                </section>
               ) : null}
             </div>
 

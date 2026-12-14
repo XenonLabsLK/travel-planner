@@ -8,9 +8,9 @@ export const TOUR_INTEREST_CATEGORIES = [
 export const toursPageCopy = {
   titleLineOne: "Discover Your Next Adventure",
   titleLineTwoPrefix: "with",
-  brandName: "Praneeth Tours",
+  brandName: "Travel with Praneeth",
   introduction:
-    "Curated escapes, boutique stays, and authentic cultural journeys. Crafted with bespoke itinerary planning and on-ground local concierges.",
+    "Private day trips and multi-day Sri Lanka itineraries from Sigiriya. Praneeth drives you personally, with licensed guides arranged at cultural sites — planned at your pace.",
   featuredEyebrow: "FEATURED ITINERARY OF THE MONTH",
   inquiry: {
     departureFrom: "DEPARTURE FROM",
@@ -40,6 +40,5 @@ export const toursPageCopy = {
   countSeparator: "of",
   countSuffix: "curated small-group & private departures",
   loadMore: "Load More Departures",
-  requestItinerary: "Request Tailor-Made Itinerary",
   cardAction: "See More",
 };

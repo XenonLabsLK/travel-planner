@@ -7,7 +7,6 @@ import { PrivateToursSection } from "@/components/home/ToursSection";
 import { WhyTravelWithPraneethSection } from "@/components/home/WhyChooseUsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { client } from "@/sanity/client";
-import { REVALIDATE } from "@/config/content-freshness";
 import { GUIDE_SECTION_QUERY } from "@/sanity/queries/arch";
 import { getHomeDestinations } from "@/sanity/queries/destinations";
 import { getHomeTours } from "@/sanity/queries/tours";
@@ -16,28 +15,29 @@ import { getPlanJourneyImages } from "@/sanity/queries/homePage";
 import { PlanJourneySection } from "@/components/home/LastSection";
 import { Footer } from "@/components/layout/Footer";
 
-const homeTitle = "Private Sri Lanka Tours and Packages | Praneeth Tours";
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SITE_URL } from "@/lib/tour-utils";
+
+const homeTitle = "Private Sri Lanka Tours with a Local Driver | Travel with Praneeth";
 const homeDescription =
-  "Explore private Sri Lanka tours with Praneeth Tours. Discover tour options and start planning a Sri Lanka trip that fits your travel interests.";
+  "Private Sri Lanka day trips and multi-day tours from Sigiriya. Praneeth drives you personally, with licensed guides arranged at cultural sites. Plan by WhatsApp.";
 
 export const metadata: Metadata = {
-  title: homeTitle,
+  title: { absolute: homeTitle },
   description: homeDescription,
+  alternates: { canonical: SITE_URL },
   openGraph: {
     type: "website",
-    siteName: "Praneeth Tours",
+    siteName: SITE_NAME,
     title: homeTitle,
     description: homeDescription,
+    url: SITE_URL,
+    images: [{ url: "/images/Homepage/Hero/sigiriya.webp", alt: "Sigiriya Rock in Sri Lanka" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: homeTitle,
     description: homeDescription,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+    images: ["/images/Homepage/Hero/sigiriya.webp"],
   },
 };
 
@@ -56,8 +56,41 @@ export default async function HomePage() {
     getPlanJourneyImages(),
   ]);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: SITE_NAME,
+        url: SITE_URL,
+      },
+      {
+        "@type": ["TravelAgency", "LocalBusiness"],
+        name: SITE_NAME,
+        url: SITE_URL,
+        telephone: CONTACT_PHONE,
+        email: CONTACT_EMAIL,
+        image: `${SITE_URL}/images/Homepage/Hero/sigiriya.webp`,
+        description: homeDescription,
+        address: { "@type": "PostalAddress", ...CONTACT_ADDRESS },
+        areaServed: [
+          "Sigiriya",
+          "Dambulla",
+          "Kandy",
+          "Polonnaruwa",
+          "Anuradhapura",
+          "Ella",
+        ],
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <Header />
       <main>
         <HeroSection />
@@ -68,7 +101,7 @@ export default async function HomePage() {
         <TestimonialsSection reviews={reviews} />
         <PlanJourneySection
           data={planJourneyImages}
-          ctaHref="/plan-journey"
+          ctaHref="/contact"
         />
         <Footer />
       </main>

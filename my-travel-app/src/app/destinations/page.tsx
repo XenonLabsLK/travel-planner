@@ -5,6 +5,7 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { DestinationsBrowser } from "@/components/destinations/DestinationsBrowser";
+import { TourFaq } from "@/components/tours/detail/TourFaq";
 import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
 import { Container } from "@/components/ui/Container";
 import { client } from "@/sanity/client";
@@ -41,26 +42,24 @@ function getDestinationImageUrl(
 export async function generateMetadata(): Promise<Metadata> {
   const landingPage = await getDestinationsLandingPage();
   const url = `${SITE_URL}/destinations`;
-  const metadata: Metadata = {
-    alternates: { canonical: url },
-  };
-  const title = landingPage?.seo?.title;
-  const description = landingPage?.seo?.description;
-
-  if (!title || !description) return metadata;
-
+  const fallbackTitle = "Sri Lanka Destinations: Sigiriya, Ella, Minneriya";
+  const fallbackDescription =
+    "Explore Sri Lanka by region with a private local driver. Sigiriya and the Cultural Triangle, Ella's hill country, Minneriya's elephants and ancient Anuradhapura.";
+  const title = landingPage?.seo?.title ?? fallbackTitle;
+  const description = landingPage?.seo?.description ?? fallbackDescription;
   const image = getDestinationImageUrl(landingPage?.heroImage, 1200, 630);
   const imageAlt = landingPage?.heroImage?.alt ?? title;
 
   return {
-    ...metadata,
     title,
     description,
+    alternates: { canonical: url },
     openGraph: {
       title,
       description,
       url,
       type: "website",
+      siteName: "Travel with Praneeth",
       images: image ? [{ url: image, alt: imageAlt }] : undefined,
     },
     twitter: {
@@ -98,7 +97,7 @@ export default async function DestinationsPage() {
       <main className="w-full overflow-x-clip bg-background text-forest">
         <section
           aria-labelledby="destinations-hero-heading"
-          className="mx-auto max-w-7xl px-4 pb-6 pt-28 sm:px-6 sm:pb-8 sm:pt-40 lg:px-8 lg:pb-8"
+          className="mx-auto max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-14 sm:pt-40 lg:px-8 lg:pb-16"
         >
           <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
             <div className="max-w-[680px]">
@@ -191,48 +190,9 @@ export default async function DestinationsPage() {
           </Container>
         </section>
 
-        <section aria-labelledby="faq-heading" className="bg-[#f0ebdf] py-12 sm:py-20">
-          <Container className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
-            <div>
-              <h2
-                id="faq-heading"
-                className="max-w-sm font-sans text-3xl leading-tight font-normal sm:text-4xl"
-              >
-                Good journeys start with a few questions.
-              </h2>
-              <Link
-                href="/contact"
-                className="mt-7 inline-flex items-center gap-2 font-sans text-sm font-medium text-forest hover:text-forest/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
-              >
-                Ask Praneeth <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
-            <div className="divide-y divide-[#d9d8ca]">
-              {faqs.map((faq) => (
-                <details
-                  key={faq.question}
-                  open
-                  className="group py-5 first:pt-0"
-                >
-                  <summary className="cursor-pointer list-none pr-8 font-sans text-base font-medium text-forest marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">
-                    <span className="flex items-center justify-between gap-5">
-                      {faq.question}
-                      <span
-                        aria-hidden="true"
-                        className="shrink-0 text-xl text-forest/60 transition-transform group-open:rotate-45"
-                      >
-                        +
-                      </span>
-                    </span>
-                  </summary>
-                  <p className="mt-3 max-w-2xl font-sans text-sm leading-6 text-forest/70 sm:text-base">
-                    {faq.answer}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </Container>
-        </section>
+        <div className="bg-[#f0ebdf] pt-12 pb-6 sm:pt-20 sm:pb-10">
+          <TourFaq faqs={faqs} />
+        </div>
 
         <section
           id="plan-your-journey"

@@ -1,8 +1,10 @@
-import type { TourFaq as TourFaqItem } from "@/sanity/queries/tourDetail";
-
 const sans = "font-[family-name:var(--font-dm-sans)]";
 
-export function TourFaq({ faqs }: { faqs: TourFaqItem[] }) {
+export function TourFaq({
+  faqs,
+}: {
+  faqs: Array<{ question: string; answer: string }>;
+}) {
   if (faqs.length === 0) return null;
 
   return (
