@@ -115,7 +115,7 @@ export function DestinationLandmarkGallery({
         className="font-serif text-3xl leading-tight font-normal sm:text-[42px]"
         style={{ fontVariationSettings: '"opsz" 42' }}
       >
-          Four landmarks on the rock
+          A Few Landmarks Worth Discovering
       </h2>
 
       <div
@@ -130,13 +130,21 @@ export function DestinationLandmarkGallery({
             type="button"
             aria-pressed={activeIndex === index}
             onClick={() => selectLandmark(index)}
-            className={`w-full min-w-[155px] shrink-0 border-b-2 px-3 py-3 text-left font-sans text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-amber sm:text-sm md:min-w-0 ${
+            className={`w-full min-w-[155px] shrink-0 px-3 py-3 text-left font-sans text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-amber sm:text-sm md:min-w-0 ${
               activeIndex === index
-                ? "border-amber font-medium text-forest"
-                : "border-transparent text-forest/65 hover:text-forest"
+                ? "font-medium text-forest"
+                : "text-forest/65 hover:text-forest"
             }`}
           >
-            {String(index + 1).padStart(2, "0")}. {landmark.title}
+            <span className="relative inline-block">
+              {String(index + 1).padStart(2, "0")}. {landmark.title}
+              {activeIndex === index ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-3 left-0 h-0.5 w-full bg-amber"
+                />
+              ) : null}
+            </span>
           </button>
         ))}
       </div>
@@ -214,7 +222,7 @@ export function DestinationLandmarkGallery({
       <h3 className="mt-4 font-serif text-2xl font-normal sm:text-3xl">
         {activeLandmark.title}
       </h3>
-      <p className="mt-3 max-w-4xl font-sans text-base leading-7 text-forest/75 sm:text-lg sm:leading-[1.6]">
+      <p className="mt-3 w-full font-sans text-base leading-7 text-forest/75 sm:text-lg sm:leading-[1.6]">
         {activeLandmark.description}
       </p>
     </section>
