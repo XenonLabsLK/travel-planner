@@ -40,6 +40,5 @@ export const toursPageCopy = {
   countSeparator: "of",
   countSuffix: "curated small-group & private departures",
   loadMore: "Load More Departures",
-  requestItinerary: "Request Tailor-Made Itinerary",
   cardAction: "See More",
 };
