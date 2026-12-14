@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, DM_Sans, Caveat, Cinzel_Decorative } from "next/font/google";
+import {
+  Fraunces,
+  DM_Sans,
+  Caveat,
+  Cinzel_Decorative,
+  Instrument_Serif,
+} from "next/font/google";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -27,6 +33,14 @@ const cinzelDecorative = Cinzel_Decorative({
   display: "swap",
 });
 
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Praneeth Tours | Private Sri Lanka Tours",
   description:
@@ -41,7 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${cinzelDecorative.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${cinzelDecorative.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background font-sans text-text selection:bg-amber/20">
         {children}

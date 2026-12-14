@@ -17,6 +17,7 @@ module.exports = {
         serif: ["var(--font-fraunces)", "Georgia", "serif"],
         sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
         handwriting: ["var(--font-caveat)", "cursive"],
+        editorial: ["var(--font-instrument-serif)", "Georgia", "serif"],
       },
     },
   },

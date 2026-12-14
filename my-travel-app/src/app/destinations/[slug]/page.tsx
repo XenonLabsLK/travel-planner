@@ -183,7 +183,7 @@ export default async function DestinationPage({ params }: PageProps) {
             </p>
             <h1
               id="destination-heading"
-              className="mt-2 max-w-3xl font-serif text-4xl leading-[1.06] font-normal italic sm:text-6xl lg:text-[64px]"
+              className="mt-2 max-w-3xl font-editorial text-4xl leading-[1.06] font-normal italic sm:text-6xl lg:text-[64px]"
               style={{ fontVariationSettings: '"opsz" 10' }}
             >
               {destination.heroHeadline ?? destination.title}
