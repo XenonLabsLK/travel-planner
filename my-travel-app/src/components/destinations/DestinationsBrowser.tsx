@@ -1,15 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { createImageUrlBuilder } from "@sanity/image-url";
 import { Container } from "@/components/ui/Container";
+import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 import { useMobileCardStack } from "@/components/tours/useMobileCardStack";
-import { client } from "@/sanity/client";
 import type { DestinationCardItem } from "@/sanity/queries/destinations";
-
-const imageBuilder = createImageUrlBuilder(client);
 const INITIAL_DESTINATION_COUNT = 6;
 const DESTINATION_REGIONS = [
   "Ancient Cities",
@@ -28,26 +24,14 @@ function getDestinationRegions(destination: DestinationCardItem) {
     .filter(Boolean);
 }
 
-function getDestinationImageUrl(destination: DestinationCardItem) {
-  const image = destination.image;
-  if (!image?.asset?._ref) return null;
-
-  return imageBuilder
-    .image(image)
-    .width(900)
-    .height(600)
-    .fit("crop")
-    .quality(85)
-    .auto("format")
-    .url();
-}
-
 function DestinationCard({
   destination,
 }: {
   destination: DestinationCardItem;
 }) {
-  const imageUrl = getDestinationImageUrl(destination);
+  const metaLine =
+    destination.places || destination.primaryRegion || destination.region;
+  const sans = "font-[family-name:var(--font-dm-sans)]";
 
   return (
     <article
@@ -56,43 +40,67 @@ function DestinationCard({
       className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] scroll-mt-28"
     >
       <div className="relative aspect-[1.62] shrink-0 overflow-hidden">
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={destination.image?.alt || destination.title}
-            fill
-            sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 hover:scale-[1.03]"
-          />
-        ) : (
-          <div
-            role="img"
-            aria-label={`No image available for ${destination.title}`}
-            className="flex h-full items-center justify-center bg-border/40 font-sans text-sm text-forest/60"
-          >
-            Image coming soon
-          </div>
-        )}
-        <span className="absolute bottom-4 left-4 rounded-full bg-forest/90 px-4 py-2 font-sans text-xs font-medium text-background shadow-sm transition-opacity duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
-          {destination.places || destination.primaryRegion || destination.region}
-        </span>
+        <SanityImageFrame
+          image={
+            destination.image
+              ? {
+                  ...destination.image,
+                  alt: destination.image.alt ?? destination.title,
+                }
+              : null
+          }
+          width={900}
+          height={556}
+          sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
+          className="absolute inset-0 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
       </div>
+
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <h3
           id={`destination-${destination.slug}-heading`}
-          className="font-serif text-[23px] leading-[1.22] font-semibold text-forest"
+          className="line-clamp-2 min-h-[2.44em] font-serif text-[23px] leading-[1.22] font-semibold text-forest"
         >
           {destination.title}
         </h3>
-        <p className="mt-3 line-clamp-3 min-h-[72px] max-w-xl font-sans text-sm leading-6 text-forest/70">
+        <p
+          className={`mt-[5px] line-clamp-3 min-h-[72px] ${sans} text-sm leading-6 text-forest/70`}
+        >
           {destination.summary}
         </p>
-        <Link
-          href={`/destinations/${destination.slug}`}
-          className="mt-auto inline-flex items-center gap-2 border-t border-[#EAE7E1] pt-4 font-sans text-sm font-medium text-forest hover:text-forest/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
-        >
-          Explore the place <span aria-hidden="true">↗</span>
-        </Link>
+
+        <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
+          <div
+            className={`flex min-h-[2.875rem] min-w-0 flex-col justify-center ${sans} text-[13px] leading-6 font-medium text-forest/80`}
+          >
+            {metaLine ? (
+              <p className="flex min-w-0 items-center gap-2">
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-amber"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+                <span className="min-w-0 truncate" title={metaLine}>
+                  {metaLine}
+                </span>
+              </p>
+            ) : null}
+          </div>
+          <Link
+            href={`/destinations/${destination.slug}`}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-amber px-6 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+          >
+            Explore the place
+          </Link>
+        </div>
       </div>
     </article>
   );
@@ -106,7 +114,8 @@ export function DestinationsBrowser({
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
-  const [showFiltersHint, setShowFiltersHint] = useState(false);
+  const [showLeftFade, setShowLeftFade] = useState(false);
+  const [showRightFade, setShowRightFade] = useState(false);
   const regions = DESTINATION_REGIONS.filter((region) =>
     destinations.some((destination) =>
       getDestinationRegions(destination).some(
@@ -144,7 +153,8 @@ export function DestinationsBrowser({
 
     const updateHint = () => {
       const remaining = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
-      setShowFiltersHint(remaining > 8);
+      setShowLeftFade(rail.scrollLeft > 8);
+      setShowRightFade(remaining > 8);
     };
 
     updateHint();
@@ -155,7 +165,7 @@ export function DestinationsBrowser({
       rail.removeEventListener("scroll", updateHint);
       window.removeEventListener("resize", updateHint);
     };
-  }, []);
+  }, [regions.length]);
 
   return (
     <>
@@ -166,16 +176,16 @@ export function DestinationsBrowser({
               ref={railRef}
               role="group"
               aria-label="Filter destinations"
-              className="flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-between sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0 lg:flex-nowrap lg:gap-4"
+              className="flex snap-x snap-mandatory flex-nowrap gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center sm:snap-none sm:gap-2.5 sm:overflow-visible sm:px-0"
             >
             <button
               type="button"
               aria-pressed={selectedRegion === null}
               onClick={() => selectRegion(null)}
-              className={`inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3.5 font-sans text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:flex-1 lg:px-5 ${
+              className={`min-h-9 shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:px-5 ${
                 selectedRegion === null
-                  ? "border-forest bg-forest text-background hover:bg-forest/90"
-                  : "border-[#d9d8ca] text-forest hover:border-forest hover:bg-white/50"
+                  ? "border-forest bg-forest text-background"
+                  : "border-[#E6E3DC] bg-white text-forest/70 hover:border-forest/30"
               }`}
             >
               All places
@@ -186,22 +196,28 @@ export function DestinationsBrowser({
                 type="button"
                 aria-pressed={selectedRegion === region}
                 onClick={() => selectRegion(region)}
-                className={`inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3.5 font-sans text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:flex-1 lg:px-5 ${
+                className={`min-h-9 shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:px-5 ${
                   selectedRegion === region
-                    ? "border-forest bg-forest text-background hover:bg-forest/90"
-                    : "border-[#d9d8ca] text-forest hover:border-forest hover:bg-white/50"
+                    ? "border-forest bg-forest text-background"
+                    : "border-[#E6E3DC] bg-white text-forest/70 hover:border-forest/30"
                 }`}
               >
                 {region}
               </button>
             ))}
             </div>
-            {showFiltersHint ? (
+            {showLeftFade ? (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-0 top-0 bottom-1 flex items-center bg-gradient-to-l from-background via-background/90 to-transparent pl-10 pr-2 sm:hidden"
+                className="pointer-events-none absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-r from-background via-background/85 to-transparent"
+              />
+            ) : null}
+            {showRightFade ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 bottom-1 flex items-center bg-gradient-to-l from-background via-background/90 to-transparent pl-12 pr-2 sm:bottom-0 sm:pr-0"
               >
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-white/90 text-forest shadow-sm ring-1 ring-[#E6E3DC] motion-safe:animate-[filter-hint-nudge_1.6s_ease-in-out_infinite]">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-white/90 text-forest shadow-sm ring-1 ring-[#E6E3DC] motion-safe:animate-[filter-hint-nudge_1.6s_ease-in-out_infinite] sm:hidden">
                   <svg
                     viewBox="0 0 24 24"
                     className="h-4 w-4"
