@@ -10,6 +10,12 @@ const MIN_RATIO = 1;
 const MAX_RATIO = 2.6;
 const FALLBACK_RATIO = 1.6;
 
+/** Featured heroes are the page's focal image, so serve them at high quality. */
+const HERO_QUALITY = 90;
+
+/** Responsive candidates; the browser downloads the smallest sharp one. */
+const DESKTOP_WIDTHS = [1024, 1440, 1920, 2560, 3200];
+
 type HeroRatio = {
   clamped: number;
   extreme: boolean;
@@ -54,6 +60,32 @@ function getHeroRatio(image?: SanityImageValue | null): HeroRatio {
 }
 
 /**
+ * Responsive desktop candidates at the requested crop ratio. Capped at the
+ * asset's real width so the CDN never upscales a smaller original.
+ */
+function getDesktopSrcSet(
+  image: SanityImageValue,
+  baseWidth: number,
+  baseHeight: number,
+) {
+  const displayed = getDisplayedDimensions(image);
+  const maxWidth =
+    displayed?.width ??
+    Math.max(baseWidth, DESKTOP_WIDTHS[DESKTOP_WIDTHS.length - 1] ?? baseWidth);
+  const ratio = baseHeight / baseWidth;
+  const widths = DESKTOP_WIDTHS.filter((width) => width <= maxWidth);
+
+  if (widths.length === 0) widths.push(maxWidth);
+
+  return widths
+    .map((width) => {
+      const height = Math.max(1, Math.round(width * ratio));
+      return `${getSanityImageUrl(image, width, height, HERO_QUALITY)} ${width}w`;
+    })
+    .join(", ");
+}
+
+/**
  * Featured-image frame for the two tour heroes.
  *
  * On phones the box takes the photo's real aspect ratio (clamped) and the
@@ -81,6 +113,9 @@ export function SanityHeroImage({
   const displayed = getDisplayedDimensions(image);
   const isAbsolutelyPositioned = className.split(/\s+/).includes("absolute");
   const useContainOnMobile = extreme && !coverMobile;
+  const desktopSrcSet = image?.asset
+    ? getDesktopSrcSet(image, desktopWidth, desktopHeight)
+    : undefined;
 
   return (
     <div
@@ -104,13 +139,14 @@ export function SanityHeroImage({
           <picture className="block size-full">
             <source
               media="(min-width: 640px)"
-              srcSet={getSanityImageUrl(image, desktopWidth, desktopHeight)}
+              srcSet={desktopSrcSet}
+              sizes="100vw"
             />
             <img
               src={
                 coverMobile
-                  ? getSanityImageUrl(image, 900, 760)
-                  : getSanityImageUrlNatural(image, 1200)
+                  ? getSanityImageUrl(image, 900, 760, HERO_QUALITY)
+                  : getSanityImageUrlNatural(image, 1200, HERO_QUALITY)
               }
               alt={image.alt}
               width={coverMobile ? 900 : displayed?.width}

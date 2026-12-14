@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TourEnquireButton } from "@/components/tours/detail/TourEnquireButton";
 import { TourIcon } from "@/components/tours/detail/TourIcon";
 
 const sans = "font-[family-name:var(--font-dm-sans)]";
@@ -14,10 +15,12 @@ const sans = "font-[family-name:var(--font-dm-sans)]";
  */
 export function MobileBookingBar({
   price,
-  enquireHref,
+  tourTitle,
+  enquiryMessage,
 }: {
   price: string | null;
-  enquireHref: string;
+  tourTitle: string;
+  enquiryMessage: string;
 }) {
   const [footerVisible, setFooterVisible] = useState(false);
 
@@ -59,15 +62,14 @@ export function MobileBookingBar({
           </span>
         )}
       </p>
-      <a
-        href={enquireHref}
-        target={enquireHref.startsWith("http") ? "_blank" : undefined}
-        rel={enquireHref.startsWith("http") ? "noopener noreferrer" : undefined}
-        className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-amber px-6 whitespace-nowrap ${sans} text-sm font-semibold text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
+      <TourEnquireButton
+        tourTitle={tourTitle}
+        message={enquiryMessage}
+        className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-amber px-6 whitespace-nowrap ${sans} text-sm font-semibold text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
       >
         <TourIcon name="beach" />
         Enquire Now
-      </a>
+      </TourEnquireButton>
     </div>
   );
 }
