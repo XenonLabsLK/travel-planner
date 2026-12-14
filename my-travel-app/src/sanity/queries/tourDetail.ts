@@ -46,10 +46,13 @@ const tourBySlugQuery = `
   *[_type == "tour" && slug.current == $slug][0]{
     ${tourFields},
     highlights,
+    included,
+    notIncluded,
     "itinerary": itinerary[]{timeOrDay, title, description, icon},
     "faqs": faqs[]{question, answer},
     "featuredImage": featuredImage { ${imageFields}, "alt": coalesce(alt, ^.featuredImageAlt) },
     "galleryImages": galleryImages[]{_key, ${imageFields}, alt},
+    "destinations": destinations[]->{"slug": slug.current, title},
     "googleReviewRating": select(
       defined(googleReviewRating.sourceUrl) && defined(googleReviewRating.asOf) =>
         googleReviewRating { value, count, sourceUrl, asOf }
@@ -144,10 +147,18 @@ export type TourSummary = Pick<
   | "featuredImage"
 >;
 
+export type LinkedDestination = {
+  slug: string;
+  title: string;
+};
+
 export type TourDetail = TourCardData & {
   highlights: string[];
+  included?: string[] | null;
+  notIncluded?: string[] | null;
   itinerary: TourItineraryStep[];
   faqs: TourFaq[];
+  destinations?: LinkedDestination[] | null;
   galleryImages?: Array<SanityImageValue & { _key: string }> | null;
   googleReviewRating?: ReviewRatingData;
   tripadvisorReviewRating?: ReviewRatingData;
