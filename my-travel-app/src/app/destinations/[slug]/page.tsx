@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { DestinationLandmarkGallery } from "@/components/destinations/DestinationLandmarkGallery";
+import { DestinationTourLinks } from "@/components/destinations/DestinationTourLinks";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
@@ -11,6 +12,7 @@ import { client } from "@/sanity/client";
 import {
   getDestinationBySlug,
   getDestinationSlugs,
+  getToursForDestination,
   type DestinationImage,
 } from "@/sanity/queries/destinations";
 
@@ -83,10 +85,14 @@ export default async function DestinationPage({ params }: PageProps) {
   const { slug } = await params;
   const destination = await getDestinationBySlug(slug);
   if (!destination) notFound();
+  const toursForDestination = await getToursForDestination(destination._id).catch(
+    () => [] as Awaited<ReturnType<typeof getToursForDestination>>,
+  );
 
   const destinationUrl = `${SITE_URL}/destinations/${destination.slug}`;
   const destinationShortName = destination.title.split(" & ")[0];
   const heroImageUrl = getDestinationImageUrl(destination.image, 2200, 1100);
+  const mobileHeroImageUrl = getDestinationImageUrl(destination.image, 900, 760);
   const activitiesFeatureImageUrl = getDestinationImageUrl(
     destination.activitiesFeatureImage,
     900,
@@ -149,27 +155,29 @@ export default async function DestinationPage({ params }: PageProps) {
       <main className="w-full overflow-x-clip bg-background text-forest">
         <section
           aria-labelledby="destination-heading"
-          className="relative flex min-h-[680px] items-end overflow-hidden bg-forest lg:h-[75svh] lg:min-h-0"
+          className="relative flex h-[380px] items-end overflow-hidden bg-forest sm:h-[460px] lg:h-[75svh]"
         >
           {heroImageUrl ? (
-            <Image
-              src={heroImageUrl}
-              alt={destination.image?.alt ?? destination.title}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
+            <picture className="absolute inset-0 block size-full">
+              <source media="(min-width: 640px)" srcSet={heroImageUrl} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={mobileHeroImageUrl ?? heroImageUrl}
+                alt={destination.image?.alt ?? destination.title}
+                fetchPriority="high"
+                className="size-full object-cover"
+              />
+            </picture>
           ) : null}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,31,25,0.28)_0%,rgba(22,31,25,0.12)_40%,rgba(20,28,23,0.86)_100%)]"
+            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:bg-[linear-gradient(180deg,rgba(22,31,25,0.28)_0%,rgba(22,31,25,0.12)_40%,rgba(20,28,23,0.86)_100%)]"
           />
-          <div className="relative z-10 mx-auto w-full max-w-[1213px] px-5 pb-12 text-background sm:px-8 sm:pb-16 lg:pb-20">
-            <p className="flex items-center gap-2 font-sans text-sm font-medium tracking-wide text-background/85 sm:text-base">
+          <div className="relative z-10 mx-auto w-full max-w-[1213px] px-5 pb-5 text-background sm:px-8 sm:pb-16 lg:pb-20">
+            <p className="flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-xs font-medium tracking-wide text-background/85 sm:gap-2 sm:text-base">
               <svg
                 aria-hidden="true"
-                className="size-4 shrink-0"
+                className="size-3.5 shrink-0 sm:size-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -184,12 +192,11 @@ export default async function DestinationPage({ params }: PageProps) {
             </p>
             <h1
               id="destination-heading"
-              className="mt-2 max-w-3xl font-editorial text-4xl leading-[1.06] font-normal italic sm:text-6xl lg:text-[64px]"
-              style={{ fontVariationSettings: '"opsz" 10' }}
+              className="mt-1.5 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-xl leading-[1.15] font-bold sm:mt-2 sm:text-4xl sm:leading-[1.1] lg:text-[56px]"
             >
               {destination.heroHeadline ?? destination.title}
             </h1>
-            <p className="mt-4 max-w-[740px] font-sans text-base leading-6 text-background/90 sm:text-lg sm:leading-7 lg:text-[20px] lg:leading-[1.5]">
+            <p className="mt-1.5 max-w-[740px] font-[family-name:var(--font-dm-sans)] text-xs leading-5 text-background/90 sm:mt-4 sm:text-lg sm:leading-7 lg:text-[20px] lg:leading-[1.5]">
               {destination.summary}
             </p>
           </div>
@@ -344,6 +351,11 @@ export default async function DestinationPage({ params }: PageProps) {
               <DestinationLandmarkGallery landmarks={landmarks} />
             ) : null}
 
+            <DestinationTourLinks
+              tours={toursForDestination}
+              destinationTitle={destination.title}
+            />
+
           </div>
 
           <section
@@ -377,7 +389,7 @@ export default async function DestinationPage({ params }: PageProps) {
             {destination.previousDestination?.slug || destination.nextDestination?.slug ? (
               <nav
                 aria-label="Destination navigation"
-                className="mx-auto mt-2 flex max-w-[760px] items-center justify-between gap-5 text-left"
+                className="mx-auto mt-6 flex max-w-[760px] items-center justify-between gap-5 text-left"
               >
                 {destination.previousDestination?.slug ? (
                   <Link
