@@ -148,7 +148,7 @@ export default async function DestinationPage({ params }: PageProps) {
       <main className="w-full overflow-x-clip bg-background text-forest">
         <section
           aria-labelledby="destination-heading"
-          className="relative flex min-h-[680px] items-end overflow-hidden bg-forest lg:min-h-[min(100svh,984px)]"
+          className="relative flex min-h-[680px] items-end overflow-hidden bg-forest lg:h-[75svh] lg:min-h-0"
         >
           {heroImageUrl ? (
             <Image
@@ -164,7 +164,7 @@ export default async function DestinationPage({ params }: PageProps) {
             aria-hidden="true"
             className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,31,25,0.28)_0%,rgba(22,31,25,0.12)_40%,rgba(20,28,23,0.86)_100%)]"
           />
-          <div className="relative z-10 mx-auto w-[calc(100%-2.5rem)] pb-12 text-background sm:w-[calc(100%-4rem)] sm:pb-16 lg:w-[62%] lg:max-w-[1186px] lg:pb-20">
+          <div className="relative z-10 mx-auto w-full max-w-[1213px] px-5 pb-12 text-background sm:px-8 sm:pb-16 lg:pb-20">
             <p className="flex items-center gap-2 font-sans text-sm font-medium tracking-wide text-background/85 sm:text-base">
               <svg
                 aria-hidden="true"
@@ -373,20 +373,27 @@ export default async function DestinationPage({ params }: PageProps) {
                 {destination.closingCtaLabel || `Plan Your ${destinationShortName} Day`}
               </Link>
             </div>
-            {destination.nextDestination?.slug ? (
+            {destination.previousDestination?.slug || destination.nextDestination?.slug ? (
               <nav
                 aria-label="Destination navigation"
                 className="mx-auto mt-2 flex max-w-[760px] items-center justify-between gap-5 text-left"
               >
-                <span className="font-serif text-xs text-forest/65 sm:text-sm">
-                  Next Destination
-                </span>
-                <Link
-                  href={`/destinations/${destination.nextDestination.slug}`}
-                  className="font-serif text-xs text-forest/70 underline decoration-forest/40 underline-offset-2 transition-colors hover:text-forest sm:text-sm"
-                >
-                  {destination.nextDestination.title} <span aria-hidden="true">→</span>
-                </Link>
+                {destination.previousDestination?.slug ? (
+                  <Link
+                    href={`/destinations/${destination.previousDestination.slug}`}
+                    className="font-serif text-xs text-forest/70 underline decoration-forest/40 underline-offset-2 transition-colors hover:text-forest sm:text-sm"
+                  >
+                    <span aria-hidden="true">←</span> {destination.previousDestination.title}
+                  </Link>
+                ) : <span aria-hidden="true" />}
+                {destination.nextDestination?.slug ? (
+                  <Link
+                    href={`/destinations/${destination.nextDestination.slug}`}
+                    className="font-serif text-xs text-forest/70 underline decoration-forest/40 underline-offset-2 transition-colors hover:text-forest sm:text-sm"
+                  >
+                    {destination.nextDestination.title} <span aria-hidden="true">→</span>
+                  </Link>
+                ) : null}
               </nav>
             ) : null}
           </section>

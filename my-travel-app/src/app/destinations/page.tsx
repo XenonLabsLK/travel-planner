@@ -98,7 +98,7 @@ export default async function DestinationsPage() {
       <main className="w-full overflow-x-clip bg-background text-forest">
         <section
           aria-labelledby="destinations-hero-heading"
-          className="mx-auto max-w-7xl px-4 pb-10 pt-28 sm:px-6 sm:pb-14 sm:pt-40 lg:px-8 lg:pb-20"
+          className="mx-auto max-w-7xl px-4 pb-6 pt-28 sm:px-6 sm:pb-8 sm:pt-40 lg:px-8 lg:pb-8"
         >
           <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
             <div className="max-w-[680px]">
@@ -112,12 +112,6 @@ export default async function DestinationsPage() {
               <p className="mt-5 max-w-xl font-sans text-base leading-7 text-forest/70 sm:mt-7 sm:text-lg sm:leading-8">
                 {destinationsPageCopy.introduction}
               </p>
-              <Link
-                href="#destinations"
-                className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#e8951a] px-5 font-sans text-sm font-medium text-forest transition-colors hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:mt-8 sm:min-h-13 sm:px-6 sm:text-base"
-              >
-                Find your next place <span className="ml-2" aria-hidden="true">↓</span>
-              </Link>
               <p className="mt-5 font-handwriting text-xl text-forest sm:mt-6 sm:text-3xl">
                 {destinationsPageCopy.handwrittenNote}
               </p>

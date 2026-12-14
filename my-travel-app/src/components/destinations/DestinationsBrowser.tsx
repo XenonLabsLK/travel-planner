@@ -160,11 +160,8 @@ export function DestinationsBrowser({
   return (
     <>
       <nav aria-label="Browse destinations by landscape">
-        <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:py-7 lg:gap-0 lg:!px-0">
-          <span className="font-sans text-[11px] font-medium tracking-[0.08em] text-forest/60 sm:text-xs lg:w-[285px] lg:shrink-0">
-            FOLLOW YOUR CURIOSITY
-          </span>
-          <div className="relative -mx-4 sm:static sm:mx-0 sm:min-w-0 sm:flex-1">
+        <Container className="py-3 sm:py-4">
+          <div className="relative -mx-4 sm:mx-0">
             <div
               ref={railRef}
               role="group"
@@ -226,7 +223,7 @@ export function DestinationsBrowser({
       <section
         id="destinations"
         aria-label="Destinations"
-        className="scroll-mt-24 pt-6 pb-10 sm:scroll-mt-28 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24"
+        className="scroll-mt-24 pt-4 pb-10 sm:scroll-mt-28 sm:pt-5 sm:pb-20 lg:pt-6 lg:pb-24"
       >
         <Container>
           {visibleDestinations.length > 0 ? (
