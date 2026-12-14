@@ -4,6 +4,14 @@ import { client } from "@/sanity/client";
 export interface DestinationImage {
   _type: "image";
   asset: { _ref: string; _type: "reference" };
+  assetData?: {
+    _id: string;
+    url: string;
+    metadata?: {
+      lqip?: string;
+      dimensions?: { width: number; height: number };
+    };
+  };
   alt?: string;
   hotspot?: { x: number; y: number; width: number; height: number };
   crop?: { top: number; bottom: number; left: number; right: number };
@@ -25,6 +33,12 @@ export interface DestinationFaq {
   _key?: string;
   question: string;
   answer: string;
+}
+
+export interface DestinationTourLink {
+  _id: string;
+  title: string;
+  slug: string;
 }
 
 export interface DestinationDetailSection {
@@ -91,7 +105,12 @@ const DESTINATION_FIELDS = `{
   "image": image{
     _type,
     asset,
-    alt,
+    "assetData": asset->{
+      _id,
+      url,
+      metadata { lqip, dimensions { width, height } }
+    },
+    "alt": coalesce(alt, ^.title),
     hotspot,
     crop
   }
@@ -247,6 +266,27 @@ const destinationsLandingPageQuery = `*[
   seo { title, description },
   "faqs": faqs[]{_key, question, answer}
 }`;
+
+export async function getToursForDestination(
+  destinationId: string,
+): Promise<DestinationTourLink[]> {
+  return client
+    .withConfig({ perspective: "published" })
+    .fetch<DestinationTourLink[]>(
+      `*[_type == "tour" && $destinationId in destinations[]->_id] | order(title asc)[0...3] {
+        _id,
+        title,
+        "slug": slug.current
+      }`,
+      { destinationId },
+      {
+        next: {
+          revalidate: REVALIDATE.destination,
+          tags: ["sanity:destinations", "sanity:tours"],
+        },
+      },
+    );
+}
 
 export async function getDestinationsLandingPage() {
   return client
