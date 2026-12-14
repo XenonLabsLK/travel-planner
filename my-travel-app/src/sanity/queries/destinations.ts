@@ -63,6 +63,7 @@ export interface DestinationDetailData extends DestinationCardItem {
   closingCtaTour?: { slug: string } | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  previousDestination?: Pick<DestinationCardItem, "_id" | "title" | "slug" | "image"> | null;
   nextDestination?: Pick<DestinationCardItem, "_id" | "title" | "slug" | "image"> | null;
 }
 
@@ -191,6 +192,8 @@ export async function getDestinationBySlug(
   const destinationIndex = destinations.findIndex((item) => item.slug === slug);
   return {
     ...destination,
+    previousDestination:
+      destinationIndex > 0 ? (destinations[destinationIndex - 1] ?? null) : null,
     nextDestination:
       destinationIndex >= 0 ? (destinations[destinationIndex + 1] ?? null) : null,
   };
