@@ -15,7 +15,6 @@ import { TourMap } from "@/components/tours/detail/TourMap";
 import { TourOverviewCard } from "@/components/tours/detail/TourOverviewCard";
 import { TourReviews } from "@/components/tours/detail/TourReviews";
 import {
-  CONTACT_EMAIL,
   formatPrice,
   SITE_URL,
   splitHighlight,
@@ -108,12 +107,7 @@ export default async function TourPage({ params }: PageProps) {
       }
     : overallRatings;
   const url = `${SITE_URL}/tours/${tour.slug}`;
-  const emailSubject = encodeURIComponent(`Tour enquiry: ${tour.title}`);
-  const emailBody = encodeURIComponent(
-    `Hello Praneeth,\n\nI'm interested in ${tour.title} (${tour.duration}). Please share availability and details.\n\n${url}`,
-  );
-  const emailHref = `mailto:${CONTACT_EMAIL}?subject=${emailSubject}&body=${emailBody}`;
-  const enquireHref = emailHref;
+  const enquiryMessage = `Hello Praneeth,\n\nI'm interested in ${tour.title} (${tour.duration}). Please share availability and details.\n\n${url}`;
   const price = formatPrice(tour.fromPrice, tour.currency);
   const highlights = (tour.highlights ?? []).map(splitHighlight);
   const faqs = tour.faqs ?? [];
@@ -180,11 +174,13 @@ export default async function TourPage({ params }: PageProps) {
       <Header />
       <main className="min-w-0 w-full bg-background pb-[calc(4.5rem_+_env(safe-area-inset-bottom))] text-forest lg:pb-0">
         <section>
-          <div className="relative h-[380px] w-full overflow-hidden bg-forest sm:h-[460px] lg:h-[540px]">
+          <div className="relative h-[380px] w-full overflow-hidden bg-forest sm:h-[460px] lg:h-[75vh]">
             <SanityHeroImage
               image={tour.featuredImage}
               priority
               coverMobile
+              desktopWidth={2400}
+              desktopHeight={1024}
               className="absolute inset-0"
             />
             <div
@@ -251,7 +247,8 @@ export default async function TourPage({ params }: PageProps) {
                 pickupRegion={tour.pickupRegion}
                 fromPrice={tour.fromPrice}
                 currency={tour.currency}
-                enquireHref={enquireHref}
+                tourTitle={tour.title}
+                enquiryMessage={enquiryMessage}
               />
               <TourMap locationLabel={tour.locationLabel} />
             </aside>
@@ -271,7 +268,8 @@ export default async function TourPage({ params }: PageProps) {
 
         <MobileBookingBar
           price={price}
-          enquireHref={enquireHref}
+          tourTitle={tour.title}
+          enquiryMessage={enquiryMessage}
         />
       </main>
 
