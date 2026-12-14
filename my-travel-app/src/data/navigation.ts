@@ -8,7 +8,6 @@ export const primaryNavLinks: NavLink[] = [
   { label: "Tours", href: "/tours" },
   { label: "Destinations", href: "/destinations" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" }
 ];
 
 export const headerCTA = {

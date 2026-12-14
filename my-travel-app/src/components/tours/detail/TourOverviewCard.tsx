@@ -1,37 +1,8 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
 import { formatPrice } from "@/lib/tour-utils";
+import { TourEnquireButton } from "@/components/tours/detail/TourEnquireButton";
 import { TourIcon, type TourIconName } from "@/components/tours/detail/TourIcon";
 
 const sans = "font-[family-name:var(--font-dm-sans)]";
-
-export function CtaLink({
-  href,
-  className,
-  children,
-}: {
-  href: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  if (/^(https?:|mailto:|tel:)/.test(href)) {
-    return (
-      <a
-        href={href}
-        target={href.startsWith("http") ? "_blank" : undefined}
-        rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-        className={className}
-      >
-        {children}
-      </a>
-    );
-  }
-  return (
-    <Link href={href} className={className}>
-      {children}
-    </Link>
-  );
-}
 
 type Props = {
   duration: string;
@@ -39,7 +10,8 @@ type Props = {
   pickupRegion: string;
   fromPrice?: number | null;
   currency?: string | null;
-  enquireHref: string;
+  tourTitle: string;
+  enquiryMessage: string;
 };
 
 const overviewRows: {
@@ -58,7 +30,8 @@ export function TourOverviewCard({
   pickupRegion,
   fromPrice,
   currency,
-  enquireHref,
+  tourTitle,
+  enquiryMessage,
 }: Props) {
   const values = { duration, groupSize, pickupRegion };
   const price = formatPrice(fromPrice, currency);
@@ -110,15 +83,15 @@ export function TourOverviewCard({
       </div>
 
       <div className="mt-4 space-y-2.5">
-        <CtaLink
-          href={enquireHref}
-          className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber ${sans} text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
+        <TourEnquireButton
+          tourTitle={tourTitle}
+          message={enquiryMessage}
+          className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber ${sans} text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
         >
           <TourIcon name="beach" />
           Enquire Now
-        </CtaLink>
+        </TourEnquireButton>
       </div>
     </div>
   );
 }
-
