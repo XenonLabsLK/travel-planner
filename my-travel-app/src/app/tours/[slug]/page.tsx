@@ -260,6 +260,61 @@ export default async function TourPage({ params }: PageProps) {
               {tour.itinerary?.length > 0 ? (
                 <TourItinerary steps={tour.itinerary} duration={tour.duration} />
               ) : null}
+
+              {(tour.included?.length || tour.notIncluded?.length) ? (
+                <section aria-labelledby="inclusions-heading" className="rounded-2xl border border-border bg-white/70 p-5 sm:p-6">
+                  <h2 id="inclusions-heading" className="font-serif text-2xl leading-tight font-semibold sm:text-[28px]">
+                    Good to know
+                  </h2>
+                  <div className="mt-4 grid gap-6 sm:grid-cols-2">
+                    {tour.included?.length ? (
+                      <div>
+                        <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>Included</h3>
+                        <ul className="mt-3 space-y-2">
+                          {tour.included.map((item) => (
+                            <li key={item} className={`flex gap-2 ${sans} text-sm leading-6 text-forest/80`}>
+                              <span aria-hidden="true" className="mt-0.5 text-amber">✓</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                    {tour.notIncluded?.length ? (
+                      <div>
+                        <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>Not included</h3>
+                        <ul className="mt-3 space-y-2">
+                          {tour.notIncluded.map((item) => (
+                            <li key={item} className={`flex gap-2 ${sans} text-sm leading-6 text-forest/70`}>
+                              <span aria-hidden="true" className="mt-0.5 text-forest/35">–</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </div>
+                </section>
+              ) : null}
+
+              {tour.destinations?.length ? (
+                <section aria-labelledby="destinations-heading">
+                  <h2 id="destinations-heading" className="font-serif text-2xl leading-tight font-semibold sm:text-[28px]">
+                    Places on this route
+                  </h2>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {tour.destinations.map((d) => (
+                      <a
+                        key={d.slug}
+                        href={`/destinations/${d.slug}`}
+                        className={`${sans} inline-flex items-center rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-forest transition-colors hover:border-amber hover:text-amber`}
+                      >
+                        {d.title}
+                      </a>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
             </div>
 
             <aside className="lg:sticky lg:top-[76px] lg:self-start">
