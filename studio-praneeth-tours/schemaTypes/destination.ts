@@ -8,7 +8,7 @@ const destinationRegionOptions = [
   { title: "Hill Country", value: "Hill Country" },
 ];
 
-const detailImageField = (name: string, title: string) =>
+const detailImageField = (name: string, title: string, required = true) =>
   defineField({
     name,
     title,
@@ -19,10 +19,10 @@ const detailImageField = (name: string, title: string) =>
         name: "alt",
         title: "Alt Text",
         type: "string",
-        validation: (Rule) => Rule.required().min(8).max(125),
+        ...(required ? { validation: (Rule) => Rule.required().min(8).max(125) } : {}),
       }),
     ],
-    validation: (Rule) => Rule.required(),
+    ...(required ? { validation: (Rule) => Rule.required() } : {}),
   });
 
 export const destinationType = defineType({
@@ -135,12 +135,11 @@ export const destinationType = defineType({
       ],
       validation: (Rule) => Rule.max(4),
     }),
-    detailImageField("activitiesFeatureImage", "Top Activities Section Image"),
+    detailImageField("activitiesFeatureImage", "Top Activities Section Image", false),
     defineField({
       name: "activitiesImageCaption",
       title: "Activities Image Caption",
       type: "string",
-      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "quickFacts",
