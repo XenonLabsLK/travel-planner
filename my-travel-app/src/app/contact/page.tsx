@@ -1,0 +1,216 @@
+import type { Metadata } from "next";
+import { ContactForm } from "@/components/contact/ContactForm";
+import { CopyEmailButton } from "@/components/contact/CopyEmailButton";
+import { Footer } from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_WHATSAPP,
+  SITE_URL,
+} from "@/lib/tour-utils";
+
+const whatsappHref = `https://wa.me/${CONTACT_WHATSAPP.replace(/\D/g, "")}`;
+const homeStayName = "Sigiri Saman Home Stay";
+const homeStayMapSrc = `https://www.google.com/maps?q=${encodeURIComponent(
+  `${homeStayName}, Sigiriya, Sri Lanka`,
+)}&z=15&output=embed`;
+
+const faqs = [
+  {
+    question: "Do I need a fixed itinerary before messaging?",
+    answer:
+      "Not at all. Many guests simply share their arrival date, departure date, and a few interests—and we shape a balanced route together.",
+  },
+  {
+    question: "Can you pick us up directly from the airport?",
+    answer:
+      "Yes. I meet guests at Bandaranaike International Airport (CMB) with a name sign and chilled water, heading straight toward your first stop.",
+  },
+  {
+    question: "Can we change plans mid-trip?",
+    answer:
+      "Always. Because your vehicle and guiding are 100% private, we can linger longer at a temple, add a village lunch, or adjust for mountain weather.",
+  },
+];
+
+export const metadata: Metadata = {
+  title:
+    "Contact Praneeth — Start Planning Your Sri Lanka Journey | Praneeth Tours",
+  description:
+    "Write to Praneeth directly to plan a private, unhurried Sri Lanka journey. Share your dates, arrival airport, and ideas—no automated sales replies.",
+  alternates: { canonical: `${SITE_URL}/contact` },
+  openGraph: {
+    title:
+      "Contact Praneeth — Start Planning Your Sri Lanka Journey | Praneeth Tours",
+    description:
+      "Write to Praneeth directly to plan a private, unhurried Sri Lanka journey. Share your dates, arrival airport, and ideas.",
+    url: `${SITE_URL}/contact`,
+    type: "website",
+  },
+};
+
+export default function ContactPage() {
+  return (
+    <>
+      <Header />
+      <main id="top" className="w-full bg-background text-forest">
+        <div className="mx-auto w-full max-w-6xl px-5 pt-28 pb-24 sm:px-8 sm:pt-36 lg:px-14">
+          <header className="max-w-2xl pb-12 sm:pb-16">
+            <h1 className="mb-5 font-serif text-[40px] leading-[1.06] font-normal tracking-[-0.02em] text-forest sm:text-[54px] lg:text-[62px]">
+              Tell me about the trip
+              <br />
+              <span className="font-light text-[#E8832A] italic">
+                you’re imagining.
+              </span>
+            </h1>
+            <p className="max-w-[52ch] font-sans text-[16.5px] leading-[1.68] text-forest/80 sm:text-[18px]">
+              Whether you already have flights booked or are just starting to
+              sketch a route across Sri Lanka, write to me directly—no automated
+              sales replies or fixed commitments.
+            </p>
+          </header>
+
+          <section
+            id="contact-form-section"
+            aria-label="Share your dates and ideas"
+            className="grid grid-cols-1 items-start gap-12 border-b border-border/80 pb-20 sm:pb-24 lg:grid-cols-12 lg:gap-14"
+          >
+            <div className="lg:col-span-7">
+              <ContactForm />
+            </div>
+
+            <aside className="space-y-8 lg:col-span-5">
+              <div className="border-t border-border/80 pt-6">
+                <dl className="divide-y divide-border/80 border-b border-border/80">
+                  <div className="flex items-start justify-between gap-4 py-4">
+                    <div>
+                      <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
+                        WhatsApp &amp; Phone
+                      </dt>
+                      <dd className="font-serif text-[21px] text-forest">
+                        <a
+                          href={whatsappHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-colors hover:text-amber"
+                        >
+                          {CONTACT_PHONE_DISPLAY}
+                        </a>
+                      </dd>
+                      <p className="mt-0.5 font-sans text-[12.5px] text-forest/65">
+                        Fastest way to check dates or ask quick road questions
+                      </p>
+                    </div>
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 shrink-0 rounded-full border border-border/80 bg-[#EFEADE] px-3.5 py-1.5 font-sans text-[12px] font-medium text-forest transition-colors hover:border-amber"
+                    >
+                      Chat <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-4 py-4">
+                    <div>
+                      <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
+                        Email
+                      </dt>
+                      <dd className="font-serif text-[20px] break-all text-forest">
+                        <a
+                          href={`mailto:${CONTACT_EMAIL}`}
+                          className="transition-colors hover:text-amber"
+                        >
+                          {CONTACT_EMAIL}
+                        </a>
+                      </dd>
+                      <p className="mt-0.5 font-sans text-[12.5px] text-forest/65">
+                        Ideal for detailed multi-day itineraries
+                      </p>
+                    </div>
+                    <CopyEmailButton />
+                  </div>
+
+                  <div className="py-4">
+                    <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
+                      Home Base &amp; Pickups
+                    </dt>
+                    <dd className="font-serif text-[20px] text-forest">
+                      Sigiriya, Central Province, Sri Lanka
+                    </dd>
+                    <p className="mt-1 font-sans text-[13px] leading-[1.6] text-forest/70">
+                      Pickups available from Bandaranaike International Airport
+                      (CMB), Colombo, Sigiriya, Kandy, and any town across the
+                      island.
+                    </p>
+                  </div>
+                </dl>
+              </div>
+
+              <figure className="overflow-hidden rounded-[18px] border border-border/80 bg-[#EFEADE]">
+                <div className="relative aspect-[16/9.5] overflow-hidden">
+                  <iframe
+                    title={`Map showing ${homeStayName} in Sigiriya, Sri Lanka`}
+                    src={homeStayMapSrc}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full border-0"
+                  />
+                </div>
+                <figcaption className="flex items-center justify-between gap-3 p-4 sm:p-5">
+                  <div>
+                    <p className="mb-1 font-handwriting text-[22px] leading-none text-[#E8832A]">
+                      Local Time in Sri Lanka
+                    </p>
+                    <p className="font-sans text-[12.5px] text-forest/75">
+                      IST (UTC +5:30) · 7.9570° N, 80.7603° E
+                    </p>
+                  </div>
+                  <span
+                    role="img"
+                    aria-label="Available for inquiries"
+                    title="Available for inquiries"
+                    className="size-2.5 shrink-0 rounded-full bg-emerald-600"
+                  />
+                </figcaption>
+              </figure>
+            </aside>
+          </section>
+
+          <section aria-labelledby="faq-heading" className="pt-16 sm:pt-20">
+            <div className="max-w-3xl">
+              <h2
+                id="faq-heading"
+                className="font-serif text-3xl font-semibold text-forest"
+              >
+                Common questions from travelers
+              </h2>
+            </div>
+
+            <div className="section-content-gap divide-y divide-border border-y border-border">
+              {faqs.map(({ question, answer }) => (
+                <details key={question} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 font-serif text-base font-semibold text-forest marker:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest [&::-webkit-details-marker]:hidden">
+                    <span>{question}</span>
+                    <span
+                      aria-hidden="true"
+                      className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-lg font-normal text-forest transition-transform group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 max-w-3xl pr-10 font-sans text-sm leading-6 text-forest/70">
+                    {answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
