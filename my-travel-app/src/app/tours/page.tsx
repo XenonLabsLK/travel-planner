@@ -65,7 +65,7 @@ export default async function ToursPage() {
 
             <div className="relative mt-8 aspect-[2.88] min-h-[360px] w-full overflow-hidden rounded-[26px] text-left sm:mt-10 sm:min-h-[520px]">
               <SanityHeroImage
-                image={content?.featuredImage}
+                image={content?.featuredImage ?? featuredTour?.featuredImage}
                 desktopWidth={1800}
                 desktopHeight={760}
                 coverMobile
