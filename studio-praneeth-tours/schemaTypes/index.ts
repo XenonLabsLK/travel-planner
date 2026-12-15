@@ -5,6 +5,7 @@ import { destinationType } from "./destination";
 import { destinationsLandingPageType } from "./destinationsLandingPage";
 import { homePageType } from "./homePageType";
 import { aboutPageType } from "./aboutPage";
+import { postType } from "./postType";
 
 export const schemaTypes = [
     homePageType,
@@ -14,4 +15,5 @@ export const schemaTypes = [
     destinationType,
     destinationsLandingPageType,
     testimonials,
+    postType,
 ]
