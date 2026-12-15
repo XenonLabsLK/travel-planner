@@ -63,11 +63,13 @@ function DestinationCard({
         >
           {destination.title}
         </h3>
-        <p
-          className={`mt-[2px] line-clamp-2 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
-        >
-          {destination.summary}
-        </p>
+        <div className="mt-[2px] flex min-h-0 flex-1 items-center">
+          <p
+            className={`line-clamp-2 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
+          >
+            {destination.summary}
+          </p>
+        </div>
 
         <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
           <div
