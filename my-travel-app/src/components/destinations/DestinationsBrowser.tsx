@@ -59,12 +59,12 @@ function DestinationCard({
       <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5">
         <h3
           id={`destination-${destination.slug}-heading`}
-          className="shrink-0 line-clamp-2 font-serif text-[23px] leading-[1.22] font-semibold text-forest"
+          className="shrink-0 line-clamp-2 font-serif text-[23px] leading-[1.35] font-semibold text-forest"
         >
           {destination.title}
         </h3>
         <p
-          className={`mt-[5px] line-clamp-2 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
+          className={`mt-[2px] line-clamp-2 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
         >
           {destination.summary}
         </p>
