@@ -30,7 +30,7 @@ function DestinationCard({
   destination: DestinationCardItem;
 }) {
   const metaLine =
-    destination.places || destination.primaryRegion || destination.region;
+    destination.primaryRegion || destination.region;
   const sans = "font-[family-name:var(--font-dm-sans)]";
 
   return (
