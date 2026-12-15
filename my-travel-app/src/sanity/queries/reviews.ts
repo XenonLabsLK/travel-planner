@@ -1,3 +1,4 @@
+import { REVALIDATE } from "@/config/content-freshness";
 import { client } from "@/sanity/client";
 
 export type CustomerReviewItem = {
@@ -39,7 +40,7 @@ export async function getHomeReviews(): Promise<CustomerReviewItem[]> {
       homeReviewsQuery,
       {},
       {
-        next: { revalidate: 60, tags: ["sanity:testimonials"] },
+        next: { revalidate: REVALIDATE.frequentSingleton, tags: ["sanity:testimonials"] },
       },
     );
 

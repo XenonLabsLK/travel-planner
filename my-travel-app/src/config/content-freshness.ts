@@ -23,6 +23,8 @@ export const REVALIDATE = {
   destination: 30 * 60,
   /** Rarely-changing singletons (site/guide configuration): 1 hour. */
   staticConfig: 60 * 60,
+  /** Frequently-edited singletons (home, about, testimonials): 1 min. */
+  frequentSingleton: 60,
   /**
    * Frequently-changing availability (dates, seats, live pricing): 30–60s.
    * Reserved — no availability query exists yet. Use this when one is added.

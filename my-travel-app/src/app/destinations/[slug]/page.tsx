@@ -23,6 +23,9 @@ import {
   type DestinationImage,
 } from "@/sanity/queries/destinations";
 
+// Route segment config must be a static literal (Next.js cannot statically
+// analyze an imported constant). Keep this in sync with REVALIDATE.destination
+// in src/config/content-freshness.ts (currently 1800s = 30 min).
 export const revalidate = 1800;
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -168,7 +171,6 @@ export default async function DestinationPage({ params }: PageProps) {
           {heroImageUrl ? (
             <picture className="absolute inset-0 block size-full">
               <source media="(min-width: 640px)" srcSet={heroImageUrl} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={mobileHeroImageUrl ?? heroImageUrl}
                 alt={destination.image?.alt ?? destination.title}
