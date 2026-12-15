@@ -231,7 +231,7 @@ export const destinationType = defineType({
           fields: [
             defineField({ name: "title", type: "string", validation: (Rule) => Rule.required() }),
             defineField({ name: "description", type: "text", validation: (Rule) => Rule.required() }),
-            detailImageField("image", "Landmark Image"),
+            detailImageField("image", "Landmark Image", false),
           ],
           preview: { select: { title: "title", media: "image" } },
         }),

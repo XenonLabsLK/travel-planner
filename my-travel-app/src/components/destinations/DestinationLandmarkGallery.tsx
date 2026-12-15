@@ -115,7 +115,7 @@ export function DestinationLandmarkGallery({
         className="font-serif text-3xl leading-tight font-normal sm:text-[42px]"
         style={{ fontVariationSettings: '"opsz" 42' }}
       >
-          A Few Landmarks Worth Discovering
+          Postcards from the Road
       </h2>
 
       {visibleLandmarks.length > 1 ? (

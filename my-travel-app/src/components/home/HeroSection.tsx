@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { heroData } from "@/data/home";
 import { HeroCtaButtons } from "./HeroCtaButtons";

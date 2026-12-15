@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Container } from "@/components/ui/Container";
@@ -48,9 +49,13 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
+  // Close the mobile menu when the route changes (adjusting state during
+  // render is the recommended pattern over a setState-in-effect).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
     setMobileMenuOpen(false);
-  }, [pathname]);
+  }
 
   const isLinkActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -72,9 +77,15 @@ export default function Header() {
             data-header-intro
             className="group flex shrink-0 items-center gap-2.5 motion-safe:animate-[brand-zoom-out_650ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest font-serif text-base italic text-amber transition-transform duration-200 group-hover:scale-105">
-              P
-            </span>
+            <Image
+              src="/logos/travel-with-praneeth-light.png"
+              alt=""
+              width={44}
+              height={44}
+              sizes="44px"
+              quality={90}
+              className="h-11 w-11 object-contain transition-transform duration-200 group-hover:scale-105"
+            />
             <span className="whitespace-nowrap font-serif text-base font-medium tracking-tight text-forest sm:text-lg">
               Travel with Praneeth
             </span>

@@ -1,10 +1,17 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Travel with Praneeth — private Sri Lanka tours with a local driver";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const logo = await readFile(
+    path.join(process.cwd(), "public/logos/travel-with-praneeth-dark-v2.png"),
+  );
+  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -19,23 +26,13 @@ export default function OpenGraphImage() {
           padding: 72,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: 999,
-              background: "#F2B84B",
-              color: "#0E3B2E",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 28,
-              fontWeight: 700,
-            }}
-          >
-            P
-          </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+          <img
+            src={logoSrc}
+            alt=""
+            width={96}
+            height={96}
+          />
           <div style={{ fontSize: 28, letterSpacing: 1 }}>TRAVEL WITH PRANEETH</div>
         </div>
 

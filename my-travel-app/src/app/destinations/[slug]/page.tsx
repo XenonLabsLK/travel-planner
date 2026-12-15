@@ -4,7 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { DestinationLandmarkGallery } from "@/components/destinations/DestinationLandmarkGallery";
+import {
+  DESTINATION_TILE_ROW_CLASS,
+  DestinationTileLink,
+} from "@/components/destinations/DestinationTileLink";
 import { DestinationTourLinks } from "@/components/destinations/DestinationTourLinks";
+import { resolveBlogImage } from "@/lib/blog-images";
 import { getBlogPostsForDestination } from "@/sanity/queries/blog";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -18,6 +23,9 @@ import {
   type DestinationImage,
 } from "@/sanity/queries/destinations";
 
+// Route segment config must be a static literal (Next.js cannot statically
+// analyze an imported constant). Keep this in sync with REVALIDATE.destination
+// in src/config/content-freshness.ts (currently 1800s = 30 min).
 export const revalidate = 1800;
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -97,7 +105,6 @@ export default async function DestinationPage({ params }: PageProps) {
   ).catch(() => []);
 
   const destinationUrl = `${SITE_URL}/destinations/${destination.slug}`;
-  const destinationShortName = destination.title.split(" & ")[0];
   const heroImageUrl = getDestinationImageUrl(destination.image, 2200, 1100);
   const mobileHeroImageUrl = getDestinationImageUrl(destination.image, 900, 760);
   const activitiesFeatureImageUrl = getDestinationImageUrl(
@@ -105,9 +112,6 @@ export default async function DestinationPage({ params }: PageProps) {
     900,
     1100,
   );
-  const ctaHref = destination.closingCtaTour?.slug
-    ? `/tours/${destination.closingCtaTour.slug}`
-    : "/tours";
   const landmarks = (destination.landmarks ?? []).map((landmark) => ({
     id: landmark._key,
     title: landmark.title,
@@ -167,7 +171,6 @@ export default async function DestinationPage({ params }: PageProps) {
           {heroImageUrl ? (
             <picture className="absolute inset-0 block size-full">
               <source media="(min-width: 640px)" srcSet={heroImageUrl} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={mobileHeroImageUrl ?? heroImageUrl}
                 alt={destination.image?.alt ?? destination.title}
@@ -367,21 +370,30 @@ export default async function DestinationPage({ params }: PageProps) {
             />
 
             {blogPostsForDestination.length ? (
-              <section aria-labelledby="destination-blog-heading" className="mt-10">
-                <p className="font-sans text-xs font-semibold tracking-[0.13em] text-[#9a5b00] uppercase">
+              <section
+                aria-labelledby="destination-blog-heading"
+                className="mt-12 sm:mt-16"
+              >
+                <h2
+                  id="destination-blog-heading"
+                  className="font-serif text-[22px] font-normal leading-tight sm:text-[26px]"
+                >
                   From the blog
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
+                </h2>
+                <ul className={DESTINATION_TILE_ROW_CLASS}>
                   {blogPostsForDestination.slice(0, 3).map((post) => (
-                    <Link
+                    <DestinationTileLink
                       key={post._id}
                       href={`/blog/${post.slug}`}
-                      className="inline-flex min-h-10 items-center rounded-full border border-forest/20 bg-white px-4 font-[family-name:var(--font-dm-sans)] text-sm font-medium text-forest transition-colors hover:border-amber hover:bg-amber/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-                    >
-                      {post.title}
-                    </Link>
+                      title={post.title}
+                      image={resolveBlogImage({
+                        heroImage: post.heroImage,
+                        relatedDestinationImage:
+                          post.relatedDestination?.image,
+                      })}
+                    />
                   ))}
-                </div>
+                </ul>
               </section>
             ) : null}
 
@@ -408,12 +420,6 @@ export default async function DestinationPage({ params }: PageProps) {
                 {destination.closingDescription ??
                   `Tell me your dates and where you’re staying. I’ll help plan a day in ${destination.title} around your pace.`}
               </p>
-              <Link
-                href={ctaHref}
-                className="mt-8 inline-flex min-h-14 items-center justify-center rounded-full bg-[#e8951a] px-6 font-sans text-sm font-medium text-forest transition-colors hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-              >
-                {destination.closingCtaLabel || `Plan Your ${destinationShortName} Day`}
-              </Link>
             </div>
             {destination.previousDestination?.slug || destination.nextDestination?.slug ? (
               <nav

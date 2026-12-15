@@ -61,6 +61,10 @@ function FiveStars() {
 
 export interface GuideSectionData {
   portraitUrl?: string | null;
+  googleReviewCount?: number | null;
+  googleLabel?: string | null;
+  tripadvisorReviewCount?: number | null;
+  tripadvisorLabel?: string | null;
 }
 
 export function GuideSection({
@@ -68,6 +72,11 @@ export function GuideSection({
 }: {
   data: GuideSectionData | null;
 }) {
+  const googleReviewCount = data?.googleReviewCount ?? 125;
+  const googleLabel = data?.googleLabel || "Excellent on Google";
+  const tripadvisorReviewCount = data?.tripadvisorReviewCount ?? 35;
+  const tripadvisorLabel = data?.tripadvisorLabel || "Travelers' Choice";
+
   return (
     <section
       id="guide"
@@ -88,7 +97,7 @@ export function GuideSection({
               <GoogleIcon />
               <FiveStars />
               <span className="whitespace-nowrap font-sans text-sm font-medium leading-none text-forest">
-                 &bull; Excellent on Google Reviews
+                 &bull; {googleReviewCount} &middot; {googleLabel}
               </span>
             </div>
 
@@ -102,7 +111,7 @@ export function GuideSection({
               <TripAdvisorIcon />
               <FiveStars />
               <span className="whitespace-nowrap font-sans text-sm font-medium leading-none text-forest">
-                Travelers&apos; Choice &bull; TripAdvisor
+                {tripadvisorReviewCount} &bull; {tripadvisorLabel}
               </span>
             </div>
           </div>

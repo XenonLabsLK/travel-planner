@@ -10,6 +10,9 @@ import { resolveBlogImage } from "@/lib/blog-images";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 import { getBlogPostBySlug, getBlogPostSlugs } from "@/sanity/queries/blog";
 
+// Route segment config must be a static literal (Next.js cannot statically
+// analyze an imported constant). Keep this in sync with REVALIDATE.destination
+// in src/config/content-freshness.ts (currently 1800s = 30 min).
 export const revalidate = 1800;
 
 type PageProps = { params: Promise<{ slug: string }> };

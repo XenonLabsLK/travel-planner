@@ -1,3 +1,4 @@
+import { REVALIDATE } from "@/config/content-freshness";
 import { client } from "@/sanity/client";
 
 export type PlanJourneyImagesData = {
@@ -23,7 +24,7 @@ export async function getPlanJourneyImages(): Promise<PlanJourneyImagesData | nu
       planJourneyImagesQuery,
       {},
       {
-        next: { revalidate: 60, tags: ["sanity:homePage"] },
+        next: { revalidate: REVALIDATE.frequentSingleton, tags: ["sanity:homePage"] },
       },
     );
 }

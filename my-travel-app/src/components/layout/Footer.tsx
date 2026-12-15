@@ -1,25 +1,43 @@
 import Link from "next/link";
+import Image from "next/image";
+import {
+  destinationLinks,
+  exploreLinks,
+  socialLinks,
+  type FooterLink,
+  type SocialLink,
+} from "@/data/footer-links";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE,
   CONTACT_PHONE_DISPLAY,
+  CONTACT_WHATSAPP,
+  whatsappLink,
 } from "@/lib/tour-utils";
 
-const destinations = ["Sigiriya", "Kandy", "Dambulla", "Ella", "Polonnaruwa"];
-const channels = ["Facebook", "Instagram", "TripAdvisor"];
-
 export function Footer() {
+  const whatsappHref = whatsappLink(
+    "Hi Praneeth! I'd like to plan a Sri Lanka trip.",
+    CONTACT_WHATSAPP,
+  );
+
   return (
     <footer className="min-w-0 w-full bg-forest text-background">
-      <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.7fr_0.85fr_0.85fr_0.9fr] lg:gap-12 lg:px-0 lg:py-16">
+      <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.6fr_0.7fr_0.85fr_0.7fr_1fr] lg:gap-10 lg:px-0 lg:py-16">
         <div>
           <Link
             href="/"
             className="inline-flex items-center gap-3 font-serif text-3xl font-semibold"
           >
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-background font-[family-name:var(--font-dm-sans)] text-lg font-semibold text-amber">
-              P
-            </span>
+            <Image
+              src="/logos/travel-with-praneeth-dark-v2.png"
+              alt=""
+              width={64}
+              height={64}
+              sizes="64px"
+              quality={90}
+              className="h-16 w-16 object-contain"
+            />
             Travel with Praneeth
           </Link>
           <p className="mt-6 max-w-md font-[family-name:var(--font-dm-sans)] text-base leading-7 text-background/80">
@@ -29,12 +47,17 @@ export function Footer() {
           </p>
         </div>
 
-        <FooterColumn heading="DESTINATIONS" items={destinations} />
-        <FooterColumn heading="FIND US" items={channels} />
+        <FooterColumn heading="EXPLORE" links={exploreLinks} />
+        <FooterColumn
+          heading="DESTINATIONS"
+          links={destinationLinks}
+          trailing={{ label: "All destinations →", href: "/destinations" }}
+        />
+        <SocialColumn heading="FIND US" links={socialLinks} />
 
         <div>
           <h2 className="font-[family-name:var(--font-dm-sans)] text-sm font-bold tracking-[0.08em]">
-            SUPPORT &amp; CONCIERGE
+            CONTACT
           </h2>
           <ul className="mt-5 space-y-3 font-[family-name:var(--font-dm-sans)] text-sm text-background/80">
             <li>
@@ -65,6 +88,18 @@ export function Footer() {
                 {CONTACT_EMAIL}
               </a>
             </li>
+            {whatsappHref ? (
+              <li>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-amber"
+                >
+                  WhatsApp
+                </a>
+              </li>
+            ) : null}
             <li className="pt-1 text-background/65">
               Sigiriya, Sri Lanka · Private tourist driver
             </li>
@@ -84,10 +119,12 @@ export function Footer() {
 
 function FooterColumn({
   heading,
-  items,
+  links,
+  trailing,
 }: {
   heading: string;
-  items: string[];
+  links: FooterLink[];
+  trailing?: FooterLink;
 }) {
   return (
     <div>
@@ -95,8 +132,59 @@ function FooterColumn({
         {heading}
       </h2>
       <ul className="mt-5 space-y-3 font-[family-name:var(--font-dm-sans)] text-base text-background/80">
-        {items.map((item) => (
-          <li key={item}>{item}</li>
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              className="transition-colors hover:text-amber"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+        {trailing ? (
+          <li>
+            <Link
+              href={trailing.href}
+              className="text-background/60 transition-colors hover:text-amber"
+            >
+              {trailing.label}
+            </Link>
+          </li>
+        ) : null}
+      </ul>
+    </div>
+  );
+}
+
+function SocialColumn({
+  heading,
+  links,
+}: {
+  heading: string;
+  links: SocialLink[];
+}) {
+  return (
+    <div>
+      <h2 className="font-[family-name:var(--font-dm-sans)] text-sm font-bold tracking-[0.08em]">
+        {heading}
+      </h2>
+      <ul className="mt-5 space-y-3 font-[family-name:var(--font-dm-sans)] text-base text-background/80">
+        {links.map((link) => (
+          <li key={link.label}>
+            {link.href ? (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-amber"
+              >
+                {link.label}
+              </a>
+            ) : (
+              <span className="text-background/50">{link.label}</span>
+            )}
+          </li>
         ))}
       </ul>
     </div>
