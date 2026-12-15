@@ -401,7 +401,7 @@ export default async function DestinationPage({ params }: PageProps) {
 
           <section
             aria-labelledby="destination-cta-heading"
-            className="border-b border-forest/20 px-5 pt-12 pb-8 text-center sm:px-8 sm:pt-[72px]"
+            className="border-b border-forest/20 px-5 pt-12 pb-10 text-center sm:px-8 sm:pt-[72px]"
           >
             <div className="mx-auto max-w-[640px]">
               {destination.closingQuote ? (
@@ -420,28 +420,90 @@ export default async function DestinationPage({ params }: PageProps) {
                 {destination.closingDescription ??
                   `Tell me your dates and where you’re staying. I’ll help plan a day in ${destination.title} around your pace.`}
               </p>
+              <Link
+                href="/contact"
+                className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full bg-amber px-6 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+              >
+                Contact Praneeth
+              </Link>
             </div>
             {destination.previousDestination?.slug || destination.nextDestination?.slug ? (
               <nav
                 aria-label="Destination navigation"
-                className="mx-auto mt-16 flex w-full items-center justify-between gap-5 text-left"
+                className="mx-auto mt-10 grid w-full max-w-[920px] grid-cols-2 gap-3 sm:gap-5"
               >
                 {destination.previousDestination?.slug ? (
                   <Link
                     href={`/destinations/${destination.previousDestination.slug}`}
-                    className="font-serif text-xs text-forest/70 underline decoration-forest/40 underline-offset-2 transition-colors hover:text-forest sm:text-sm"
+                    className="group flex min-w-0 items-center gap-1.5 py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
                   >
-                    <span aria-hidden="true">←</span> {destination.previousDestination.title}
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-[#9a5b00] transition-all duration-300 group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M19 12H5" />
+                        <path d="m12 19-7-7 7-7" />
+                      </svg>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-normal uppercase tracking-[0.14em] text-forest/60">
+                        Previous
+                      </span>
+                      <span className="line-clamp-1 font-serif text-sm font-normal leading-snug text-forest">
+                        {destination.previousDestination.title}
+                      </span>
+                    </span>
                   </Link>
-                ) : <span aria-hidden="true" />}
+                ) : (
+                  <span aria-hidden="true" />
+                )}
                 {destination.nextDestination?.slug ? (
                   <Link
                     href={`/destinations/${destination.nextDestination.slug}`}
-                    className="font-serif text-xs text-forest/70 underline decoration-forest/40 underline-offset-2 transition-colors hover:text-forest sm:text-sm"
+                    className="group flex min-w-0 flex-row-reverse items-center gap-1.5 py-1 text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
                   >
-                    {destination.nextDestination.title} <span aria-hidden="true">→</span>
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-[#9a5b00] transition-all duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-normal uppercase tracking-[0.14em] text-forest/60">
+                        Next
+                      </span>
+                      <span className="line-clamp-1 font-serif text-sm font-normal leading-snug text-forest">
+                        {destination.nextDestination.title}
+                      </span>
+                    </span>
                   </Link>
-                ) : null}
+                ) : (
+                  <span aria-hidden="true" />
+                )}
               </nav>
             ) : null}
           </section>

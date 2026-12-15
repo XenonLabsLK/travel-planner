@@ -59,15 +59,17 @@ function DestinationCard({
       <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5">
         <h3
           id={`destination-${destination.slug}-heading`}
-          className="shrink-0 line-clamp-2 font-serif text-[23px] leading-[1.22] font-semibold text-forest"
+          className="shrink-0 line-clamp-2 font-serif text-[23px] leading-[1.35] font-semibold text-forest"
         >
           {destination.title}
         </h3>
-        <p
-          className={`mt-[5px] line-clamp-2 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
-        >
-          {destination.summary}
-        </p>
+        <div className="mt-[2px] flex min-h-0 flex-1 items-center">
+          <p
+            className={`line-clamp-2 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
+          >
+            {destination.summary}
+          </p>
+        </div>
 
         <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
           <div
@@ -88,7 +90,7 @@ function DestinationCard({
                   <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                   <circle cx="12" cy="10" r="2.5" />
                 </svg>
-                <span className="line-clamp-2 min-w-0 leading-none" title={metaLine}>
+                <span className="line-clamp-2 min-w-0 leading-[1.35]" title={metaLine}>
                   {metaLine}
                 </span>
               </p>
