@@ -7,6 +7,7 @@ export const primaryNavLinks: NavLink[] = [
   { label: "Home", href: "/" },
   { label: "Tours", href: "/tours" },
   { label: "Destinations", href: "/destinations" },
+  { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
 ];
 
