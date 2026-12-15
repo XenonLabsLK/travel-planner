@@ -64,6 +64,11 @@
   }
 }
 
+/* Set on the header after its first-play intro in this tab (see Header.tsx). */
+.header-intro-played [data-header-intro] {
+  animation: none !important;
+}
+
 @keyframes filter-hint-nudge {
   0%,
   100% {

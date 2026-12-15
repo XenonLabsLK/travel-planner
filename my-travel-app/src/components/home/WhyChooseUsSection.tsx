@@ -35,7 +35,7 @@ const STATS: StatItem[] = [
       "From over 30 countries across Europe, USA, Australia & Asia.",
   },
   {
-    number: "10",
+    number: "5",
     accent: "+",
     label: "Years on the Road",
     description:

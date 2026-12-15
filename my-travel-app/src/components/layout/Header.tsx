@@ -1,15 +1,42 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { primaryNavLinks, headerCTA } from "@/data/navigation";
 
+const HEADER_ANIMATED_KEY = "twp-header-animated";
+let headerIntroPlayed = false;
+
 export default function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const introCheckedRef = useRef(false);
+
+  useLayoutEffect(() => {
+    // Ref survives React Strict Mode's simulated remount in dev, so the
+    // first-load animation is never interrupted there; a real navigation
+    // mounts a fresh Header (ref reset) and is suppressed as intended.
+    if (introCheckedRef.current) return;
+    introCheckedRef.current = true;
+    try {
+      if (
+        headerIntroPlayed ||
+        window.sessionStorage.getItem(HEADER_ANIMATED_KEY)
+      ) {
+        headerIntroPlayed = true;
+        headerRef.current?.classList.add("header-intro-played");
+        return;
+      }
+      headerIntroPlayed = true;
+      window.sessionStorage.setItem(HEADER_ANIMATED_KEY, "1");
+    } catch {
+      headerIntroPlayed = true;
+    }
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,6 +59,7 @@ export default function Header() {
 
   return (
     <header
+      ref={headerRef}
       className={`pointer-events-none fixed left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled ? "top-2.5" : "top-4"
       }`}
@@ -41,6 +69,7 @@ export default function Header() {
           {/* Left: Compact Monogram + Brand Name */}
           <Link
             href="/"
+            data-header-intro
             className="group flex shrink-0 items-center gap-2.5 motion-safe:animate-[brand-zoom-out_650ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest font-serif text-base italic text-amber transition-transform duration-200 group-hover:scale-105">
@@ -65,6 +94,7 @@ export default function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  data-header-intro
                   style={{ animationDelay: `${120 + index * 100}ms` }}
                   className={`whitespace-nowrap rounded-full px-4 py-1.5 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal transition-all duration-200 hover:scale-105 motion-safe:animate-[nav-link-enter_450ms_cubic-bezier(0.22,1,0.36,1)_backwards] ${
                     active
@@ -82,6 +112,7 @@ export default function Header() {
           <div className="hidden shrink-0 md:block">
             <Link
               href={headerCTA.href}
+              data-header-intro
               className="inline-flex whitespace-nowrap items-center justify-center rounded-full bg-forest px-5 py-2 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal text-white transition-all duration-200 hover:scale-105 hover:bg-forest/90 active:scale-[0.98] motion-safe:animate-[nav-link-enter_450ms_cubic-bezier(0.22,1,0.36,1)_backwards] motion-safe:[animation-delay:520ms]"
             >
               {headerCTA.label}
@@ -95,6 +126,7 @@ export default function Header() {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label="Toggle navigation menu"
+            data-header-intro
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-background transition-colors hover:bg-forest/90 md:hidden motion-safe:animate-[brand-zoom-out_650ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
           >
             {mobileMenuOpen ? (
@@ -147,8 +179,8 @@ export default function Header() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    style={{ animationDelay: `${index * 90}ms` }}
-                    className={`rounded-full px-4 py-2 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal transition-all duration-200 hover:scale-[1.02] motion-safe:animate-[nav-link-enter_400ms_cubic-bezier(0.22,1,0.36,1)_backwards] ${
+                    style={{ animationDelay: `${index * 60}ms` }}
+                    className={`rounded-full px-4 py-2 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal transition-all duration-200 hover:scale-[1.02] motion-safe:animate-[nav-link-enter_300ms_cubic-bezier(0.22,1,0.36,1)_backwards] ${
                       active
                         ? "bg-forest text-white"
                         : "text-forest hover:bg-forest/5"
@@ -162,8 +194,8 @@ export default function Header() {
               <Link
                 href={headerCTA.href}
                 onClick={() => setMobileMenuOpen(false)}
-                style={{ animationDelay: `${primaryNavLinks.length * 90}ms` }}
-                className="mt-1.5 rounded-full bg-forest px-4 py-2.5 text-center font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal text-white transition-all duration-200 hover:scale-[1.02] hover:bg-forest/90 motion-safe:animate-[nav-link-enter_400ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
+                style={{ animationDelay: `${primaryNavLinks.length * 60}ms` }}
+                className="mt-1.5 rounded-full bg-forest px-4 py-2.5 text-center font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal text-white transition-all duration-200 hover:scale-[1.02] hover:bg-forest/90 motion-safe:animate-[nav-link-enter_300ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
               >
                 {headerCTA.label}
               </Link>

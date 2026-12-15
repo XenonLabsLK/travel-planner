@@ -119,7 +119,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <main className="min-w-0 w-full bg-background text-forest">
         {heroImage ? (
           <section aria-labelledby="blog-post-heading">
-            <div className="relative h-[380px] w-full overflow-hidden bg-forest sm:h-[460px] lg:h-[60vh]">
+            <div className="relative h-[380px] w-full overflow-hidden bg-forest sm:h-[460px] lg:h-[75vh]">
               <SanityHeroImage
                 image={heroImage}
                 priority
@@ -170,9 +170,9 @@ export default async function BlogPostPage({ params }: PageProps) {
           <BlogBody body={post.body ?? []} />
         </article>
 
-        <LotusPageBreaker bare className="pt-6 pb-2" />
+        <LotusPageBreaker bare className="pt-6" />
 
-        <section aria-label="Continue exploring" className="mx-auto w-full max-w-[820px] px-5 pb-20 sm:px-8">
+        <section aria-label="Continue exploring" className="mx-auto mt-[50px] w-full max-w-[820px] px-5 pb-20 sm:px-8">
           <p className={`${sans} text-xs font-semibold tracking-[0.13em] text-[#9a5b00] uppercase`}>
             Keep exploring
           </p>

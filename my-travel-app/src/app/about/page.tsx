@@ -98,7 +98,7 @@ export default async function AboutPage() {
                     SIGIRIYA · CENTRAL PROVINCE
                   </span>
                   <span className="font-medium text-[#E8832A]">
-                    10+ YEARS ON THE ROAD
+                    5+ YEARS ON THE ROAD
                   </span>
                 </div>
               </div>
