@@ -59,12 +59,12 @@ function DestinationCard({
       <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5">
         <h3
           id={`destination-${destination.slug}-heading`}
-          className="line-clamp-2 font-serif text-[23px] leading-[1.22] font-semibold text-forest"
+          className="shrink-0 line-clamp-2 font-serif text-[23px] leading-[1.22] font-semibold text-forest"
         >
           {destination.title}
         </h3>
         <p
-          className={`mt-[5px] line-clamp-3 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
+          className={`mt-[5px] line-clamp-2 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
         >
           {destination.summary}
         </p>
@@ -171,12 +171,12 @@ export function DestinationsBrowser({
     <>
       <nav aria-label="Browse destinations by landscape">
         <Container className="py-3 sm:py-4">
-          <div className="relative -mx-4 sm:mx-0">
+          <div className="relative -mr-4 sm:mx-0">
             <div
               ref={railRef}
               role="group"
               aria-label="Filter destinations"
-              className="flex snap-x snap-mandatory flex-nowrap gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center sm:snap-none sm:gap-2.5 sm:overflow-visible sm:px-0"
+              className="flex snap-x snap-mandatory flex-nowrap gap-2 overflow-x-auto overscroll-x-contain py-1 pr-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center sm:snap-none sm:gap-2.5 sm:overflow-visible sm:px-0"
             >
             <button
               type="button"
