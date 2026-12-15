@@ -37,7 +37,7 @@ function DestinationCard({
     <article
       id={`destination-${destination.slug}`}
       aria-labelledby={`destination-${destination.slug}-heading`}
-      className="group mx-auto flex h-[460px] w-full max-w-[400px] min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] sm:h-[470px] lg:h-[505px] scroll-mt-28"
+      className="group mx-auto flex h-[460px] w-full max-w-[400px] min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] sm:h-[470px] lg:h-[530px] scroll-mt-28"
     >
       <div className="relative aspect-[4/3] shrink-0 overflow-hidden">
         <SanityImageFrame
@@ -88,7 +88,7 @@ function DestinationCard({
                   <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                   <circle cx="12" cy="10" r="2.5" />
                 </svg>
-                <span className="line-clamp-2 min-w-0 leading-none" title={metaLine}>
+                <span className="line-clamp-2 min-w-0 leading-none lg:line-clamp-1" title={metaLine}>
                   {metaLine}
                 </span>
               </p>
