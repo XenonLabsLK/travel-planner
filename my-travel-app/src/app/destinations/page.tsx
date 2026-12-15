@@ -16,10 +16,7 @@ import {
   getDestinationsLandingPage,
   type DestinationImage,
 } from "@/sanity/queries/destinations";
-import {
-  destinationFaqs,
-  destinationsPageCopy,
-} from "@/data/destinationsPage";
+import { destinationsPageCopy } from "@/data/destinationsPage";
 
 const imageBuilder = createImageUrlBuilder(client);
 
@@ -42,11 +39,13 @@ function getDestinationImageUrl(
 export async function generateMetadata(): Promise<Metadata> {
   const landingPage = await getDestinationsLandingPage();
   const url = `${SITE_URL}/destinations`;
-  const fallbackTitle = "Sri Lanka Destinations: Sigiriya, Ella, Minneriya";
-  const fallbackDescription =
-    "Explore Sri Lanka by region with a private local driver. Sigiriya and the Cultural Triangle, Ella's hill country, Minneriya's elephants and ancient Anuradhapura.";
-  const title = landingPage?.seo?.title ?? fallbackTitle;
-  const description = landingPage?.seo?.description ?? fallbackDescription;
+  const title = landingPage?.seo?.title;
+  const description = landingPage?.seo?.description;
+
+  if (!title || !description) {
+    return { alternates: { canonical: url } };
+  }
+
   const image = getDestinationImageUrl(landingPage?.heroImage, 1200, 630);
   const imageAlt = landingPage?.heroImage?.alt ?? title;
 
@@ -81,15 +80,14 @@ export default async function DestinationsPage() {
       { next: { revalidate: 60 } },
     ),
   ]);
-  const faqs = landingPage?.faqs ?? destinationFaqs;
-  const heroImageUrl =
-    getDestinationImageUrl(landingPage?.heroImage, 900, 1100) ??
-    "/images/Destinations/destinations-hero.webp";
-  const secondaryHeroImageUrl =
-    getDestinationImageUrl(landingPage?.secondaryHeroImage, 500, 500) ??
-    "/images/Destinations/ella-highlands.webp";
-  const localHostImageUrl =
-    guideSection.portraitUrl ?? "/images/Destinations/praneeth-local-host.webp";
+  const faqs = landingPage?.faqs ?? [];
+  const heroImageUrl = getDestinationImageUrl(landingPage?.heroImage, 900, 1100);
+  const secondaryHeroImageUrl = getDestinationImageUrl(
+    landingPage?.secondaryHeroImage,
+    500,
+    500,
+  );
+  const localHostImageUrl = guideSection?.portraitUrl ?? null;
 
   return (
     <>
@@ -116,36 +114,38 @@ export default async function DestinationsPage() {
               </p>
             </div>
 
-            <div className="relative mx-auto h-[360px] w-full max-w-[510px] sm:h-[500px] lg:h-[530px]">
-              <div className="absolute right-2 top-0 h-[88%] w-[76%] overflow-hidden rounded-t-[50%] rounded-b-2xl bg-border">
-                <Image
-                  src={heroImageUrl}
-                  alt={
-                    landingPage?.heroImage?.alt ||
-                    "Sigiriya Rock rising above the surrounding forest"
-                  }
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 80vw, (max-width: 1024px) 380px, 430px"
-                  className="object-cover"
-                />
+            {heroImageUrl || secondaryHeroImageUrl ? (
+              <div className="relative mx-auto h-[360px] w-full max-w-[510px] sm:h-[500px] lg:h-[530px]">
+                {heroImageUrl ? (
+                  <div className="absolute right-2 top-0 h-[88%] w-[76%] overflow-hidden rounded-t-[50%] rounded-b-2xl bg-border">
+                    <Image
+                      src={heroImageUrl}
+                      alt={landingPage?.heroImage?.alt ?? ""}
+                      fill
+                      priority
+                      sizes="(max-width: 640px) 80vw, (max-width: 1024px) 380px, 430px"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : null}
+                {secondaryHeroImageUrl ? (
+                  <div className="absolute bottom-3 left-0 z-10 h-[43%] w-[42%] overflow-hidden rounded-3xl border-[7px] border-background shadow-lg">
+                    <Image
+                      src={secondaryHeroImageUrl}
+                      alt={landingPage?.secondaryHeroImage?.alt ?? ""}
+                      fill
+                      sizes="(max-width: 640px) 44vw, 200px"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : null}
+                {landingPage?.heroCaption ? (
+                  <p className="absolute left-0 top-full mt-2 w-full whitespace-nowrap text-center font-sans text-[11px] font-medium tracking-[0.12em] text-forest/65">
+                    {landingPage.heroCaption}
+                  </p>
+                ) : null}
               </div>
-              <div className="absolute bottom-3 left-0 z-10 h-[43%] w-[42%] overflow-hidden rounded-3xl border-[7px] border-background shadow-lg">
-                <Image
-                  src={secondaryHeroImageUrl}
-                  alt={
-                    landingPage?.secondaryHeroImage?.alt ||
-                    "A passenger train crossing a stone viaduct in the highlands"
-                  }
-                  fill
-                  sizes="(max-width: 640px) 44vw, 200px"
-                  className="object-cover"
-                />
-              </div>
-              <p className="absolute left-0 top-full mt-2 w-full whitespace-nowrap text-center font-sans text-[11px] font-medium tracking-[0.12em] text-forest/65">
-                {landingPage?.heroCaption ?? "SIGIRIYA & THE HILL COUNTRY"}
-              </p>
-            </div>
+            ) : null}
           </div>
         </section>
 
@@ -156,14 +156,16 @@ export default async function DestinationsPage() {
           className="bg-forest py-12 text-background sm:py-16 lg:py-20"
         >
           <Container className="grid items-center gap-10 md:grid-cols-[minmax(230px,0.7fr)_1.3fr] lg:gap-20">
-            <ArchPhotoFrame
-              src={localHostImageUrl}
-              alt="Praneeth, your local host in Sri Lanka"
-              leftCaption="Praneeth"
-              rightCaption="LOCAL HOST"
-              showTopAccent={false}
-              className="max-w-[340px]"
-            />
+            {localHostImageUrl ? (
+              <ArchPhotoFrame
+                src={localHostImageUrl}
+                alt="Praneeth, your local host in Sri Lanka"
+                leftCaption="Praneeth"
+                rightCaption="LOCAL HOST"
+                showTopAccent={false}
+                className="max-w-[340px]"
+              />
+            ) : null}
             <div>
               <p className="font-sans text-xs font-medium tracking-[0.12em] text-[#edba6e]">
                 {destinationsPageCopy.localHostEyebrow}

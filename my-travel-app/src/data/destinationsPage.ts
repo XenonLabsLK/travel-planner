@@ -13,20 +13,3 @@ export const destinationsPageCopy = {
     "A place you’ve dreamed of, or a feeling you’re chasing. Tell me a little about your trip and let’s find your Sri Lanka.",
 };
 
-export const destinationFaqs = [
-  {
-    question: "Can I combine different destinations?",
-    answer:
-      "Absolutely. Every journey is private and shaped around your pace. We can connect cultural sites, hill country, wildlife and the coast.",
-  },
-  {
-    question: "When is the best time to visit?",
-    answer:
-      "The island’s seasons vary by region. Share your travel dates and I’ll help you choose the places that fit your journey.",
-  },
-  {
-    question: "What if I’m not sure where to start?",
-    answer:
-      "Tell me what you love—history, walking, wildlife or quiet beaches. We’ll find a route that feels like you.",
-  },
-];

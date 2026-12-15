@@ -5,6 +5,7 @@ const heroImageField = (name: string, title: string) =>
     name,
     title,
     type: 'image',
+    group: 'hero',
     options: {hotspot: true},
     fields: [
       defineField({
@@ -21,6 +22,12 @@ export const destinationsLandingPageType = defineType({
   name: 'destinationsLandingPage',
   title: 'Destinations Landing Page',
   type: 'document',
+  groups: [
+    {name: 'hero', title: 'Hero'},
+    {name: 'featured', title: 'Featured Destinations'},
+    {name: 'faq', title: 'FAQs'},
+    {name: 'seo', title: 'SEO'},
+  ],
   fields: [
     heroImageField('heroImage', 'Main Hero Image'),
     heroImageField('secondaryHeroImage', 'Secondary Hero Image'),
@@ -28,12 +35,24 @@ export const destinationsLandingPageType = defineType({
       name: 'heroCaption',
       title: 'Hero Image Caption',
       type: 'string',
+      group: 'hero',
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'destinations',
+      title: 'Destination Grid Order',
+      type: 'array',
+      group: 'featured',
+      description:
+        'Destinations shown on the destinations page, in order. Drag to reorder.',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'destination'}]})],
+      validation: (rule) => rule.unique(),
     }),
     defineField({
       name: 'faqs',
       title: 'Destination FAQs',
       type: 'array',
+      group: 'faq',
       of: [
         defineArrayMember({
           type: 'object',
@@ -57,6 +76,7 @@ export const destinationsLandingPageType = defineType({
       name: 'seo',
       title: 'SEO',
       type: 'object',
+      group: 'seo',
       description: 'Used for search result and social sharing metadata.',
       validation: (rule) => rule.required(),
       fields: [
