@@ -1,7 +1,8 @@
-import Link from "next/link";
+import {
+  DESTINATION_TILE_ROW_CLASS,
+  DestinationTileLink,
+} from "@/components/destinations/DestinationTileLink";
 import type { DestinationTourLink } from "@/sanity/queries/destinations";
-
-const sans = "font-[family-name:var(--font-dm-sans)]";
 
 export function DestinationTourLinks({
   tours,
@@ -21,17 +22,23 @@ export function DestinationTourLinks({
       >
         Tours that visit {destinationTitle}
       </h2>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <ul className={DESTINATION_TILE_ROW_CLASS}>
         {visibleTours.map((tour) => (
-          <Link
+          <DestinationTileLink
             key={tour._id}
             href={`/tours/${tour.slug}`}
-            className={`${sans} inline-flex min-h-9 items-center rounded-full border border-forest/20 bg-white px-3.5 text-sm font-medium text-forest transition-colors hover:border-amber hover:bg-amber/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4`}
-          >
-            {tour.title}
-          </Link>
+            title={tour.title}
+            image={
+              tour.featuredImage
+                ? {
+                    ...tour.featuredImage,
+                    alt: tour.featuredImage.alt ?? tour.title,
+                  }
+                : null
+            }
+          />
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

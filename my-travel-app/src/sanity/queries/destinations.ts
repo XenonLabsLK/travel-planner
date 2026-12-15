@@ -39,6 +39,7 @@ export interface DestinationTourLink {
   _id: string;
   title: string;
   slug: string;
+  featuredImage?: DestinationImage | null;
 }
 
 export interface DestinationDetailSection {
@@ -277,7 +278,19 @@ export async function getToursForDestination(
       `*[_type == "tour" && $destinationId in destinations[]->_id] | order(title asc)[0...3] {
         _id,
         title,
-        "slug": slug.current
+        "slug": slug.current,
+        "featuredImage": featuredImage {
+          _type,
+          asset,
+          "assetData": asset->{
+            _id,
+            url,
+            metadata { lqip, dimensions { width, height } }
+          },
+          "alt": coalesce(alt, ^.featuredImageAlt, ^.title),
+          hotspot,
+          crop
+        }
       }`,
       { destinationId },
       {
