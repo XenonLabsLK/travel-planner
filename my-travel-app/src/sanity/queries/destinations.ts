@@ -22,6 +22,7 @@ export interface DestinationCardItem {
   region: string;
   primaryRegion?: string | null;
   secondaryRegions?: string[] | null;
+  places?: string | null;
   title: string;
   slug: string;
   summary: string;
@@ -73,6 +74,7 @@ export interface DestinationDetailData extends DestinationCardItem {
   closingDescription?: string | null;
   closingQuote?: string | null;
   closingCtaLabel?: string | null;
+  closingCtaTour?: { slug: string } | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
   previousDestination?: Pick<DestinationCardItem, "_id" | "title" | "slug" | "image"> | null;
@@ -95,10 +97,10 @@ const DESTINATION_FIELDS = `{
   "region": coalesce(region, primaryRegion),
   "primaryRegion": coalesce(region, primaryRegion),
   "secondaryRegions": coalesce(secondaryRegions, []),
+  places,
   title,
   "slug": slug.current,
   summary,
-  order,
   "image": image{
     _type,
     asset,
@@ -118,6 +120,7 @@ const DESTINATION_DETAIL_FIELDS = `{
   "region": coalesce(region, primaryRegion),
   "primaryRegion": coalesce(region, primaryRegion),
   "secondaryRegions": coalesce(secondaryRegions, []),
+  places,
   title,
   "slug": slug.current,
   summary,
@@ -130,6 +133,7 @@ const DESTINATION_DETAIL_FIELDS = `{
   closingDescription,
   closingQuote,
   closingCtaLabel,
+  "closingCtaTour": closingCtaTour->{"slug": slug.current},
   seoTitle,
   seoDescription,
   "image": image{
@@ -218,7 +222,7 @@ export async function getHomeDestinations(): Promise<DestinationCardItem[]> {
   return client.fetch(
     `coalesce(
       *[_type == "homePage" && _id == "homePage"][0].featuredDestinations[]->${DESTINATION_FIELDS},
-      *[_type == "destination"] | order(order asc, _createdAt asc)[0...3] ${DESTINATION_FIELDS}
+      *[_type == "destination"] | order(_createdAt asc)[0...3] ${DESTINATION_FIELDS}
     )`,
     {},
     { next: { revalidate: REVALIDATE.destination } },
@@ -229,15 +233,16 @@ export async function getDestinations(): Promise<DestinationCardItem[]> {
   return client
     .withConfig({ perspective: "published" })
     .fetch<DestinationCardItem[]>(
-      `*[_type == "destination"] | order(order asc, _createdAt asc) ${DESTINATION_FIELDS}`,
+      `array::compact(*[_type == "destinationsLandingPage" && _id == "destinationsLandingPage"][0].destinations[]->${DESTINATION_FIELDS})`,
       {},
       {
         next: {
-          revalidate: REVALIDATE.destination,
+          revalidate: REVALIDATE.tourListing,
           tags: ["sanity:destinations"],
         },
       },
-    );
+    )
+    .then((destinations) => destinations ?? []);
 }
 
 const destinationsLandingPageQuery = `*[
@@ -292,7 +297,7 @@ export async function getDestinationsLandingPage() {
       {},
       {
         next: {
-          revalidate: REVALIDATE.staticConfig,
+          revalidate: REVALIDATE.tourListing,
           tags: ["sanity:destinations"],
         },
       },
