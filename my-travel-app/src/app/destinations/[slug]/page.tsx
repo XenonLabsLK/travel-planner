@@ -7,6 +7,7 @@ import { DestinationLandmarkGallery } from "@/components/destinations/Destinatio
 import { DestinationTourLinks } from "@/components/destinations/DestinationTourLinks";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 import { client } from "@/sanity/client";
 import {
@@ -247,20 +248,16 @@ export default async function DestinationPage({ params }: PageProps) {
 
                     {activitiesFeatureImageUrl ? (
                       <figure className="mt-6 w-full md:mt-0">
-                        <div className="relative aspect-[0.82] overflow-hidden rounded-t-[50%] rounded-b-lg bg-[#efeade] shadow-[0_24px_48px_-24px_rgba(35,49,40,0.22)]">
-                          <Image
-                            src={activitiesFeatureImageUrl}
-                            alt={destination.activitiesFeatureImage?.alt ?? destination.title}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 400px"
-                            className="object-cover"
-                          />
-                        </div>
-                        {destination.activitiesImageCaption ? (
-                          <figcaption className="mt-6 text-center font-sans text-[11px] uppercase tracking-[0.12em] text-forest/65">
-                            {destination.activitiesImageCaption}
-                          </figcaption>
-                        ) : null}
+                        <ArchPhotoFrame
+                          src={activitiesFeatureImageUrl}
+                          alt={
+                            destination.activitiesFeatureImage?.alt ??
+                            destination.title
+                          }
+                          caption={destination.activitiesImageCaption ?? undefined}
+                          showTopAccent={false}
+                          className="max-w-[360px]"
+                        />
                       </figure>
                     ) : null}
                   </div>
@@ -270,16 +267,17 @@ export default async function DestinationPage({ params }: PageProps) {
 
             <div
               aria-hidden="true"
-              className="mx-auto my-3 flex w-[52.8%] min-w-[180px] max-w-[640px] justify-center"
+              className="relative mx-auto my-3 aspect-[640/48] w-full max-w-[640px]"
             >
+              <span className="absolute left-[3.125%] right-[55.9375%] top-[55.8%] h-px bg-forest/20" />
               <Image
                 src="/images/sigiriya-rock-divider.svg"
                 alt=""
-                width={640}
-                height={48}
+                fill
                 sizes="(max-width: 640px) 100vw, 640px"
-                className="h-auto w-full"
+                className="object-contain"
               />
+              <span className="absolute left-[55.9375%] right-[3.125%] top-[55.8%] h-px bg-forest/20" />
             </div>
 
             {(destination.quickFacts?.length || destination.localAdvice?.length) ? (
@@ -364,7 +362,7 @@ export default async function DestinationPage({ params }: PageProps) {
           >
             <div className="mx-auto max-w-[640px]">
               {destination.closingQuote ? (
-                <p className="font-handwriting text-base leading-6 text-[#9a5b00] sm:text-lg">
+                <p className="font-handwriting text-xl leading-7 text-[#9a5b00] sm:text-2xl sm:leading-8">
                   “{destination.closingQuote}”
                 </p>
               ) : null}
@@ -389,7 +387,7 @@ export default async function DestinationPage({ params }: PageProps) {
             {destination.previousDestination?.slug || destination.nextDestination?.slug ? (
               <nav
                 aria-label="Destination navigation"
-                className="mx-auto mt-6 flex max-w-[760px] items-center justify-between gap-5 text-left"
+                className="mx-auto mt-16 flex w-full items-center justify-between gap-5 text-left"
               >
                 {destination.previousDestination?.slug ? (
                   <Link

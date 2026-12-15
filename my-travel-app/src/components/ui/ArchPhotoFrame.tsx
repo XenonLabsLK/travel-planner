@@ -5,6 +5,7 @@ interface ArchPhotoFrameProps {
   alt: string;
   leftCaption?: string;
   rightCaption?: string;
+  caption?: string;
   showTopAccent?: boolean;
   className?: string;
 }
@@ -14,6 +15,7 @@ export function ArchPhotoFrame({
   alt,
   leftCaption,
   rightCaption,
+  caption,
   showTopAccent = true,
   className = "",
 }: ArchPhotoFrameProps) {
@@ -43,12 +45,16 @@ export function ArchPhotoFrame({
       </div>
 
       {/* Bottom Left & Right Captions */}
-      {(leftCaption || rightCaption) && (
+      {caption ? (
+        <p className="relative z-10 mx-auto mt-3 w-[88%] text-center font-sans text-[11px] font-medium uppercase tracking-[1.4px] text-forest/65">
+          {caption}
+        </p>
+      ) : (leftCaption || rightCaption) ? (
         <div className="relative z-10 mx-auto mt-3 flex w-[88%] items-center justify-between gap-4 font-sans text-[11px] font-medium uppercase tracking-[1.4px]">
           <span className="text-forest/65">{leftCaption}</span>
           <span className="text-amber">{rightCaption}</span>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
