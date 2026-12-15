@@ -79,16 +79,18 @@ export const destinationType = defineType({
       type: "array",
       group: "listing",
       description: "Optional additional regions this destination belongs to.",
-      of: [
-        defineArrayMember({
-          type: "string",
-          options: {
-            list: destinationRegionOptions,
-            layout: "dropdown",
-          },
-        }),
-      ],
+      of: [defineArrayMember({ type: "string" })],
+      options: {
+        list: destinationRegionOptions,
+      },
       validation: (Rule) => Rule.unique(),
+    }),
+    defineField({
+      name: "places",
+      title: "Places Label",
+      type: "string",
+      group: "listing",
+      description: "Optional short list of nearby places shown on the destinations page.",
     }),
     defineField({
       name: "summary",
@@ -267,18 +269,13 @@ export const destinationType = defineType({
       description: "Optional label for the main contact button at the end of the page.",
     }),
     defineField({
-      name: "order",
-      title: "Order",
-      type: "number",
-      group: "listing",
-      validation: (Rule) => Rule.required().integer().positive(),
+      name: "closingCtaTour",
+      title: "Closing CTA Tour",
+      type: "reference",
+      group: "details",
+      to: [{ type: "tour" }],
+      description: "Optional tour detail page opened by the closing CTA button.",
+      options: { disableNew: true },
     }),
-  ],
-  orderings: [
-    {
-      title: "Manual Order",
-      name: "orderAsc",
-      by: [{ field: "order", direction: "asc" }],
-    },
   ],
 });
