@@ -192,7 +192,7 @@ export const destinationType = defineType({
           preview: { select: { title: "title", media: "image" } },
         }),
       ],
-      validation: (Rule) => Rule.max(4),
+      validation: (Rule) => Rule.max(6),
     }),
     defineField({
       name: "closingTitle",

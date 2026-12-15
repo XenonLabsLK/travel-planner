@@ -50,12 +50,13 @@ export function DestinationLandmarkGallery({
 }: {
   landmarks: DestinationLandmark[];
 }) {
+  const visibleLandmarks = landmarks.slice(0, 6);
   const [activeIndex, setActiveIndex] = useState(0);
   const [outgoingLandmark, setOutgoingLandmark] =
     useState<DestinationLandmark | null>(null);
   const landmarkTabsRef = useRef<HTMLDivElement>(null);
-  const activeLandmark = landmarks[activeIndex];
-  const sideLandmarks = landmarks
+  const activeLandmark = visibleLandmarks[activeIndex];
+  const sideLandmarks = visibleLandmarks
     .map((landmark, index) => ({ landmark, index }))
     .filter(({ index }) => index !== activeIndex);
 
@@ -72,12 +73,7 @@ export function DestinationLandmarkGallery({
   if (!activeLandmark) return null;
   const firstSideLandmark = sideLandmarks[0];
   const lowerLandmarks = sideLandmarks.slice(1, 3);
-  const mobileThumbnailColumns =
-    sideLandmarks.length > 2
-      ? "grid-cols-3"
-      : sideLandmarks.length === 2
-        ? "grid-cols-2"
-        : "grid-cols-1";
+  const additionalLandmarks = sideLandmarks.slice(1);
 
   function selectLandmark(index: number) {
     if (index === activeIndex) return;
@@ -90,7 +86,11 @@ export function DestinationLandmarkGallery({
       `[data-landmark-tab="${index}"]`,
     );
 
-    if (tabList && selectedTab) {
+    if (
+      tabList &&
+      selectedTab &&
+      window.matchMedia("(min-width: 768px)").matches
+    ) {
       const tabListRect = tabList.getBoundingClientRect();
       const selectedTabRect = selectedTab.getBoundingClientRect();
       const left =
@@ -118,12 +118,75 @@ export function DestinationLandmarkGallery({
           A Few Landmarks Worth Discovering
       </h2>
 
+      {visibleLandmarks.length > 1 ? (
+        <div className="mt-5 flex items-center justify-between gap-3 md:hidden">
+          <button
+            type="button"
+            onClick={() =>
+              selectLandmark(
+                (activeIndex - 1 + visibleLandmarks.length) %
+                  visibleLandmarks.length,
+              )
+            }
+            aria-label="Previous landmark"
+            className="grid size-10 shrink-0 place-items-center rounded-full border border-forest/20 text-forest transition-colors hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+          >
+            <svg
+              aria-hidden="true"
+              className="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m15 18-6-6 6-6"
+              />
+            </svg>
+          </button>
+          <div className="min-w-0 flex-1 text-center">
+            <p className="truncate font-serif text-lg text-forest">
+              {activeLandmark.title}
+            </p>
+            <p className="font-sans text-xs text-forest/65">
+              {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(visibleLandmarks.length).padStart(2, "0")} landmarks
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              selectLandmark((activeIndex + 1) % visibleLandmarks.length)
+            }
+            aria-label="Next landmark"
+            className="grid size-10 shrink-0 place-items-center rounded-full border border-forest/20 text-forest transition-colors hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+          >
+            <svg
+              aria-hidden="true"
+              className="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m9 18 6-6-6-6"
+              />
+            </svg>
+          </button>
+        </div>
+      ) : null}
+
       <div
         ref={landmarkTabsRef}
         aria-label="Choose a landmark"
-        className="mt-6 flex gap-0 overflow-x-auto border-b border-forest/15 md:grid md:grid-cols-4"
+        className="mt-6 hidden gap-0 overflow-x-auto border-b border-forest/15 md:grid md:grid-cols-6"
       >
-        {landmarks.map((landmark, index) => (
+        {visibleLandmarks.map((landmark, index) => (
           <button
             key={landmark.id}
             data-landmark-tab={index}
@@ -152,7 +215,9 @@ export function DestinationLandmarkGallery({
       <div
         className={`mt-4 grid gap-3 ${
           firstSideLandmark
-            ? "md:aspect-[2.4] md:grid-cols-[minmax(0,2.14fr)_minmax(0,1fr)]"
+            ? sideLandmarks.length === 4
+              ? "md:aspect-[2.4] md:grid-cols-2"
+              : "md:aspect-[2.4] md:grid-cols-[minmax(0,2.14fr)_minmax(0,1fr)]"
             : ""
         }`}
       >
@@ -178,48 +243,72 @@ export function DestinationLandmarkGallery({
             />
           ) : null}
         </div>
-        {sideLandmarks.length ? (
-          <div className={`grid gap-2 ${mobileThumbnailColumns} md:hidden`}>
-            {sideLandmarks.map(({ landmark, index }) => (
-              <LandmarkThumbnailButton
-                key={landmark.id}
-                landmark={landmark}
-                index={index}
-                onSelect={selectLandmark}
-                className="aspect-square"
-                sizes="(max-width: 767px) 33vw, 200px"
-              />
-            ))}
-          </div>
-        ) : null}
         {firstSideLandmark ? (
-          <div className="hidden grid-rows-2 gap-3 md:grid md:min-h-0">
-            <LandmarkThumbnailButton
-              landmark={firstSideLandmark.landmark}
-              index={firstSideLandmark.index}
-              onSelect={selectLandmark}
-              className="aspect-[1.6] md:aspect-auto"
-              sizes="(max-width: 1023px) 33vw, 400px"
-            />
-            {lowerLandmarks.length ? (
-              <div className="grid min-h-0 grid-cols-2 gap-3">
-                {lowerLandmarks.map(({ landmark, index }) => (
-                  <LandmarkThumbnailButton
-                    key={landmark.id}
-                    landmark={landmark}
-                    index={index}
-                    onSelect={selectLandmark}
-                    className="aspect-[0.75] md:aspect-auto"
-                    sizes="(max-width: 1023px) 16vw, 200px"
-                  />
-                ))}
-              </div>
-            ) : null}
+          <div
+            className={`hidden gap-3 md:grid md:min-h-0 ${
+              sideLandmarks.length === 4
+                ? "md:grid-cols-2 md:grid-rows-2"
+                : sideLandmarks.length > 4
+                  ? "md:grid-cols-2 md:grid-rows-3"
+                  : "md:grid-rows-2"
+            }`}
+          >
+            {sideLandmarks.length === 4 ? (
+              sideLandmarks.map(({ landmark, index }) => (
+                <LandmarkThumbnailButton
+                  key={landmark.id}
+                  landmark={landmark}
+                  index={index}
+                  onSelect={selectLandmark}
+                  className="aspect-[4/3] md:aspect-auto"
+                  sizes="(max-width: 1023px) 25vw, 300px"
+                />
+              ))
+            ) : (
+              <>
+                <LandmarkThumbnailButton
+                  landmark={firstSideLandmark.landmark}
+                  index={firstSideLandmark.index}
+                  onSelect={selectLandmark}
+                  className={`aspect-[1.6] md:aspect-auto ${
+                    sideLandmarks.length > 4 ? "md:col-span-2" : ""
+                  }`}
+                  sizes="(max-width: 1023px) 33vw, 400px"
+                />
+                {lowerLandmarks.length ? (
+                  <div
+                    className={`grid min-h-0 grid-cols-2 gap-3 ${
+                      sideLandmarks.length > 4
+                        ? "md:col-span-2 md:row-span-2 md:grid-rows-2"
+                        : ""
+                    }`}
+                  >
+                    {(sideLandmarks.length > 4
+                      ? additionalLandmarks
+                      : lowerLandmarks
+                    ).map(({ landmark, index }) => (
+                      <LandmarkThumbnailButton
+                        key={landmark.id}
+                        landmark={landmark}
+                        index={index}
+                        onSelect={selectLandmark}
+                        className="aspect-[0.75] md:aspect-auto"
+                        sizes="(max-width: 1023px) 16vw, 200px"
+                      />
+                    ))}
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
         ) : null}
       </div>
 
-      <h3 className="mt-4 font-serif text-2xl font-normal sm:text-3xl">
+      <h3
+        className={`mt-4 font-serif text-2xl font-normal sm:text-3xl ${
+          visibleLandmarks.length > 1 ? "hidden md:block" : ""
+        }`}
+      >
         {activeLandmark.title}
       </h3>
       <p className="mt-3 w-full font-sans text-base leading-7 text-forest/75 sm:text-lg sm:leading-[1.6]">
