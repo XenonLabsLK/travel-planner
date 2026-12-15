@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -11,7 +12,6 @@ import { TourFaq } from "@/components/tours/detail/TourFaq";
 import { TourIcon, type TourIconName } from "@/components/tours/detail/TourIcon";
 import { TourItinerary } from "@/components/tours/detail/TourItinerary";
 import { MobileBookingBar } from "@/components/tours/detail/MobileBookingBar";
-import { TourMap } from "@/components/tours/detail/TourMap";
 import { TourOverviewCard } from "@/components/tours/detail/TourOverviewCard";
 import { TourReviews } from "@/components/tours/detail/TourReviews";
 import {
@@ -37,6 +37,12 @@ import type { TourSummary } from "@/sanity/queries/tourDetail";
 export const revalidate = 600;
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+// Leaflet (JS + CSS) is heavy and only needed when the map section renders,
+// so it gets its own chunk instead of shipping with the tour page.
+const TourMap = dynamic(() =>
+  import("@/components/tours/detail/TourMap").then((mod) => mod.TourMap),
+);
 const sans = "font-[family-name:var(--font-dm-sans)]";
 
 function highlightIcon(text: string): TourIconName {

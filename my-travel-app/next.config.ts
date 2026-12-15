@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   images: {
     qualities: [75, 90],
+    // Sanity asset URLs are content-hashed, so an optimized variant for a
+    // given URL never goes stale - cache it for a year (repeat visitors,
+    // including slow connections, hit the cache instead of re-optimizing).
+    minimumCacheTTL: 60 * 60 * 24 * 365,
     remotePatterns: [
       {
         protocol: "https",

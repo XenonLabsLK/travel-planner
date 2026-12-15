@@ -4,7 +4,6 @@ import {
   DM_Sans,
   Caveat,
   Cinzel_Decorative,
-  Instrument_Serif,
 } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
@@ -30,16 +29,8 @@ const caveat = Caveat({
 
 const cinzelDecorative = Cinzel_Decorative({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["700"],
   variable: "--font-cinzel-decorative",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -79,7 +70,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${cinzelDecorative.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${cinzelDecorative.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background font-sans text-text selection:bg-amber/20">
         <GoogleAnalytics />
