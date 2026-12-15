@@ -99,9 +99,7 @@ export default async function DestinationPage({ params }: PageProps) {
     900,
     1100,
   );
-  const ctaHref = destination.closingCtaTour?.slug
-    ? `/tours/${destination.closingCtaTour.slug}`
-    : "/tours";
+  const ctaHref = "/tours";
   const landmarks = (destination.landmarks ?? []).map((landmark) => ({
     id: landmark._key,
     title: landmark.title,
