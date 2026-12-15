@@ -64,9 +64,6 @@ export const metadata: Metadata = {
       "Private Sri Lanka tours from Sigiriya with your own driver and locally arranged licensed guides.",
     images: ["/images/Homepage/Hero/sigiriya.webp"],
   },
-  icons: {
-    icon: "/favicon.ico",
-  },
   robots: {
     index: true,
     follow: true,
