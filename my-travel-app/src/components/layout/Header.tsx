@@ -49,9 +49,13 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
+  // Close the mobile menu when the route changes (adjusting state during
+  // render is the recommended pattern over a setState-in-effect).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
     setMobileMenuOpen(false);
-  }, [pathname]);
+  }
 
   const isLinkActive = (href: string) => {
     if (href === "/") return pathname === "/";
