@@ -167,7 +167,8 @@ const DESTINATION_DETAIL_FIELDS = `{
 
 const destinationDetailFetchOptions = {
   next: {
-    revalidate: REVALIDATE.destination,
+    revalidate:
+      process.env.NODE_ENV === "development" ? 0 : REVALIDATE.destination,
     tags: ["sanity:destinations"],
   },
 };
