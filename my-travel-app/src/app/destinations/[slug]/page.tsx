@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { DestinationLandmarkGallery } from "@/components/destinations/DestinationLandmarkGallery";
 import { DestinationTourLinks } from "@/components/destinations/DestinationTourLinks";
+import { getBlogPostsForDestination } from "@/sanity/queries/blog";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
@@ -58,7 +59,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = destination.seoTitle ?? `${destination.title} | ${SITE_NAME}`;
   const description = destination.seoDescription ?? destination.summary;
   const url = `${SITE_URL}/destinations/${destination.slug}`;
-  const image = getDestinationImageUrl(destination.image, 1200, 630);
+  const image =
+    getDestinationImageUrl(destination.image, 1200, 630) ??
+    "/images/Homepage/Hero/sigiriya.webp";
   const imageAlt = destination.image?.alt ?? destination.title;
 
   return {
@@ -89,6 +92,9 @@ export default async function DestinationPage({ params }: PageProps) {
   const toursForDestination = await getToursForDestination(destination._id).catch(
     () => [] as Awaited<ReturnType<typeof getToursForDestination>>,
   );
+  const blogPostsForDestination = await getBlogPostsForDestination(
+    destination._id,
+  ).catch(() => []);
 
   const destinationUrl = `${SITE_URL}/destinations/${destination.slug}`;
   const destinationShortName = destination.title.split(" & ")[0];
@@ -283,8 +289,14 @@ export default async function DestinationPage({ params }: PageProps) {
             {(destination.quickFacts?.length || destination.localAdvice?.length) ? (
               <section
                 aria-label="Visitor information"
-                className="grid gap-12 pt-5 pb-4 sm:pt-8 sm:pb-5 md:grid-cols-2 md:gap-14"
+                className="relative grid gap-12 pt-5 pb-4 sm:pt-8 sm:pb-5 md:grid-cols-2 md:gap-14"
               >
+                {destination.quickFacts?.length && destination.localAdvice?.length ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-4 left-1/2 top-5 hidden w-px -translate-x-1/2 bg-forest/15 sm:bottom-5 sm:top-8 md:block"
+                  />
+                ) : null}
                 {destination.quickFacts?.length ? (
                   <div>
                     <p className="font-sans text-xs font-semibold tracking-[0.13em] text-[#9a5b00]">
@@ -311,7 +323,7 @@ export default async function DestinationPage({ params }: PageProps) {
                   </div>
                 ) : null}
 
-                <aside className="lg:border-l lg:border-forest/15 lg:pl-12">
+                <aside>
                   <p className="font-sans text-xs font-semibold tracking-[0.13em] text-[#9a5b00]">
                     LOCAL ADVICE
                   </p>
@@ -353,6 +365,25 @@ export default async function DestinationPage({ params }: PageProps) {
               tours={toursForDestination}
               destinationTitle={destination.title}
             />
+
+            {blogPostsForDestination.length ? (
+              <section aria-labelledby="destination-blog-heading" className="mt-10">
+                <p className="font-sans text-xs font-semibold tracking-[0.13em] text-[#9a5b00] uppercase">
+                  From the blog
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {blogPostsForDestination.slice(0, 3).map((post) => (
+                    <Link
+                      key={post._id}
+                      href={`/blog/${post.slug}`}
+                      className="inline-flex min-h-10 items-center rounded-full border border-forest/20 bg-white px-4 font-[family-name:var(--font-dm-sans)] text-sm font-medium text-forest transition-colors hover:border-amber hover:bg-amber/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                    >
+                      {post.title}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
           </div>
 
