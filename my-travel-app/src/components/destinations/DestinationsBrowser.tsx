@@ -30,16 +30,16 @@ function DestinationCard({
   destination: DestinationCardItem;
 }) {
   const metaLine =
-    destination.primaryRegion || destination.region;
+    destination.places || destination.primaryRegion || destination.region;
   const sans = "font-[family-name:var(--font-dm-sans)]";
 
   return (
     <article
       id={`destination-${destination.slug}`}
       aria-labelledby={`destination-${destination.slug}-heading`}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] scroll-mt-28"
+      className="group mx-auto flex h-[460px] w-full max-w-[400px] min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] sm:h-[470px] lg:h-[505px] scroll-mt-28"
     >
-      <div className="relative aspect-[1.62] shrink-0 overflow-hidden">
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden">
         <SanityImageFrame
           image={
             destination.image
@@ -50,28 +50,28 @@ function DestinationCard({
               : null
           }
           width={900}
-          height={556}
+          height={675}
           sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
           className="absolute inset-0 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
       </div>
 
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5">
         <h3
           id={`destination-${destination.slug}-heading`}
-          className="line-clamp-2 min-h-[2.44em] font-serif text-[23px] leading-[1.22] font-semibold text-forest"
+          className="line-clamp-2 font-serif text-[23px] leading-[1.22] font-semibold text-forest"
         >
           {destination.title}
         </h3>
         <p
-          className={`mt-[5px] line-clamp-3 min-h-[72px] ${sans} text-sm leading-6 text-forest/70`}
+          className={`mt-[5px] line-clamp-3 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
         >
           {destination.summary}
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
           <div
-            className={`flex min-h-[2.875rem] min-w-0 flex-col justify-center ${sans} text-[13px] leading-6 font-medium text-forest/80`}
+            className={`flex min-h-10 min-w-0 flex-col justify-center ${sans} text-[13px] leading-6 font-medium text-forest/80`}
           >
             {metaLine ? (
               <p className="flex min-w-0 items-center gap-2">
@@ -88,7 +88,7 @@ function DestinationCard({
                   <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                   <circle cx="12" cy="10" r="2.5" />
                 </svg>
-                <span className="min-w-0 truncate" title={metaLine}>
+                <span className="line-clamp-2 min-w-0 leading-none" title={metaLine}>
                   {metaLine}
                 </span>
               </p>
@@ -96,9 +96,9 @@ function DestinationCard({
           </div>
           <Link
             href={`/destinations/${destination.slug}`}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-amber px-6 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-amber px-4 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
           >
-            Explore the place
+            Explore
           </Link>
         </div>
       </div>
@@ -246,7 +246,7 @@ export function DestinationsBrowser({
             <ul
               ref={listRef}
               id="destination-grid"
-              className="block list-none p-0 sm:grid sm:gap-6 md:grid-cols-2 xl:grid-cols-3"
+              className="block list-none p-0 sm:grid sm:justify-items-center sm:gap-6 md:grid-cols-2 xl:grid-cols-3"
             >
               {visibleDestinations.map((destination) => (
                 <li
@@ -271,17 +271,25 @@ export function DestinationsBrowser({
           )}
 
           {hasMoreDestinations ? (
-            <div className="mt-10 flex justify-end sm:mt-12">
-              <button
-                type="button"
-                aria-controls="destination-grid"
-                aria-expanded={showAll}
-                onClick={() => setShowAll((expanded) => !expanded)}
-                className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-[#e8951a] px-5 font-sans text-xs font-medium text-forest transition-colors hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-              >
-                {showAll ? "Show Less Destinations" : "Find More Destinations"}
-                <span aria-hidden="true">{showAll ? "↑" : "↓"}</span>
-              </button>
+            <div className="mt-[58px] py-5">
+              <div className="mx-auto max-w-[920px] px-1 text-center">
+                <p className="font-[family-name:var(--font-dm-sans)] text-xs text-forest/60">
+                  Viewing {visibleDestinations.length} of{" "}
+                  {matchingDestinations.length} destinations
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    aria-controls="destination-grid"
+                    aria-expanded={showAll}
+                    onClick={() => setShowAll((expanded) => !expanded)}
+                    className="inline-flex min-h-10 items-center justify-center gap-1 rounded-full border border-[#D8D1C3] bg-white px-6 font-[family-name:var(--font-dm-sans)] text-xs font-semibold text-forest transition-colors hover:bg-[#F4F1EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                  >
+                    {showAll ? "Show Less Destinations" : "Find More Destinations"}
+                    <span aria-hidden="true">{showAll ? "↑" : "↓"}</span>
+                  </button>
+                </div>
+              </div>
             </div>
           ) : null}
         </Container>
