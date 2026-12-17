@@ -70,12 +70,12 @@ export default function Header() {
       }`}
     >
       <Container className="pointer-events-auto">
-        <div className="flex items-center justify-between rounded-full border border-white/25 bg-white/50 px-3 py-1.5 shadow-none backdrop-blur-md transition-all duration-300 sm:px-4">
+        <div className="flex items-center justify-between gap-3 rounded-full border border-white/25 bg-white/50 px-3 py-1.5 shadow-none backdrop-blur-md transition-all duration-300 sm:px-4 md:py-2.5 lg:py-1.5">
           {/* Left: Compact Monogram + Brand Name */}
           <Link
             href="/"
             data-header-intro
-            className="group flex shrink-0 items-center gap-2.5 motion-safe:animate-[brand-zoom-out_650ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
+            className="group flex shrink-0 items-center gap-2.5 motion-safe:animate-[brand-zoom-out_650ms_cubic-bezier(0.22,1,0.36,1)_backwards] md:gap-2 lg:gap-2.5"
           >
             <Image
               src="/logos/travel-with-praneeth-light.png"
@@ -84,9 +84,9 @@ export default function Header() {
               height={44}
               sizes="44px"
               quality={90}
-              className="h-11 w-11 object-contain transition-transform duration-200 group-hover:scale-105"
+              className="h-11 w-11 object-contain transition-transform duration-200 group-hover:scale-105 md:h-9 md:w-9 lg:h-11 lg:w-11"
             />
-            <span className="whitespace-nowrap font-serif text-base font-medium tracking-tight text-forest sm:text-lg">
+            <span className="whitespace-nowrap font-serif text-base font-medium tracking-tight text-forest sm:text-lg md:text-base lg:text-lg">
               Travel with Praneeth
             </span>
           </Link>
@@ -94,7 +94,7 @@ export default function Header() {
           {/* Center: Compact Navigation Pill (Desktop) */}
           <nav
             aria-label="Primary Navigation"
-            className={`hidden items-center gap-1 rounded-full p-1.5 transition-colors duration-300 md:flex ${
+            className={`hidden items-center gap-1 rounded-full p-1.5 transition-colors duration-300 md:flex md:gap-0.5 md:p-1 lg:gap-1 lg:p-1.5 ${
               isScrolled ? "bg-forest/5" : "bg-black/10"
             }`}
           >
@@ -107,7 +107,7 @@ export default function Header() {
                   href={link.href}
                   data-header-intro
                   style={{ animationDelay: `${120 + index * 100}ms` }}
-                  className={`whitespace-nowrap rounded-full px-4 py-1.5 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal transition-all duration-200 hover:scale-105 motion-safe:animate-[nav-link-enter_450ms_cubic-bezier(0.22,1,0.36,1)_backwards] ${
+                  className={`whitespace-nowrap rounded-full px-4 py-1.5 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal transition-all duration-200 hover:scale-105 motion-safe:animate-[nav-link-enter_450ms_cubic-bezier(0.22,1,0.36,1)_backwards] md:px-2.5 md:text-[13px] lg:px-4 lg:text-sm ${
                     active
                       ? "bg-forest text-white shadow-sm"
                       : "text-forest/85 hover:text-forest"
@@ -124,7 +124,7 @@ export default function Header() {
             <Link
               href={headerCTA.href}
               data-header-intro
-              className="inline-flex whitespace-nowrap items-center justify-center rounded-full bg-forest px-5 py-2 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal text-white transition-all duration-200 hover:scale-105 hover:bg-forest/90 active:scale-[0.98] motion-safe:animate-[nav-link-enter_450ms_cubic-bezier(0.22,1,0.36,1)_backwards] motion-safe:[animation-delay:520ms]"
+              className="inline-flex whitespace-nowrap items-center justify-center rounded-full bg-forest px-5 py-2 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal text-white transition-all duration-200 hover:scale-105 hover:bg-forest/90 active:scale-[0.98] motion-safe:animate-[nav-link-enter_450ms_cubic-bezier(0.22,1,0.36,1)_backwards] motion-safe:[animation-delay:520ms] md:px-4 md:text-[13px] lg:px-5 lg:text-sm"
             >
               {headerCTA.label}
             </Link>

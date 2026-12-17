@@ -6,15 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy:staging": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.1",
     "@portabletext/react": "^8.0.2",
     "@sanity/client": "^7.28.0",
     "@sanity/image-url": "^2.2.0",
     "leaflet": "^1.9.4",
     "next": "^16.5.1",
-    "next-sanity": "^13.5.2",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -28,6 +30,15 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.175.0"
+  },
+  "overrides": {
+    "terser": "5.51.4"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.12.2": true,
+    "workerd@1.20261210.1": true
   }
 }

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { toursPageCopy } from "@/data/toursPage";
-import type { ReviewRatingData, TourCardData } from "@/sanity/queries/tours";
+import type { TourCardData, TourReviewRatingData } from "@/sanity/queries/tours";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 
 type TourCardProps = {
@@ -17,7 +17,7 @@ export function TourCard({ tour }: TourCardProps) {
       entry,
     ): entry is {
       source: "Google" | "Tripadvisor";
-      rating: ReviewRatingData;
+      rating: TourReviewRatingData;
     } => Boolean(entry.rating),
   );
   const displayedRatings =
@@ -49,7 +49,7 @@ export function TourCard({ tour }: TourCardProps) {
                 href={rating.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`${rating.value.toFixed(2)} rating from ${source}, based on ${rating.count} reviews as of ${rating.asOf}; view source reviews`}
+                aria-label={`${rating.value.toFixed(2)} rating from ${source} as of ${rating.asOf}; view source reviews`}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
               >
                 <span className="text-amber" aria-hidden="true">

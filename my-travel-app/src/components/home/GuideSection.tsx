@@ -3,6 +3,7 @@ import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
 import Link from "next/link";
 import { guideData } from "@/data/home";
 import { LotusPageBreaker } from "../tours/LotusPageBreaker";
+import type { OverallRatings } from "@/sanity/queries/reviews";
 
 function GoogleIcon() {
   return (
@@ -61,21 +62,17 @@ function FiveStars() {
 
 export interface GuideSectionData {
   portraitUrl?: string | null;
-  googleReviewCount?: number | null;
-  googleLabel?: string | null;
-  tripadvisorReviewCount?: number | null;
-  tripadvisorLabel?: string | null;
 }
 
 export function GuideSection({
   data,
+  overallRatings,
 }: {
   data: GuideSectionData | null;
+  overallRatings?: OverallRatings | null;
 }) {
-  const googleReviewCount = data?.googleReviewCount ?? 125;
-  const googleLabel = data?.googleLabel || "Excellent on Google";
-  const tripadvisorReviewCount = data?.tripadvisorReviewCount ?? 35;
-  const tripadvisorLabel = data?.tripadvisorLabel || "Travelers' Choice";
+  const googleReviewCount = overallRatings?.google?.count ?? 125;
+  const tripadvisorReviewCount = overallRatings?.tripadvisor?.count ?? 35;
 
   return (
     <section
@@ -92,28 +89,60 @@ export function GuideSection({
           </blockquote>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:mt-12 sm:flex-row sm:gap-6">
-            {/* Google Reviews Pill */}
-            <div className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-border bg-white/75 px-5 shadow-[0_1px_2px_rgba(35,49,40,0.04)]">
-              <GoogleIcon />
-              <FiveStars />
-              <span className="whitespace-nowrap font-sans text-sm font-medium leading-none text-forest">
-                 &bull; {googleReviewCount} &middot; {googleLabel}
-              </span>
-            </div>
+            {/* Google Reviews Pill — links to Google review page when set */}
+            {overallRatings?.google?.sourceUrl ? (
+              <a
+                href={overallRatings.google.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Read our Google reviews (${googleReviewCount} reviews). Opens Google.`}
+                className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-border bg-white/75 px-5 shadow-[0_1px_2px_rgba(35,49,40,0.04)] transition-colors hover:border-amber hover:bg-amber/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                <GoogleIcon />
+                <FiveStars />
+                <span className="whitespace-nowrap font-sans text-sm font-medium leading-none text-forest">
+                  &bull; {googleReviewCount} &middot; Excellent on Google
+                </span>
+              </a>
+            ) : (
+              <div className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-border bg-white/75 px-5 shadow-[0_1px_2px_rgba(35,49,40,0.04)]">
+                <GoogleIcon />
+                <FiveStars />
+                <span className="whitespace-nowrap font-sans text-sm font-medium leading-none text-forest">
+                  &bull; {googleReviewCount} &middot; Excellent on Google
+                </span>
+              </div>
+            )}
 
             <span
               aria-hidden="true"
               className="hidden h-7 w-px shrink-0 bg-border sm:block"
             />
 
-            {/* TripAdvisor Pill */}
-            <div className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-border bg-white/75 px-5 shadow-[0_1px_2px_rgba(35,49,40,0.04)]">
-              <TripAdvisorIcon />
-              <FiveStars />
-              <span className="whitespace-nowrap font-sans text-sm font-medium leading-none text-forest">
-                {tripadvisorReviewCount} &bull; {tripadvisorLabel}
-              </span>
-            </div>
+            {/* TripAdvisor Pill — links to TripAdvisor review page when set */}
+            {overallRatings?.tripadvisor?.sourceUrl ? (
+              <a
+                href={overallRatings.tripadvisor.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Read our TripAdvisor reviews (${tripadvisorReviewCount} reviews). Opens TripAdvisor.`}
+                className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-border bg-white/75 px-5 shadow-[0_1px_2px_rgba(35,49,40,0.04)] transition-colors hover:border-amber hover:bg-amber/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                <TripAdvisorIcon />
+                <FiveStars />
+                <span className="whitespace-nowrap font-sans text-sm font-medium leading-none text-forest">
+                  {tripadvisorReviewCount} &bull; Travelers&apos; Choice
+                </span>
+              </a>
+            ) : (
+              <div className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-border bg-white/75 px-5 shadow-[0_1px_2px_rgba(35,49,40,0.04)]">
+                <TripAdvisorIcon />
+                <FiveStars />
+                <span className="whitespace-nowrap font-sans text-sm font-medium leading-none text-forest">
+                  {tripadvisorReviewCount} &bull; Travelers&apos; Choice
+                </span>
+              </div>
+            )}
           </div>
         </div>
         {/* Arched Photo Frame */}

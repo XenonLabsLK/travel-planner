@@ -10,7 +10,7 @@ interface HeroCtaButtonsProps {
 
 export function HeroCtaButtons({
   primaryLabel = "Plan my trip",
-  primaryHref = "/plan-trip",
+  primaryHref = "/contact",
   secondaryLabel = "Explore with us",
   secondaryHref = "/tours",
   className = "",

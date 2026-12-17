@@ -25,7 +25,6 @@ import {
 import {
   getOtherTours,
   getTourBySlug,
-  getTourLandingRatings,
   getTourSlugs,
   getTourTestimonials,
 } from "@/sanity/queries/tourDetail";
@@ -104,18 +103,15 @@ export default async function TourPage({ params }: PageProps) {
   const linkedTours = (tour.related ?? []).filter(
     (relatedTour): relatedTour is TourSummary => relatedTour !== null,
   );
-  const [relatedTours, overallRatings, testimonials] = await Promise.all([
+  const [relatedTours, testimonials] = await Promise.all([
     linkedTours.length > 0 ? Promise.resolve(linkedTours) : getOtherTours(slug),
-    getTourLandingRatings(),
     getTourTestimonials(),
   ]);
-  const hasTourRatings = Boolean(tour.googleReviewRating || tour.tripadvisorReviewRating);
-  const reviewRatings = hasTourRatings
-    ? {
-        google: tour.googleReviewRating,
-        tripadvisor: tour.tripadvisorReviewRating,
-      }
-    : overallRatings;
+  // Per-tour ratings only (value + link, no count) — edited on each tour document.
+  const reviewRatings = {
+    google: tour.googleReviewRating,
+    tripadvisor: tour.tripadvisorReviewRating,
+  };
   const url = `${SITE_URL}/tours/${tour.slug}`;
   const featuredImageUrl = tour.featuredImage?.assetData?.url;
   const enquiryMessage = `Hello Praneeth,\n\nI'm interested in ${tour.title} (${tour.duration}). Please share availability and details.\n\n${url}`;
@@ -343,7 +339,6 @@ export default async function TourPage({ params }: PageProps) {
           <TourReviews
             google={reviewRatings?.google}
             tripadvisor={reviewRatings?.tripadvisor}
-            isOverall={!hasTourRatings}
             testimonials={testimonials}
           />
           <RelatedTours tours={relatedTours} />

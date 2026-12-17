@@ -1,9 +1,9 @@
 import { REVALIDATE } from "@/config/content-freshness";
 import { client } from "@/sanity/client";
 import type {
-  ReviewRatingData,
   SanityImageValue,
   TourCardData,
+  TourReviewRatingData,
 } from "@/sanity/queries/tours";
 
 const imageFields = `
@@ -55,11 +55,11 @@ const tourBySlugQuery = `
     "destinations": destinations[]->{"slug": slug.current, title},
     "googleReviewRating": select(
       defined(googleReviewRating.sourceUrl) && defined(googleReviewRating.asOf) =>
-        googleReviewRating { value, count, sourceUrl, asOf }
+        googleReviewRating { value, sourceUrl, asOf }
     ),
     "tripadvisorReviewRating": select(
       defined(tripadvisorReviewRating.sourceUrl) && defined(tripadvisorReviewRating.asOf) =>
-        tripadvisorReviewRating { value, count, sourceUrl, asOf }
+        tripadvisorReviewRating { value, sourceUrl, asOf }
     ),
     seo,
     "related": relatedTours[]->{ ${summaryFields} }
@@ -68,19 +68,6 @@ const tourBySlugQuery = `
 
 const tourSlugsQuery = `
   *[_type == "tour" && defined(slug.current)].slug.current
-`;
-
-const tourLandingRatingsQuery = `
-  *[_type == "toursLandingPage" && _id == "toursLandingPage"][0]{
-    "google": select(
-      defined(googleReviewRating.sourceUrl) && defined(googleReviewRating.asOf) =>
-        googleReviewRating { value, count, sourceUrl, asOf }
-    ),
-    "tripadvisor": select(
-      defined(tripadvisorReviewRating.sourceUrl) && defined(tripadvisorReviewRating.asOf) =>
-        tripadvisorReviewRating { value, count, sourceUrl, asOf }
-    )
-  }
 `;
 
 const testimonialsQuery = `
@@ -102,7 +89,7 @@ const testimonialsQuery = `
       experienceDate,
       stars,
       platformVerified
-    }[0...3]
+    }[0...9]
   }.reviews
 `;
 
@@ -160,16 +147,11 @@ export type TourDetail = TourCardData & {
   faqs: TourFaq[];
   destinations?: LinkedDestination[] | null;
   galleryImages?: Array<SanityImageValue & { _key: string }> | null;
-  googleReviewRating?: ReviewRatingData;
-  tripadvisorReviewRating?: ReviewRatingData;
+  googleReviewRating?: TourReviewRatingData;
+  tripadvisorReviewRating?: TourReviewRatingData;
   seo?: { title?: string; description?: string } | null;
   related?: Array<TourSummary | null> | null;
 };
-
-export type TourLandingRatings = {
-  google?: ReviewRatingData;
-  tripadvisor?: ReviewRatingData;
-} | null;
 
 // Listing-derived data (slugs, sitemap, ratings) follows the listing window.
 const listingFetchOptions = {
@@ -185,16 +167,6 @@ export function getTourSlugs() {
   return client
     .withConfig({ perspective: "published" })
     .fetch<string[]>(tourSlugsQuery, {}, listingFetchOptions);
-}
-
-export function getTourLandingRatings() {
-  return client
-    .withConfig({ perspective: "published" })
-    .fetch<TourLandingRatings>(
-      tourLandingRatingsQuery,
-      {},
-      listingFetchOptions,
-    );
 }
 
 export function getTourTestimonials() {

@@ -34,30 +34,6 @@ export const homePageType = defineType({
           options: {hotspot: true},
           validation: (rule) => rule.required(),
         }),
-        defineField({
-          name: 'googleReviewCount',
-          title: 'Google Review Count',
-          type: 'number',
-          validation: (rule) => rule.min(0).integer(),
-        }),
-        defineField({
-          name: 'googleLabel',
-          title: 'Google Label',
-          type: 'string',
-          description: 'Defaults to "Excellent on Google Reviews".',
-        }),
-        defineField({
-          name: 'tripadvisorReviewCount',
-          title: 'TripAdvisor Review Count',
-          type: 'number',
-          validation: (rule) => rule.min(0).integer(),
-        }),
-        defineField({
-          name: 'tripadvisorLabel',
-          title: 'TripAdvisor Label',
-          type: 'string',
-          description: 'Defaults to "Travelers\' Choice • TripAdvisor".',
-        }),
       ],
     }),
     defineField({

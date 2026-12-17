@@ -11,7 +11,7 @@ import { REVALIDATE } from "@/config/content-freshness";
 import { GUIDE_SECTION_QUERY } from "@/sanity/queries/arch";
 import { getHomeDestinations } from "@/sanity/queries/destinations";
 import { getHomeTours } from "@/sanity/queries/tours";
-import { getHomeReviews } from "@/sanity/queries/reviews";
+import { getHomeReviews, getOverallRatings } from "@/sanity/queries/reviews";
 import { getPlanJourneyImages } from "@/sanity/queries/homePage";
 import { PlanJourneySection } from "@/components/home/LastSection";
 import { Footer } from "@/components/layout/Footer";
@@ -49,12 +49,14 @@ export default async function HomePage() {
     tours,
     reviews,
     planJourneyImages,
+    overallRatings,
   ] = await Promise.all([
     client.fetch(GUIDE_SECTION_QUERY, {}, { next: { revalidate: REVALIDATE.frequentSingleton } }),
     getHomeDestinations(),
     getHomeTours(),
     getHomeReviews(),
     getPlanJourneyImages(),
+    getOverallRatings(),
   ]);
 
   const jsonLd = {
@@ -95,7 +97,7 @@ export default async function HomePage() {
       <Header />
       <main>
         <HeroSection />
-        <GuideSection data={guideData} />
+        <GuideSection data={guideData} overallRatings={overallRatings} />
         <DestinationsSection destinations={destinations} />
         <PrivateToursSection tours={tours} />
         <WhyTravelWithPraneethSection />
