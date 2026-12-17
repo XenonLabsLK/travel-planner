@@ -18,19 +18,6 @@ export const toursLandingPageType = defineType({
   ],
   fields: [
     defineField({
-      name: 'featuredTitle',
-      title: 'Featured Itinerary Title',
-      type: 'string',
-      group: 'hero',
-    }),
-    defineField({
-      name: 'featuredSummary',
-      title: 'Featured Itinerary Summary',
-      type: 'text',
-      group: 'hero',
-      rows: 3,
-    }),
-    defineField({
       name: 'featuredImage',
       title: 'Featured Image',
       type: 'image',
@@ -45,13 +32,6 @@ export const toursLandingPageType = defineType({
         }),
       ],
       validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'featuredTour',
-      title: 'Featured Itinerary',
-      type: 'reference',
-      group: 'featured',
-      to: [{type: 'tour'}],
     }),
     defineField({
       name: 'tours',
