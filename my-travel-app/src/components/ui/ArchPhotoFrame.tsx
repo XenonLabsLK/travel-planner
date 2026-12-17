@@ -7,6 +7,7 @@ interface ArchPhotoFrameProps {
   rightCaption?: string;
   caption?: string;
   showTopAccent?: boolean;
+  accentClassName?: string;
   className?: string;
 }
 
@@ -17,6 +18,7 @@ export function ArchPhotoFrame({
   rightCaption,
   caption,
   showTopAccent = true,
+  accentClassName = "mb-16",
   className = "",
 }: ArchPhotoFrameProps) {
   return (
@@ -26,7 +28,7 @@ export function ArchPhotoFrame({
       {showTopAccent && (
         <div
           aria-hidden="true"
-          className="relative z-10 mx-auto mb-16 flex flex-col items-center"
+          className={`relative z-10 mx-auto ${accentClassName} flex flex-col items-center`}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-amber" />
           <span className="h-9 w-px bg-amber/70" />

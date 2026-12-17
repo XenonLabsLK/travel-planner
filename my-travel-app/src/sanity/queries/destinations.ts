@@ -223,7 +223,7 @@ export async function getHomeDestinations(): Promise<DestinationCardItem[]> {
   return client.fetch(
     `coalesce(
       *[_type == "homePage" && _id == "homePage"][0].featuredDestinations[]->${DESTINATION_FIELDS},
-      *[_type == "destination"] | order(_createdAt asc)[0...3] ${DESTINATION_FIELDS}
+      *[_type == "destination"] | order(_createdAt asc)[0...5] ${DESTINATION_FIELDS}
     )`,
     {},
     { next: { revalidate: REVALIDATE.destination } },

@@ -77,9 +77,6 @@ export function TourCard({ tour }: TourCardProps) {
         <h3 className="line-clamp-2 min-h-[2.44em] font-serif text-[23px] leading-[1.22] font-semibold text-forest">
           {tour.title}
         </h3>
-        <p className="mt-3 line-clamp-3 min-h-[72px] font-[family-name:var(--font-dm-sans)] text-sm leading-6 text-forest/70">
-          {tour.summary}
-        </p>
 
         <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
           <div className="flex min-h-[2.875rem] min-w-0 flex-col justify-end gap-1.5 font-[family-name:var(--font-dm-sans)] text-[11.5px] leading-5 text-forest/70">

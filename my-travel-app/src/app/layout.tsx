@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 
 const fraunces = Fraunces({
@@ -81,7 +82,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background font-sans text-text selection:bg-amber/20">
         <GoogleAnalytics />
-        {children}
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

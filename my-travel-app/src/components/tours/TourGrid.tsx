@@ -103,9 +103,6 @@ function TourCardPlaceholder() {
         <div className="flex flex-1 flex-col p-5 sm:p-6">
           <div className="h-7 w-4/5 rounded bg-[#F0EDE6]" />
           <div className="mt-1 h-7 w-3/5 rounded bg-[#F0EDE6]" />
-          <div className="mt-4 h-4 rounded bg-[#F0EDE6]" />
-          <div className="mt-2 h-4 w-3/4 rounded bg-[#F0EDE6]" />
-          <div className="mt-2 h-4 w-2/3 rounded bg-[#F0EDE6]" />
           <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
             <div className="min-h-[2.875rem] space-y-2">
               <div className="h-3.5 w-28 rounded bg-[#F0EDE6]" />
