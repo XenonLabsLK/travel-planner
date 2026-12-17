@@ -32,13 +32,20 @@ export const metadata: Metadata = {
     title: homeTitle,
     description: homeDescription,
     url: SITE_URL,
-    images: [{ url: "/images/Homepage/Hero/sigiriya.webp", alt: "Sigiriya Rock in Sri Lanka" }],
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Travel with Praneeth — Private Sri Lanka Tours",
+      }
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: homeTitle,
     description: homeDescription,
-    images: ["/images/Homepage/Hero/sigiriya.webp"],
+    images: ["/opengraph-image"],
   },
 };
 

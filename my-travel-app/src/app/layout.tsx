@@ -46,14 +46,21 @@ export const metadata: Metadata = {
     description:
       "Private Sri Lanka tours from Sigiriya with your own driver and locally arranged licensed guides.",
     url: SITE_URL,
-    images: [{ url: "/images/Homepage/Hero/sigiriya.webp", alt: "Sigiriya Rock in Sri Lanka" }],
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Travel with Praneeth — Private Sri Lanka Tours",
+      }
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Travel with Praneeth | Private Sri Lanka Tours",
     description:
       "Private Sri Lanka tours from Sigiriya with your own driver and locally arranged licensed guides.",
-    images: ["/images/Homepage/Hero/sigiriya.webp"],
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
