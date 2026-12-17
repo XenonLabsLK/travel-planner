@@ -50,9 +50,6 @@ export const toursLandingPageQuery = `
     _id == "toursLandingPage"
   ][0]{
     "featuredImage": featuredImage { ${imageFields} },
-    featuredTitle,
-    featuredSummary,
-    "featuredTour": featuredTour->{ ${tourFields} },
     "tours": array::compact(tours[]->{ ${tourFields} })
   }
 `;
@@ -102,9 +99,6 @@ export type TourCardData = {
 
 export type ToursLandingPageData = {
   featuredImage: SanityImageValue | null;
-  featuredTitle?: string | null;
-  featuredSummary?: string | null;
-  featuredTour: TourCardData | null;
   tours: TourCardData[];
 };
 
