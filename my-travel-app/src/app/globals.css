@@ -203,3 +203,15 @@ html.lenis body {
   height: 40%;
   background: currentColor;
 }
+
+/* ---------------------------------------------------------------------------
+   Touch devices: a tap previews the hover state (toggled by TourCard).
+   --------------------------------------------------------------------------- */
+
+.is-touch-active .card-reveal {
+  grid-template-rows: 1fr !important;
+}
+.is-touch-active .card-hover-only {
+  opacity: 1 !important;
+  transform: none !important;
+}
