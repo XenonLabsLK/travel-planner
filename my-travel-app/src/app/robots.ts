@@ -1,4 +1,7 @@
 import type { MetadataRoute } from "next";
+
+// Required for the static Pages export (output: "export").
+export const dynamic = "force-static";
 import { SITE_URL } from "@/lib/tour-utils";
 
 export default function robots(): MetadataRoute.Robots {

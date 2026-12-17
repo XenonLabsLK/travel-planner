@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     images: [
       {
-        url: "/opengraph-image",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "Travel with Praneeth — Private Sri Lanka Tours",
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     title: "Travel with Praneeth | Private Sri Lanka Tours",
     description:
       "Private Sri Lanka tours from Sigiriya with your own driver and locally arranged licensed guides.",
-    images: ["/opengraph-image"],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,

@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
-import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const nextConfig: NextConfig = {
+  // Static export for Cloudflare Pages (staging): every page is prerendered
+  // at build time and served as static files, so no Worker runs per request
+  // (avoids the free Workers 10ms CPU/request limit entirely).
+  output: "export",
   // Development-only: allows phones/tablets (and other devs) to load the app over
   // the LAN. Without the LAN origin here, Next.js blocks the `/_next/hmr`
   // WebSocket, the dev client retries and reloads the page every ~40s — which
@@ -16,22 +19,12 @@ const nextConfig: NextConfig = {
     "*.local",
   ],
   reactCompiler: true,
+  // The optimizer would need a server at request time, which a static
+  // export doesn't have. Sanity images are instead sized at the CDN via
+  // URL parameters (see the GROQ queries / @sanity/image-url builder).
   images: {
-    qualities: [75, 90],
-    // Sanity asset URLs are content-hashed, so an optimized variant for a
-    // given URL never goes stale - cache it for a year (repeat visitors,
-    // including slow connections, hit the cache instead of re-optimizing).
-    minimumCacheTTL: 60 * 60 * 24 * 365,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
-        pathname: "/images/**",
-      },
-    ],
+    unoptimized: true,
   },
 };
 
 export default nextConfig;
-
-initOpenNextCloudflareForDev();
