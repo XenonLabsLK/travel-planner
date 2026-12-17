@@ -12,7 +12,6 @@ import type { TourCardData } from "@/sanity/queries/tours";
 
 type TourGridProps = {
   tours: TourCardData[];
-  overallCounts?: Partial<Record<"Google" | "Tripadvisor", number>>;
 };
 
 const praneethStandards = [
@@ -120,7 +119,7 @@ function TourCardPlaceholder() {
   );
 }
 
-export function TourGrid({ tours, overallCounts }: TourGridProps) {
+export function TourGrid({ tours }: TourGridProps) {
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(6);
   const tourCategories = (tour: TourCardData) =>
@@ -260,7 +259,7 @@ export function TourGrid({ tours, overallCounts }: TourGridProps) {
                 data-stack-inner
                 className="h-full origin-top transition-transform duration-200 ease-out motion-reduce:transition-none"
               >
-                <TourCard tour={tour} overallCounts={overallCounts} />
+                <TourCard tour={tour} />
               </div>
             </li>
           ))}

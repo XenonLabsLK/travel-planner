@@ -65,10 +65,7 @@ export default async function ToursPage() {
       count: number | undefined;
     } => Boolean(entry.rating),
   );
-  const overallCounts = {
-    Google: overallRatings.google?.count,
-    Tripadvisor: overallRatings.tripadvisor?.count,
-  };
+
 
   return (
     <>
@@ -170,7 +167,7 @@ export default async function ToursPage() {
 
           <LotusPageBreaker bare />
 
-          <TourGrid tours={tours} overallCounts={overallCounts} />
+          <TourGrid tours={tours} />
         </SectionStack>
       </main>
       <Footer />

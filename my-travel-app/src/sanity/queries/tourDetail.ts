@@ -89,7 +89,7 @@ const testimonialsQuery = `
       experienceDate,
       stars,
       platformVerified
-    }[0...6]
+    }[0...9]
   }.reviews
 `;
 

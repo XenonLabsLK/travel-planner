@@ -6,11 +6,9 @@ import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 
 type TourCardProps = {
   tour: TourCardData;
-  /** Overall business review counts (single source: Customer Reviews in Sanity). */
-  overallCounts?: Partial<Record<"Google" | "Tripadvisor", number>>;
 };
 
-export function TourCard({ tour, overallCounts }: TourCardProps) {
+export function TourCard({ tour }: TourCardProps) {
   const reviewRatings = [
     { source: "Google", rating: tour.googleReviewRating },
     { source: "Tripadvisor", rating: tour.tripadvisorReviewRating },
@@ -51,18 +49,13 @@ export function TourCard({ tour, overallCounts }: TourCardProps) {
                 href={rating.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`${rating.value.toFixed(2)} rating from ${source}${overallCounts?.[source] ? `, ${overallCounts[source].toLocaleString()} reviews overall` : ""} as of ${rating.asOf}; view source reviews`}
+                aria-label={`${rating.value.toFixed(2)} rating from ${source} as of ${rating.asOf}; view source reviews`}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
               >
                 <span className="text-amber" aria-hidden="true">
                   ★
                 </span>
                 {rating.value.toFixed(2)}
-                {overallCounts?.[source] ? (
-                  <span className="text-[11px] font-medium text-forest/60">
-                    ({overallCounts[source].toLocaleString()})
-                  </span>
-                ) : null}
                 <Image
                   src={
                     source === "Google"

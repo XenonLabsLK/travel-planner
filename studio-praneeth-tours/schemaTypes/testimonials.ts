@@ -176,8 +176,8 @@ export const testimonials = defineType({
               (review) => isReviewRecord(review) && review.showOnWebsite === true,
             ).length
 
-            if (websiteSelectionCount > 6) {
-              return 'Choose no more than six reviews to show on the website.'
+            if (websiteSelectionCount > 9) {
+              return 'Choose no more than nine reviews to show on the website.'
             }
 
             const homePageSelectionCount = reviews.filter(
