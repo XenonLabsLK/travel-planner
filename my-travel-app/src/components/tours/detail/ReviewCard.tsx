@@ -43,11 +43,11 @@ export function ReviewCard({
         ) : null}
       </div>
       <blockquote
-        className={`mt-3 min-h-0 flex-1 overflow-hidden ${sans} text-xs leading-[1.15rem] text-forest`}
+        className={`mt-3 mb-3 line-clamp-7 max-h-[calc(7*1.15rem)] min-h-0 overflow-hidden ${sans} text-xs leading-[1.15rem] text-forest`}
       >
         “{review.quote}”
       </blockquote>
-      <footer className="mt-3 shrink-0 border-t border-border pt-3">
+      <footer className="mt-auto shrink-0 border-t border-border pt-3">
         <div className="flex items-center gap-2">
           <span
             aria-hidden="true"
