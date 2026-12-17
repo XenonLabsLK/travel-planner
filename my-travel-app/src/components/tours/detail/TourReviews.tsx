@@ -1,4 +1,3 @@
-import { ReviewCard } from "@/components/tours/detail/ReviewCard";
 import { ReviewRowCarousel } from "@/components/tours/detail/ReviewRowCarousel";
 import { ReviewStack } from "@/components/tours/detail/ReviewStack";
 import type { TourReviewRatingData } from "@/sanity/queries/tours";
@@ -130,7 +129,7 @@ export function TourReviews({
   return (
     <section
       aria-labelledby="reviews-heading"
-      className="mx-auto w-full max-w-[1180px] px-5 sm:px-8"
+      className="mx-auto w-full min-w-0 max-w-[1180px] overflow-x-clip px-5 sm:px-8"
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -166,11 +165,6 @@ export function TourReviews({
         <>
           <ReviewStack reviews={testimonials} className="section-content-gap" />
           <ReviewRowCarousel reviews={testimonials} className="section-content-gap" />
-          <div className="section-content-gap hidden gap-4 lg:grid lg:grid-cols-3">
-            {testimonials.map((review) => (
-              <ReviewCard key={review._key} review={review} />
-            ))}
-          </div>
         </>
       ) : null}
     </section>
