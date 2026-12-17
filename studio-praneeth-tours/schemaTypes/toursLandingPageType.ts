@@ -1,37 +1,6 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
-function reviewRatingField(name: string, title: string) {
-  return defineField({
-    name,
-    title,
-    type: 'object',
-    group: 'trust',
-    fields: [
-      defineField({
-        name: 'value',
-        type: 'number',
-        validation: (rule) => rule.required().min(1).max(5),
-      }),
-      defineField({
-        name: 'count',
-        type: 'number',
-        validation: (rule) => rule.required().positive(),
-      }),
-      defineField({
-        name: 'sourceUrl',
-        type: 'url',
-        validation: (rule) => rule.required(),
-      }),
-      defineField({
-        name: 'asOf',
-        type: 'date',
-        validation: (rule) => rule.required(),
-      }),
-    ],
-  })
-}
-
 export const toursLandingPageType = defineType({
   name: 'toursLandingPage',
   title: 'Tours Landing Page',
@@ -91,8 +60,6 @@ export const toursLandingPageType = defineType({
       group: 'featured',
       of: [defineArrayMember({type: 'reference', to: [{type: 'tour'}]})],
     }),
-    reviewRatingField('googleReviewRating', 'Google Reviews'),
-    reviewRatingField('tripadvisorReviewRating', 'Tripadvisor Reviews'),
   ],
   preview: {
     prepare() {

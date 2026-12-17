@@ -10,6 +10,8 @@ import { TourInquiry } from "@/components/tours/TourInquiry";
 import { toursPageCopy } from "@/data/toursPage";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 import { getToursLandingPage } from "@/sanity/queries/tours";
+import type { TourReviewRatingData } from "@/sanity/queries/tours";
+import { getOverallRatings } from "@/sanity/queries/reviews";
 
 export const metadata: Metadata = {
   title: "Private Sri Lanka Tours & Day Trips | Travel with Praneeth",
@@ -27,22 +29,46 @@ export const metadata: Metadata = {
 };
 
 export default async function ToursPage() {
-  const content = await getToursLandingPage();
+  const [content, overallRatings] = await Promise.all([
+    getToursLandingPage(),
+    getOverallRatings(),
+  ]);
   const tours = content?.tours ?? [];
   const featuredTour = content?.featuredTour;
   const featuredTitle = content?.featuredTitle ?? featuredTour?.title;
   const featuredSummary = content?.featuredSummary ?? featuredTour?.summary;
-  const reviewRatings = [
-    { source: "Google", rating: content?.googleReviewRating },
-    { source: "Tripadvisor", rating: content?.tripadvisorReviewRating },
-  ].filter(
+  // Hero pills show the featured itinerary's own rating (value + link from the
+  // tour document); the count comes from the single overall source.
+  const reviewRatings = (
+    [
+      {
+        source: "Google",
+        rating: featuredTour?.googleReviewRating,
+        count: overallRatings.google?.count,
+      },
+      {
+        source: "Tripadvisor",
+        rating: featuredTour?.tripadvisorReviewRating,
+        count: overallRatings.tripadvisor?.count,
+      },
+    ] as Array<{
+      source: "Google" | "Tripadvisor";
+      rating: TourReviewRatingData | undefined;
+      count: number | undefined;
+    }>
+  ).filter(
     (
       entry,
     ): entry is {
       source: "Google" | "Tripadvisor";
-      rating: NonNullable<typeof entry.rating>;
+      rating: TourReviewRatingData;
+      count: number | undefined;
     } => Boolean(entry.rating),
   );
+  const overallCounts = {
+    Google: overallRatings.google?.count,
+    Tripadvisor: overallRatings.tripadvisor?.count,
+  };
 
   return (
     <>
@@ -79,14 +105,14 @@ export default async function ToursPage() {
 
               {reviewRatings.length > 0 ? (
                 <div className="absolute right-3 top-3 flex max-w-[calc(100%-1.5rem)] items-center divide-x divide-forest/15 overflow-hidden rounded-full bg-white/95 shadow-md backdrop-blur-sm sm:right-8 sm:top-8 sm:max-w-[calc(100%-4rem)]">
-                  {reviewRatings.map(({ source, rating }) => (
+                  {reviewRatings.map(({ source, rating, count }) => (
                     <a
                       key={source}
                       href={rating.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex min-h-9 min-w-0 items-center gap-1.5 px-2.5 font-[family-name:var(--font-dm-sans)] text-xs text-forest transition duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-forest sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm"
-                      aria-label={`${rating.value.toFixed(2)} out of 5 on ${source}, based on ${rating.count} reviews as of ${rating.asOf}; open ${source} reviews`}
+                      aria-label={`${rating.value.toFixed(2)} out of 5 on ${source}${count ? `, based on ${count} reviews` : ""} as of ${rating.asOf}; open ${source} reviews`}
                     >
                       <span className="text-amber" aria-hidden="true">
                         ★
@@ -108,9 +134,11 @@ export default async function ToursPage() {
                         }
                         unoptimized
                       />
-                      <span className="text-[10px] text-forest/65 sm:text-xs">
-                        {rating.count.toLocaleString()}
-                      </span>
+                      {count ? (
+                        <span className="text-[10px] text-forest/65 sm:text-xs">
+                          {count.toLocaleString()}
+                        </span>
+                      ) : null}
                     </a>
                   ))}
                 </div>
@@ -142,7 +170,7 @@ export default async function ToursPage() {
 
           <LotusPageBreaker bare />
 
-          <TourGrid tours={tours} />
+          <TourGrid tours={tours} overallCounts={overallCounts} />
         </SectionStack>
       </main>
       <Footer />

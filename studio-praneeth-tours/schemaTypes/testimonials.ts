@@ -4,11 +4,48 @@ function isReviewRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+/** Single source of truth for the overall business rating pills shown across the site. */
+function overallRatingField(name: string, title: string) {
+  return defineField({
+    name,
+    title,
+    type: 'object',
+    fields: [
+      defineField({
+        name: 'value',
+        title: 'Rating Value',
+        type: 'number',
+        validation: (rule) => rule.required().min(1).max(5),
+      }),
+      defineField({
+        name: 'count',
+        title: 'Review Count',
+        type: 'number',
+        validation: (rule) => rule.required().positive().integer(),
+      }),
+      defineField({
+        name: 'sourceUrl',
+        title: 'Link to Reviews',
+        type: 'url',
+        validation: (rule) => rule.required(),
+      }),
+      defineField({
+        name: 'asOf',
+        title: 'Verified As Of',
+        type: 'date',
+        validation: (rule) => rule.required(),
+      }),
+    ],
+  })
+}
+
 export const testimonials = defineType({
   name: 'testimonials',
   title: 'Customer Reviews',
   type: 'document',
   fields: [
+    overallRatingField('overallGoogleRating', 'Overall Google Rating'),
+    overallRatingField('overallTripadvisorRating', 'Overall Tripadvisor Rating'),
     defineField({
       name: 'reviews',
       title: 'Reviews',
@@ -139,8 +176,8 @@ export const testimonials = defineType({
               (review) => isReviewRecord(review) && review.showOnWebsite === true,
             ).length
 
-            if (websiteSelectionCount > 3) {
-              return 'Choose no more than three reviews to show on the website.'
+            if (websiteSelectionCount > 6) {
+              return 'Choose no more than six reviews to show on the website.'
             }
 
             const homePageSelectionCount = reviews.filter(

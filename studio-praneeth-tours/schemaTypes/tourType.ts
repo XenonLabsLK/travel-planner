@@ -21,6 +21,7 @@ const imageMember = defineArrayMember({
   fields: [imageAltField],
 })
 
+/** Per-tour rating: value only (no count — counts come from the overall rating in Customer Reviews). */
 function reviewRatingField(name: string, title: string) {
   return defineField({
     name,
@@ -32,11 +33,6 @@ function reviewRatingField(name: string, title: string) {
         name: 'value',
         type: 'number',
         validation: (rule) => rule.required().min(1).max(5),
-      }),
-      defineField({
-        name: 'count',
-        type: 'number',
-        validation: (rule) => rule.required().positive(),
       }),
       defineField({
         name: 'sourceUrl',
@@ -300,16 +296,15 @@ export const tourType = defineType({
           validation: (rule) => rule.required(),
         }),
         defineField({name: 'value', type: 'number', validation: (rule) => rule.min(1).max(5)}),
-        defineField({name: 'count', type: 'number', validation: (rule) => rule.min(1)}),
         defineField({name: 'sourceUrl', type: 'url'}),
         defineField({name: 'asOf', type: 'date'}),
       ],
       validation: (rule) =>
         rule.custom((value) => {
           if (!value) return true
-          return value.value && value.count && value.sourceUrl && value.asOf
+          return value.value && value.sourceUrl && value.asOf
             ? true
-            : 'Ratings require a value, count, source URL, and verification date.'
+            : 'Ratings require a value, source URL, and verification date.'
         }),
     }),
     defineField({

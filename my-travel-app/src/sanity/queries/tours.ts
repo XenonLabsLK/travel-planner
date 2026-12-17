@@ -33,14 +33,14 @@ const tourFields = `
   "galleryImages": galleryImages[]{ _key, ${imageFields} },
   "googleReviewRating": select(
     defined(googleReviewRating.sourceUrl) && defined(googleReviewRating.asOf) =>
-      googleReviewRating { value, count, sourceUrl, asOf }
+      googleReviewRating { value, sourceUrl, asOf }
   ),
   "tripadvisorReviewRating": select(
     defined(tripadvisorReviewRating.sourceUrl) && defined(tripadvisorReviewRating.asOf) =>
-      tripadvisorReviewRating { value, count, sourceUrl, asOf }
+      tripadvisorReviewRating { value, sourceUrl, asOf }
   ),
   "rating": select(
-    defined(rating.sourceUrl) && defined(rating.asOf) => rating { source, value, count, sourceUrl, asOf }
+    defined(rating.sourceUrl) && defined(rating.asOf) => rating { source, value, sourceUrl, asOf }
   )
 `;
 
@@ -53,15 +53,7 @@ export const toursLandingPageQuery = `
     featuredTitle,
     featuredSummary,
     "featuredTour": featuredTour->{ ${tourFields} },
-    "tours": array::compact(tours[]->{ ${tourFields} }),
-    "googleReviewRating": select(
-      defined(googleReviewRating.sourceUrl) && defined(googleReviewRating.asOf) =>
-        googleReviewRating { value, count, sourceUrl, asOf }
-    ),
-    "tripadvisorReviewRating": select(
-      defined(tripadvisorReviewRating.sourceUrl) && defined(tripadvisorReviewRating.asOf) =>
-        tripadvisorReviewRating { value, count, sourceUrl, asOf }
-    )
+    "tours": array::compact(tours[]->{ ${tourFields} })
   }
 `;
 
@@ -98,12 +90,11 @@ export type TourCardData = {
   currency?: "USD" | "LKR" | null;
   featuredImage: SanityImageValue | null;
   galleryImages?: Array<SanityImageValue & { _key: string }>;
-  googleReviewRating?: ReviewRatingData;
-  tripadvisorReviewRating?: ReviewRatingData;
+  googleReviewRating?: TourReviewRatingData;
+  tripadvisorReviewRating?: TourReviewRatingData;
   rating?: {
     source: "Google" | "Tripadvisor";
     value: number;
-    count: number;
     sourceUrl: string;
     asOf: string;
   };
@@ -115,13 +106,19 @@ export type ToursLandingPageData = {
   featuredSummary?: string | null;
   featuredTour: TourCardData | null;
   tours: TourCardData[];
-  googleReviewRating?: ReviewRatingData;
-  tripadvisorReviewRating?: ReviewRatingData;
 };
 
+/** Overall business rating (value + count) — edited once in Customer Reviews. */
 export type ReviewRatingData = {
     value: number;
     count: number;
+    sourceUrl: string;
+    asOf: string;
+};
+
+/** Per-tour rating (value only, no count) — edited on each tour document. */
+export type TourReviewRatingData = {
+    value: number;
     sourceUrl: string;
     asOf: string;
 };

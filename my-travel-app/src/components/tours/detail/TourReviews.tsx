@@ -1,7 +1,7 @@
 import { ReviewCard } from "@/components/tours/detail/ReviewCard";
 import { ReviewRowCarousel } from "@/components/tours/detail/ReviewRowCarousel";
 import { ReviewStack } from "@/components/tours/detail/ReviewStack";
-import type { ReviewRatingData } from "@/sanity/queries/tours";
+import type { TourReviewRatingData } from "@/sanity/queries/tours";
 import type { TourTestimonial } from "@/sanity/queries/tourDetail";
 
 const sans = "font-[family-name:var(--font-dm-sans)]";
@@ -46,14 +46,14 @@ function RatingBadge({
   rating,
 }: {
   source: "Google" | "Tripadvisor";
-  rating: ReviewRatingData;
+  rating: TourReviewRatingData;
 }) {
   return (
     <a
       href={rating.sourceUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${rating.value.toFixed(1)} out of 5 on ${source}, based on ${rating.count} reviews as of ${rating.asOf}. Opens ${source}.`}
+      aria-label={`${rating.value.toFixed(1)} out of 5 on ${source} as of ${rating.asOf}. Opens ${source} reviews.`}
       className="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-2.5 shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
     >
       <ReviewPlatformLogo source={source} />
@@ -67,7 +67,7 @@ function RatingBadge({
           </span>
         </span>
         <span className={`block ${sans} text-[11px] text-forest/60`}>
-          {source} · {rating.count.toLocaleString()} reviews
+          {source} reviews
         </span>
       </span>
     </a>
@@ -79,14 +79,14 @@ function MobileRatingCard({
   rating,
 }: {
   source: "Google" | "Tripadvisor";
-  rating: ReviewRatingData;
+  rating: TourReviewRatingData;
 }) {
   return (
     <a
       href={rating.sourceUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${rating.value.toFixed(1)} out of 5 on ${source}, based on ${rating.count} reviews as of ${rating.asOf}. Opens ${source}.`}
+      aria-label={`${rating.value.toFixed(1)} out of 5 on ${source} as of ${rating.asOf}. Opens ${source} reviews.`}
       className="group relative w-[148px] max-w-[calc((100%-0.625rem)/2)] min-w-0 flex-none overflow-hidden rounded-2xl border border-[#E9E3D6] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
     >
       <div className="relative flex items-center gap-1.5 bg-white/95 px-2 py-2">
@@ -106,7 +106,7 @@ function MobileRatingCard({
             </span>
           </span>
           <span className={`mt-0.5 block truncate ${sans} text-[8px] leading-tight text-forest/60`}>
-            {source} · {rating.count.toLocaleString()} reviews
+            {source} reviews
           </span>
         </span>
       </div>
@@ -120,8 +120,8 @@ export function TourReviews({
   isOverall = false,
   testimonials = [],
 }: {
-  google?: ReviewRatingData;
-  tripadvisor?: ReviewRatingData;
+  google?: TourReviewRatingData;
+  tripadvisor?: TourReviewRatingData;
   isOverall?: boolean;
   testimonials?: TourTestimonial[];
 }) {
