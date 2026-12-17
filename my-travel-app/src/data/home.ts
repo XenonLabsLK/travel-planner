@@ -19,10 +19,10 @@ export const heroData = {
 };
 
 export const guideData = {
-  eyebrow: "Meet your driver",
+  eyebrow: "Meet your trip planner & driver",
   headline: "A Sigiriya local who grew up on these quiet roads",
   lead: "I'm Praneeth.",
-  body: "Long before I drove travellers along misty highland passes or to the elephant parks at dawn, these roads were simply home. I drive you personally in a private vehicle, and at cultural sites I arrange licensed guides so the history comes from the right expert.",
+  body: "Long before I drove travellers along misty highland passes or to the elephant parks at dawn, these roads were simply home. I'm not only your driver — I also plan your journey, shaping the route, pace, and stops around you. I drive you personally in a private vehicle, and at cultural sites I arrange licensed guides so the history comes from the right expert.",
   readMoreCta: {
     label: "Read More",
     href: "/about",
@@ -33,6 +33,6 @@ export const guideData = {
     href: "/contact",
   },
   image: {
-    alt: "Praneeth Senadheera, private tourist driver in Sigiriya, Sri Lanka",
+    alt: "Praneeth Moremada, private tourist driver in Sigiriya, Sri Lanka",
   },
 };
