@@ -98,10 +98,10 @@ function InquiryField({
 }: InquiryFieldProps) {
   return (
     <label
-      className={`min-w-0 flex-col justify-center rounded-[20px] border border-[#E6E3DC] bg-[#FAF9F6] px-5 py-4 ${className}`}
+      className={`group/field relative min-w-0 flex-col justify-center rounded-[20px] border border-[#E6E3DC] bg-[#FAF9F6] px-5 py-4 transition-[background-color,border-color,box-shadow] duration-300 focus-within:border-amber/60 focus-within:bg-white focus-within:shadow-[0_8px_24px_rgba(245,158,11,0.12)] ${className}`}
     >
       <span
-        className={`${sans} text-[11px] font-semibold tracking-[0.1em] text-forest/55`}
+        className={`${sans} text-[11px] font-semibold tracking-[0.1em] text-forest/55 transition-colors group-focus-within/field:text-amber`}
       >
         {label}
       </span>
@@ -214,6 +214,12 @@ export function TourInquiry() {
   const update = (key: keyof InquiryValues, value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
 
+  const isReady =
+    values.departureFrom.trim().length > 0 &&
+    values.destination.trim().length > 0 &&
+    values.departureDate.length > 0 &&
+    Number(values.guests) > 0;
+
   const openFormDialog = () => {
     const dialog = formDialogRef.current;
     if (!dialog) return;
@@ -301,7 +307,7 @@ export function TourInquiry() {
       <form
         id="inquiry"
         onSubmit={handleInlineSubmit}
-        className="relative z-10 mx-auto mt-8 grid w-full max-w-[1020px] scroll-mt-24 gap-3 rounded-none border-0 bg-transparent p-0 text-left shadow-none sm:mt-10 sm:max-w-[510px] lg:-mt-[56px] lg:max-w-[1020px] lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:rounded-[26px] lg:border lg:border-[#E5E3DE] lg:bg-white lg:p-3 lg:shadow-[0_16px_40px_rgba(35,49,40,0.12)]"
+        className="relative z-10 mx-auto mt-8 grid w-full max-w-[1020px] scroll-mt-24 gap-3 rounded-none border-0 bg-transparent p-0 text-left shadow-none transition-all duration-300 sm:mt-10 sm:max-w-[510px] lg:mt-10 lg:flex lg:max-w-[1020px] lg:items-stretch lg:gap-1 lg:rounded-[26px] lg:border lg:border-[#E5E3DE] lg:bg-white lg:p-3 lg:shadow-[0_16px_40px_rgba(35,49,40,0.12)] lg:hover:-translate-y-0.5 lg:hover:shadow-[0_20px_48px_rgba(35,49,40,0.16)]"
       >
         <InquiryField
           name="departureFrom"
@@ -309,7 +315,7 @@ export function TourInquiry() {
           placeholder="Enter departure city"
           value={values.departureFrom}
           onValueChange={(value) => update("departureFrom", value)}
-          className="hidden scale-[0.95] lg:flex lg:h-[76px] lg:py-0"
+          className="hidden lg:flex lg:h-[76px] lg:min-w-0 lg:flex-1 lg:py-0"
         />
         <InquiryField
           name="destination"
@@ -317,7 +323,7 @@ export function TourInquiry() {
           placeholder="Enter destination"
           value={values.destination}
           onValueChange={(value) => update("destination", value)}
-          className="hidden scale-[0.95] lg:flex lg:h-[76px] lg:py-0"
+          className="hidden lg:flex lg:h-[76px] lg:min-w-0 lg:flex-1 lg:py-0"
         />
         <InquiryField
           name="departureDate"
@@ -325,19 +331,45 @@ export function TourInquiry() {
           type="date"
           value={values.departureDate}
           onValueChange={(value) => update("departureDate", value)}
-          className="hidden scale-[0.95] lg:flex lg:h-[76px] lg:py-0"
+          className="hidden lg:flex lg:h-[76px] lg:min-w-0 lg:flex-1 lg:py-0"
           inputRef={inlineDateRef}
         />
-        <InquiryField
-          name="guests"
-          label={toursPageCopy.inquiry.guests}
-          placeholder="Enter number of guests"
-          inputMode="numeric"
-          numericOnly
-          value={values.guests}
-          onValueChange={(value) => update("guests", value)}
-          className="hidden scale-[0.95] lg:flex lg:h-[76px] lg:py-0"
-        />
+        {/* Guests stepper (desktop bar) */}
+        <div className="group/field relative hidden min-w-0 flex-col justify-center rounded-[20px] border border-[#E6E3DC] bg-[#FAF9F6] px-5 py-4 transition-[background-color,border-color,box-shadow] duration-300 focus-within:border-amber/60 focus-within:bg-white focus-within:shadow-[0_8px_24px_rgba(245,158,11,0.12)] lg:flex lg:h-[76px] lg:flex-1 lg:py-0">
+          <span
+            className={`${sans} text-[11px] font-semibold tracking-[0.1em] text-forest/55 transition-colors group-focus-within/field:text-amber`}
+          >
+            {toursPageCopy.inquiry.guests}
+          </span>
+          <div className="mt-1 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                update("guests", String(Math.max(0, (Number(values.guests) || 0) - 1)))
+              }
+              aria-label="Remove one guest"
+              className="grid size-7 place-items-center rounded-full border border-forest/25 text-base leading-none text-forest transition-colors hover:border-forest hover:bg-forest hover:text-background active:scale-90"
+            >
+              −
+            </button>
+            <output
+              aria-live="polite"
+              className={`${sans} min-w-[3ch] text-center text-base font-semibold text-forest tabular-nums`}
+            >
+              {values.guests || "0"}
+            </output>
+            <button
+              type="button"
+              onClick={() =>
+                update("guests", String((Number(values.guests) || 0) + 1))
+              }
+              aria-label="Add one guest"
+              className="grid size-7 place-items-center rounded-full border border-forest/25 text-base leading-none text-forest transition-colors hover:border-forest hover:bg-forest hover:text-background active:scale-90"
+            >
+              +
+            </button>
+          </div>
+        </div>
 
         <div className="flex w-full flex-col lg:w-auto lg:items-stretch">
           <button
@@ -354,10 +386,29 @@ export function TourInquiry() {
             type="submit"
             aria-haspopup="dialog"
             aria-controls="tour-inquiry-channel-dialog"
-            className={`hidden min-h-[74px] scale-[0.95] items-center justify-center gap-3 rounded-[20px] bg-amber px-7 ${sans} text-base font-semibold text-forest transition-transform transition-colors hover:scale-[0.97] hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:inline-flex lg:h-[76px]`}
+            className={`group/submit hidden min-h-[74px] items-center justify-center gap-3 rounded-[20px] px-7 ${sans} text-base font-semibold transition-all duration-300 hover:gap-4 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:inline-flex lg:h-[76px] ${
+              isReady
+                ? "bg-forest text-background hover:bg-forest/90"
+                : "bg-amber text-forest hover:bg-amber/90"
+            }`}
           >
             {toursPageCopy.inquiry.action}
-            <ArrowIcon />
+            {isReady ? (
+              <svg
+                aria-hidden="true"
+                className="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            ) : (
+              <ArrowIcon />
+            )}
           </button>
         </div>
       </form>
