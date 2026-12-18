@@ -47,19 +47,21 @@ export function Reveal({
   className,
   delay = 0,
   y = 28,
+  x = 0,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   y?: number;
+  x?: number;
 }) {
   const reduceMotion = useReducedMotion();
   if (reduceMotion) return <div className={className}>{children}</div>;
   return (
     <m.div
       className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, x, y }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={VIEWPORT}
       transition={{ duration: 0.8, ease: EASE, delay }}
     >
