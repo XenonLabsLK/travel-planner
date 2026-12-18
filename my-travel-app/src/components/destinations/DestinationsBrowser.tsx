@@ -171,7 +171,11 @@ export function DestinationsBrowser({
 
   return (
     <>
-      <nav aria-label="Browse destinations by landscape">
+      <nav
+        id="destination-filters"
+        aria-label="Browse destinations by landscape"
+        className="scroll-mt-24 sm:scroll-mt-28"
+      >
         <Container className="py-3 sm:py-4">
           <div className="relative -mr-4 sm:mx-0">
             <div

@@ -83,9 +83,9 @@ export interface DestinationDetailData extends DestinationCardItem {
 }
 
 export interface DestinationsLandingPageData {
+  heroBackgroundImage?: DestinationImage | null;
   heroImage?: DestinationImage | null;
   secondaryHeroImage?: DestinationImage | null;
-  heroCaption?: string | null;
   faqs?: DestinationFaq[] | null;
   seo?: {
     title?: string | null;
@@ -250,6 +250,13 @@ const destinationsLandingPageQuery = `*[
   _type == "destinationsLandingPage" &&
   _id == "destinationsLandingPage"
 ][0]{
+  "heroBackgroundImage": heroBackgroundImage{
+    _type,
+    asset,
+    alt,
+    hotspot,
+    crop
+  },
   "heroImage": heroImage{
     _type,
     asset,
@@ -264,7 +271,7 @@ const destinationsLandingPageQuery = `*[
     hotspot,
     crop
   },
-  heroCaption,
+
   seo { title, description },
   "faqs": faqs[]{_key, question, answer}
 }`;
