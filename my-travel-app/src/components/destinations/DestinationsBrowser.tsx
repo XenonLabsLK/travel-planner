@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
+import { Reveal } from "@/components/motion/primitives";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 import { useMobileCardStack } from "@/components/tours/useMobileCardStack";
 import type { DestinationCardItem } from "@/sanity/queries/destinations";
@@ -263,7 +264,7 @@ export function DestinationsBrowser({
               id="destination-grid"
               className="block list-none p-0 sm:grid sm:justify-items-center sm:gap-6 md:grid-cols-2 xl:grid-cols-3"
             >
-              {visibleDestinations.map((destination) => (
+              {visibleDestinations.map((destination, index) => (
                 <li
                   key={destination._id}
                   data-stack-item
@@ -273,7 +274,9 @@ export function DestinationsBrowser({
                     data-stack-inner
                     className="h-full origin-top transition-transform duration-200 ease-out motion-reduce:transition-none"
                   >
-                    <DestinationCard destination={destination} />
+                    <Reveal delay={(index % 3) * 0.06} className="h-full">
+                      <DestinationCard destination={destination} />
+                    </Reveal>
                   </div>
                 </li>
               ))}
