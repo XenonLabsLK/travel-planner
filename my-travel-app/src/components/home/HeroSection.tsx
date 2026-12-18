@@ -37,7 +37,6 @@ export default function HeroSection() {
             alt={heroData.image.alt}
             fill
             priority
-            unoptimized
             quality={90}
             sizes="100vw"
             className="object-cover object-[center_24%]"

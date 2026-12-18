@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { m } from "motion/react";
 import { TourCard } from "@/components/tours/TourCard";
 import { useMobileCardStack } from "@/components/tours/useMobileCardStack";
-import { Reveal3D, StaggerGroup, StaggerItem } from "@/components/motion/primitives";
+import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/primitives";
 import {
   TOUR_INTEREST_CATEGORIES,
   toursPageCopy,
@@ -267,14 +267,14 @@ export function TourGrid({ tours }: TourGridProps) {
           >
             <div
               data-stack-inner
-              className="h-full origin-top transition-transform duration-200 ease-out motion-reduce:transition-none"
+              className="h-full origin-top motion-reduce:transition-none"
             >
-              <Reveal3D delay={(index % 3) * 0.06} className="h-full">
+              <Reveal delay={(index % 3) * 0.06} y={22} className="h-full">
                 <TourCard
                   tour={tour}
                   variant={TOUR_VARIANTS[index % TOUR_VARIANTS.length]}
                 />
-              </Reveal3D>
+              </Reveal>
             </div>
           </li>
         ))}
@@ -306,7 +306,7 @@ export function TourGrid({ tours }: TourGridProps) {
       </div>
 
       <section
-        className="cv-auto relative mt-[var(--section-gap)] overflow-hidden rounded-[32px] bg-[#EFE8DA] px-6 py-14 text-forest sm:px-10 sm:py-16 lg:px-14 lg:py-20"
+        className="relative mt-[var(--section-gap)] overflow-hidden rounded-[32px] bg-[#EFE8DA] px-6 py-14 text-forest sm:px-10 sm:py-16 lg:px-14 lg:py-20"
         aria-labelledby="praneeth-standard-heading"
       >
         {/* Decorative rings */}
@@ -319,7 +319,7 @@ export function TourGrid({ tours }: TourGridProps) {
           className="pointer-events-none absolute -top-6 -right-6 h-36 w-36 rounded-full border border-forest/10"
         />
 
-        <Reveal3D>
+        <Reveal>
           <div className="relative max-w-[720px]">
             <p className="font-[family-name:var(--font-dm-sans)] text-xs font-semibold tracking-[0.14em] text-amber">
               THE TRAVEL WITH PRANEETH STANDARD
@@ -331,7 +331,7 @@ export function TourGrid({ tours }: TourGridProps) {
               Conscious Luxury, Frictionless Exploration
             </h2>
           </div>
-        </Reveal3D>
+        </Reveal>
 
         <StaggerGroup className="relative mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
           {praneethStandards.map((standard, index) => (

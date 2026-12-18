@@ -6,6 +6,15 @@ import { Footer } from "@/components/layout/Footer";
 import { CONTACT_PHONE_DISPLAY, SITE_URL } from "@/lib/tour-utils";
 import { getAboutPageData } from "@/sanity/queries/aboutPage";
 import { LotusPageBreaker } from "@/components/tours/LotusPageBreaker";
+import { AboutStatValue } from "@/components/about/AboutStatValue";
+import { AboutFeaturedReview } from "@/components/about/AboutFeaturedReview";
+import {
+  Parallax,
+  Reveal,
+  RevealBlur,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion/primitives";
 
 export const metadata: Metadata = {
   title: "About Praneeth | Sigiriya Private Driver & Trip Planner",
@@ -38,418 +47,468 @@ export default async function AboutPage() {
   const archImageAlt = hero?.archImageAlt || "Sigiriya Home Base";
   const featuredReview = aboutData?.featuredReview;
 
+  const stats = [
+    {
+      value: String(aboutData?.tourCount || "250"),
+      suffix: "+",
+      label: "GUESTS HOSTED",
+      description: "Solo travelers, couples, and families from 30+ countries.",
+      span: "lg:col-span-4",
+    },
+    {
+      value: "5.0",
+      suffix: " ★",
+      decimals: 1,
+      label: "GOOGLE & TRIPADVISOR",
+      description: "150+ verified five-star reviews from independent travelers.",
+      span: "lg:col-span-3",
+    },
+    {
+      value: "100",
+      suffix: "%",
+      label: "PRIVATE JOURNEYS",
+      description:
+        "Never shared with strangers—your vehicle and timing stay yours.",
+      span: "lg:col-span-2",
+    },
+    {
+      value: "9",
+      suffix: " Provinces",
+      label: "ISLAND-WIDE ROUTES",
+      description:
+        "From dry-zone kingdoms and tea hills to quiet southern bays.",
+      span: "lg:col-span-3",
+    },
+  ] as const;
+
+  const values = [
+    {
+      number: "01",
+      title: "Paced by daylight, not a clock",
+      body: "We climb Sigiriya at first light while the stone is cool, rest in garden shade during midday heat, and time safaris when elephants actually move toward the water.",
+    },
+    {
+      number: "02",
+      title: "Wildlife & village respect first",
+      body: "Before every jeep safari, I check with park trackers on herd movements so we choose the least crowded reserve and keep a calm, respectful distance from the animals.",
+    },
+    {
+      number: "03",
+      title: "Honest pricing, zero commission traps",
+      body: "No surprise detours to overpriced tourist emporiums. You get clear upfront vehicle and guiding rates, direct site-gate tickets, and genuine local lunch spots.",
+    },
+  ];
+
+  const guestPhotoSlots = Array.from({ length: 6 }).map((_, index) => ({
+    index,
+    photo: aboutData?.guestPhotos?.[index],
+  }));
+
+  const photoLayouts = [
+    "md:col-span-7 md:row-span-2",
+    "md:col-span-5",
+    "md:col-span-5",
+    "md:col-span-4",
+    "md:col-span-4",
+    "md:col-span-4",
+  ];
+
   return (
     <>
       <Header />
-      <main>
-        {/* Hero Section */}
+      <main className="overflow-x-clip bg-background text-forest">
+        {/* Hero / story intro */}
         <section
           aria-labelledby="about-hero-heading"
-          className="w-full bg-background pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32"
+          className="w-full pt-28 pb-14 sm:pt-32 sm:pb-18 lg:pt-36 lg:pb-20"
         >
-          <Container className="!max-w-[1140px] !px-6 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Headline, Editable Paragraphs & Signature */}
-            <div className="lg:col-span-7">
-              <h1
-                id="about-hero-heading"
-                className="font-serif text-[40px] sm:text-[52px] lg:text-[58px] font-normal leading-[1.08] tracking-tight text-forest"
-              >
-                <span className="block">
-                  Where my story begins <em>in Sigiriya</em>
-                </span>
-              </h1>
+          <Container className="!max-w-[1180px] !px-6">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
+              <div className="lg:col-span-7">
+                <Reveal>
+                  <p className="font-sans text-[11.5px] font-semibold tracking-[0.18em] text-[#9a5b00] uppercase">
+                    Meet your host
+                  </p>
+                </Reveal>
 
-              <div className="mt-7 max-w-[560px] space-y-5 font-sans text-[16px] sm:text-[17.5px] leading-[1.68] text-text/80">
-                <p>{paragraphOne}</p>
-                <p>{paragraphTwo}</p>
-              </div>
+                <RevealBlur delay={0.05}>
+                  <h1
+                    id="about-hero-heading"
+                    className="mt-5 max-w-[760px] font-serif text-[42px] leading-[1.04] font-normal tracking-tight text-forest sm:text-[56px] lg:text-[68px]"
+                  >
+                    <span className="block">
+                      Where my story begins <em>in Sigiriya</em>
+                    </span>
+                  </h1>
+                </RevealBlur>
 
-              <div className="mt-9 flex flex-wrap items-center gap-6 sm:gap-8">
-                <span className="font-handwriting text-[24px] sm:text-[28px] text-forest/90">
-                  — Praneeth, Sigiriya
-                </span>
-              </div>
-            </div>
+                <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+                  <Reveal delay={0.12}>
+                    <div className="max-w-[580px] space-y-5 font-sans text-[16px] leading-[1.75] text-text/80 sm:text-[17.5px]">
+                      <p>{paragraphOne}</p>
+                      <p>{paragraphTwo}</p>
+                    </div>
+                  </Reveal>
 
-            {/* Right Column: Editable Arch Photo + Fixed Captions */}
-            <div className="lg:col-span-5">
-              <div className="mx-auto w-full max-w-[430px] lg:ml-auto lg:mr-0">
-                <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-t-full rounded-b-[18px] border border-border/80 bg-[#ECE7DB]">
-                  {archImageUrl ? (
-                    <Image
-                      src={archImageUrl}
-                      alt={archImageAlt}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 430px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center px-6 text-center">
-                      <span className="font-sans text-[21px] font-medium text-forest/80">
-                        {archImageAlt}
+                  <Reveal delay={0.2}>
+                    <div className="lg:pb-2">
+                      <span className="inline-block border-l border-amber/60 pl-4 font-handwriting text-[26px] leading-none text-forest/90 sm:text-[30px]">
+                        — Praneeth, Sigiriya
                       </span>
                     </div>
-                  )}
+                  </Reveal>
                 </div>
+              </div>
 
-                <div className="mt-3.5 flex items-center justify-between gap-4 font-sans text-[11.5px] tracking-[0.14em] uppercase">
-                  <span className="text-text/60">
-                    SIGIRIYA · CENTRAL PROVINCE
-                  </span>
-                  <span className="font-medium text-[#E8832A]">
-                    5+ YEARS ON THE ROAD
-                  </span>
+              <div className="lg:col-span-5 lg:pl-4">
+                <div className="mx-auto w-full max-w-[440px] lg:ml-auto lg:mr-0">
+                  <Parallax distance={20}>
+                    <Reveal delay={0.1}>
+                      <div className="relative aspect-[4/4.9] w-full overflow-hidden rounded-t-[220px] rounded-b-[24px] border border-border/80 bg-[#ECE7DB] shadow-[0_20px_50px_-24px_rgba(35,49,40,0.28)]">
+                        {archImageUrl ? (
+                          <Image
+                            src={archImageUrl}
+                            alt={archImageAlt}
+                            fill
+                            priority
+                            sizes="(max-width: 1024px) min(100vw - 3rem, 440px), 38vw"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center px-8 text-center">
+                            <span className="font-sans text-[21px] font-medium text-forest/75">
+                              {archImageAlt}
+                            </span>
+                          </div>
+                        )}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/20 to-transparent"
+                        />
+                      </div>
+                    </Reveal>
+                  </Parallax>
+
+                  <Reveal delay={0.2}>
+                    <div className="mt-4 flex items-start justify-between gap-5 border-t border-border/70 pt-4 font-sans text-[11px] tracking-[0.16em] uppercase">
+                      <span className="text-text/60">
+                        SIGIRIYA · CENTRAL PROVINCE
+                      </span>
+                      <span className="text-right font-medium text-[#E8832A]">
+                        5+ YEARS ON THE ROAD
+                      </span>
+                    </div>
+                  </Reveal>
                 </div>
               </div>
             </div>
           </Container>
         </section>
 
-        {/* Stats Strip */}
+        {/* Proof / milestones */}
         <section
           aria-label="Key milestones"
-          className="w-full bg-background pb-20 sm:pb-24"
+          className="w-full pb-20 sm:pb-24 lg:pb-28"
         >
-          <Container className="!max-w-[1140px] !px-6">
-            <div className="grid grid-cols-1 gap-10 border-y border-border/80 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10 lg:py-14">
-              {/* 1. Tour / Guests Count (from Sanity) */}
-              <div>
-                <p className="font-serif text-[42px] sm:text-[46px] font-normal leading-none tracking-tight text-forest">
-                  {aboutData?.tourCount || "250"}+
-                </p>
-                <p className="mt-4 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase text-forest">
-                  GUESTS HOSTED
-                </p>
-                <p className="mt-2 font-sans text-[14.5px] leading-[1.6] text-text/75">
-                  Solo travelers, couples, and families from 30+ countries.
-                </p>
-              </div>
+          <Container className="!max-w-[1180px] !px-6">
+            <StaggerGroup className="grid grid-cols-1 gap-x-8 gap-y-10 border-y border-border/80 py-10 sm:grid-cols-2 sm:py-12 lg:grid-cols-12 lg:items-start lg:gap-y-0">
+              {stats.map((stat) => (
+                <StaggerItem key={stat.label} className={stat.span}>
+                  <div className="h-full lg:pr-6">
+                    <p className="font-serif text-[44px] leading-none font-normal tracking-tight text-forest sm:text-[50px]">
+                      <AboutStatValue
+                        value={stat.value}
+                        decimals={"decimals" in stat ? stat.decimals : 0}
+                      />
+                      {stat.suffix}
+                    </p>
+                    <p className="mt-4 font-sans text-[11.5px] font-semibold tracking-[0.14em] text-forest uppercase">
+                      {stat.label}
+                    </p>
+                    <p className="mt-2 max-w-[280px] font-sans text-[14.5px] leading-[1.65] text-text/75">
+                      {stat.description}
+                    </p>
+                  </div>
+                </StaggerItem>
+              ))}
+            </StaggerGroup>
+          </Container>
+        </section>
 
-              {/* 2. Rating */}
-              <div>
-                <p className="font-serif text-[42px] sm:text-[46px] font-normal leading-none tracking-tight text-forest">
-                  5.0 ★
-                </p>
-                <p className="mt-4 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase text-forest">
-                  GOOGLE &amp; TRIPADVISOR
-                </p>
-                <p className="mt-2 font-sans text-[14.5px] leading-[1.6] text-text/75">
-                  150+ verified five-star reviews from independent travelers.
-                </p>
-              </div>
+        {/* Local host values */}
+        <section
+          aria-labelledby="local-host-heading"
+          className="w-full pb-20 sm:pb-28"
+        >
+          <Container className="!max-w-[1180px] !px-6">
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+              <Reveal className="lg:col-span-4">
+                <div className="lg:sticky lg:top-28">
+                  <p className="font-sans text-[11.5px] font-semibold tracking-[0.18em] text-[#9a5b00] uppercase">
+                    The local-host difference
+                  </p>
+                  <h2
+                    id="local-host-heading"
+                    className="mt-4 font-serif text-[36px] leading-[1.1] font-normal tracking-tight text-forest sm:text-[44px] lg:text-[50px]"
+                  >
+                    What traveling with a local host actually feels like
+                  </h2>
+                  <p className="mt-5 max-w-[360px] font-sans text-[16px] leading-[1.75] text-text/75 sm:text-[17px]">
+                    The difference between hiring a taxi and traveling with
+                    someone who calls the island home shows up in small, quiet
+                    moments along the road.
+                  </p>
+                </div>
+              </Reveal>
 
-              {/* 3. Private Journeys */}
-              <div>
-                <p className="font-serif text-[42px] sm:text-[46px] font-normal leading-none tracking-tight text-forest">
-                  100%
-                </p>
-                <p className="mt-4 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase text-forest">
-                  PRIVATE JOURNEYS
-                </p>
-                <p className="mt-2 font-sans text-[14.5px] leading-[1.6] text-text/75">
-                  Never shared with strangers—your vehicle and timing stay yours.
-                </p>
-              </div>
-
-              {/* 4. Provinces */}
-              <div>
-                <p className="font-serif text-[42px] sm:text-[46px] font-normal leading-none tracking-tight text-forest">
-                  9 Provinces
-                </p>
-                <p className="mt-4 font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase text-forest">
-                  ISLAND-WIDE ROUTES
-                </p>
-                <p className="mt-2 font-sans text-[14.5px] leading-[1.6] text-text/75">
-                  From dry-zone kingdoms and tea hills to quiet southern bays.
-                </p>
-              </div>
+              <StaggerGroup className="lg:col-span-8 lg:pt-2">
+                {values.map((item) => (
+                  <StaggerItem key={item.number}>
+                    <article className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 border-t border-border/80 py-7 sm:gap-x-8 sm:py-8">
+                      <p className="pt-1 font-serif text-[22px] leading-none text-[#E8832A] italic sm:text-[24px]">
+                        {item.number}
+                      </p>
+                      <div>
+                        <h3 className="font-serif text-[24px] leading-[1.2] font-normal text-forest sm:text-[28px]">
+                          {item.title}
+                        </h3>
+                        <p className="mt-3 max-w-[640px] font-sans text-[15px] leading-[1.75] text-text/75 sm:text-[16px]">
+                          {item.body}
+                        </p>
+                      </div>
+                    </article>
+                  </StaggerItem>
+                ))}
+                <div className="border-t border-border/80" aria-hidden="true" />
+              </StaggerGroup>
             </div>
           </Container>
         </section>
-        {/* Photos with Guests (6 Slots) */}
+
+        {/* Guest photos mosaic */}
         <section
           aria-labelledby="guest-photos-heading"
-          className="w-full bg-background pb-20 sm:pb-28"
+          className="w-full pb-20 sm:pb-28"
         >
-          <Container className="!max-w-[1140px] !px-6">
-            <div className="max-w-[620px]">
-              <h2
-                id="guest-photos-heading"
-                className="font-serif text-[32px] sm:text-[40px] lg:text-[44px] font-normal leading-[1.15] tracking-tight text-forest"
-              >
-                Moments shared <em>along the way.</em>
-              </h2>
-              <p className="mt-3.5 font-sans text-[16px] sm:text-[17px] leading-[1.65] text-text/75">
-                A few snapshots from mornings on the rock, tea-country train
-                crossings, and quiet village stops with guests who started as
-                strangers and left as friends.
-              </p>
+          <Container className="!max-w-[1180px] !px-6">
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+              <Reveal className="lg:col-span-7">
+                <div>
+                  <p className="font-sans text-[11.5px] font-semibold tracking-[0.18em] text-[#9a5b00] uppercase">
+                    Moments on the road
+                  </p>
+                  <h2
+                    id="guest-photos-heading"
+                    className="mt-4 font-serif text-[34px] leading-[1.1] font-normal tracking-tight text-forest sm:text-[42px] lg:text-[48px]"
+                  >
+                    Moments shared <em>along the way.</em>
+                  </h2>
+                </div>
+              </Reveal>
+              <Reveal delay={0.08} className="lg:col-span-5">
+                <p className="max-w-[480px] font-sans text-[16px] leading-[1.75] text-text/75 sm:text-[17px] lg:ml-auto">
+                  A few snapshots from mornings on the rock, tea-country train
+                  crossings, and quiet village stops with guests who started as
+                  strangers and left as friends.
+                </p>
+              </Reveal>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-              {Array.from({ length: 6 }).map((_, index) => {
-                const photo = aboutData?.guestPhotos?.[index];
-
-                return (
-                  <div
-                    key={photo?._key || `guest-photo-slot-${index}`}
-                    className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] border border-border/80 bg-[#ECE7DB]"
-                  >
+            <StaggerGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12 md:auto-rows-[180px] md:gap-5 lg:auto-rows-[210px]">
+              {guestPhotoSlots.map(({ index, photo }) => (
+                <StaggerItem
+                  key={photo?._key || `guest-photo-slot-${index}`}
+                  className={photoLayouts[index]}
+                >
+                  <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-[22px] border border-border/80 bg-[#ECE7DB] md:aspect-auto md:h-full">
                     {photo?.url ? (
                       <Image
                         src={photo.url}
                         alt={photo.alt || `Guest photo ${index + 1}`}
                         fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 420px"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center px-6 text-center">
-                        <span className="font-sans text-[15px] font-medium text-forest/65">
+                      <div className="flex h-full min-h-[220px] w-full items-center justify-center px-6 text-center md:min-h-0">
+                        <span className="font-sans text-[14px] font-medium tracking-[0.02em] text-forest/55">
                           Guest Photo {index + 1}
                         </span>
                       </div>
                     )}
                   </div>
-                );
-              })}
-            </div>
+                </StaggerItem>
+              ))}
+            </StaggerGroup>
           </Container>
         </section>
-        {/* What Traveling With a Local Host Feels Like */}
-        <section
-          aria-labelledby="local-host-heading"
-          className="w-full bg-background pb-20 sm:pb-28"
-        >
-          <Container className="!max-w-[1140px] !px-6">
-            <div className="max-w-[660px]">
-              <h2
-                id="local-host-heading"
-                className="font-serif text-[36px] sm:text-[44px] lg:text-[50px] font-normal leading-[1.12] tracking-tight text-forest"
-              >
-                What traveling with a local host actually feels like
-              </h2>
-              <p className="mt-4 font-sans text-[16px] sm:text-[17.5px] leading-[1.65] text-text/75">
-                The difference between hiring a taxi and traveling with someone
-                who calls the island home shows up in small, quiet moments along
-                the road.
-              </p>
-            </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 lg:gap-12">
-              {/* 01 */}
-              <div className="border-t border-border/80 pt-7">
-                <p className="font-serif italic text-[22px] sm:text-[24px] leading-none text-[#E8832A]">
-                  01
-                </p>
-                <h3 className="mt-4 font-serif text-[23px] sm:text-[25px] font-normal leading-[1.25] text-forest">
-                  Paced by daylight, not a clock
-                </h3>
-                <p className="mt-3.5 font-sans text-[15px] sm:text-[15.5px] leading-[1.68] text-text/75">
-                  We climb Sigiriya at first light while the stone is cool, rest
-                  in garden shade during midday heat, and time safaris when
-                  elephants actually move toward the water.
-                </p>
-              </div>
-
-              {/* 02 */}
-              <div className="border-t border-border/80 pt-7">
-                <p className="font-serif italic text-[22px] sm:text-[24px] leading-none text-[#E8832A]">
-                  02
-                </p>
-                <h3 className="mt-4 font-serif text-[23px] sm:text-[25px] font-normal leading-[1.25] text-forest">
-                  Wildlife &amp; village respect first
-                </h3>
-                <p className="mt-3.5 font-sans text-[15px] sm:text-[15.5px] leading-[1.68] text-text/75">
-                  Before every jeep safari, I check with park trackers on herd
-                  movements so we choose the least crowded reserve and keep a
-                  calm, respectful distance from the animals.
-                </p>
-              </div>
-
-              {/* 03 */}
-              <div className="border-t border-border/80 pt-7">
-                <p className="font-serif italic text-[22px] sm:text-[24px] leading-none text-[#E8832A]">
-                  03
-                </p>
-                <h3 className="mt-4 font-serif text-[23px] sm:text-[25px] font-normal leading-[1.25] text-forest">
-                  Honest pricing, zero commission traps
-                </h3>
-                <p className="mt-3.5 font-sans text-[15px] sm:text-[15.5px] leading-[1.68] text-text/75">
-                  No surprise detours to overpriced tourist emporiums. You get
-                  clear upfront vehicle and guiding rates, direct site-gate
-                  tickets, and genuine local lunch spots.
-                </p>
-              </div>
-            </div>
-          </Container>
-        </section>
-        {/* Guide Credentials, Languages & Pickups */}
+        {/* Guide details */}
         <section
           aria-labelledby="guide-details-heading"
-          className="w-full bg-background pb-20 sm:pb-28"
+          className="w-full pb-16 sm:pb-20"
         >
-          <Container className="!max-w-[1140px] !px-6 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            {/* Left Column: Image from Sanity */}
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/4.5] w-full overflow-hidden rounded-[22px] border border-border/80 bg-[#ECE7DB]">
-                {aboutData?.guideDetails?.imageUrl ? (
-                  <Image
-                    src={aboutData.guideDetails.imageUrl}
-                    alt={
-                      aboutData.guideDetails.imageAlt ||
-                      "Praneeth, private tourist driver in Sri Lanka"
-                    }
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center px-6 text-center">
-                    <span className="font-sans text-[17px] font-medium text-forest/70">
-                      Driver &amp; Vehicle Photo
-                    </span>
+          <Container className="!max-w-[1180px] !px-6">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+              <div className="lg:col-span-5">
+                <Reveal>
+                  <div className="relative aspect-[4/4.8] w-full overflow-hidden rounded-[28px] border border-border/80 bg-[#ECE7DB]">
+                    {aboutData?.guideDetails?.imageUrl ? (
+                      <Image
+                        src={aboutData.guideDetails.imageUrl}
+                        alt={
+                          aboutData.guideDetails.imageAlt ||
+                          "Praneeth, private tourist driver in Sri Lanka"
+                        }
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 40vw"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center px-6 text-center">
+                        <span className="font-sans text-[17px] font-medium text-forest/70">
+                          Driver &amp; Vehicle Photo
+                        </span>
+                      </div>
+                    )}
                   </div>
-                )}
+                </Reveal>
               </div>
-            </div>
 
-            {/* Right Column: Hardcoded Heading/Copy + Sanity Licence, Languages & Pickups */}
-            <div className="lg:col-span-7">
-              <h2
-                id="guide-details-heading"
-                className="font-serif text-[34px] sm:text-[42px] lg:text-[48px] font-normal leading-[1.12] tracking-tight text-forest"
-              >
-                Licensed, local, and ready <em>wherever you land.</em>
-              </h2>
-
-              <p className="mt-4 max-w-[580px] font-sans text-[16px] sm:text-[17px] leading-[1.68] text-text/75">
-                Registered with the Sri Lanka Tourism Development Authority as a
-                tourist driver, I handle your transfers, driving and day-to-day
-                logistics in a private, air-conditioned vehicle. At cultural
-                sites, I arrange licensed local guides so the history comes from
-                the right expert.
-              </p>
-
-              <div className="mt-8 grid grid-cols-1 gap-8 border-t border-border/80 pt-8 sm:grid-cols-2">
-                {/* Left sub-column: Licence & Languages (from Sanity) */}
-                <div className="space-y-6">
-                  <div>
-                    <p className="font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase text-forest">
-                      LICENCE
-                    </p>
-                    <p className="mt-2.5 font-sans text-[15.5px] leading-[1.65] text-text/80">
-                      {aboutData?.guideDetails?.licence ||
-                        "SLTDA Tourist Driver (Driving Only)"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase text-forest">
-                      LANGUAGES
-                    </p>
-                    <ul className="mt-2.5 space-y-1.5 font-sans text-[15.5px] leading-[1.6] text-text/80">
-                    {(aboutData?.guideDetails?.languages &&
-                    aboutData.guideDetails.languages.length > 0
-                        ? aboutData.guideDetails.languages
-                        : ["English", "Sinhala"]
-                    ).map((language) => (
-                        <li key={language}>{language}</li>
-                    ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Right sub-column: Pickups (from Sanity) */}
-                <div>
-                  <p className="font-sans text-[11.5px] font-semibold tracking-[0.14em] uppercase text-forest">
-                    PICKUPS &amp; DROP-OFFS
+              <div className="lg:col-span-7 lg:pt-4">
+                <Reveal>
+                  <p className="font-sans text-[11.5px] font-semibold tracking-[0.18em] text-[#9a5b00] uppercase">
+                    Practical details
                   </p>
-                  <ul className="mt-2.5 space-y-1.5 font-sans text-[15.5px] leading-[1.6] text-text/80">
-                    {(aboutData?.guideDetails?.pickups &&
-                    aboutData.guideDetails.pickups.length > 0
-                      ? aboutData.guideDetails.pickups
-                      : [
-                          "Bandaranaike International Airport (CMB)",
-                          "Colombo & Negombo",
-                          "Sigiriya & Cultural Triangle",
-                          "Kandy & Hill Country",
-                        ]
-                    ).map((pickup) => (
-                      <li key={pickup}>{pickup}</li>
-                    ))}
-                  </ul>
-                </div>
+                  <h2
+                    id="guide-details-heading"
+                    className="mt-4 max-w-[720px] font-serif text-[36px] leading-[1.1] font-normal tracking-tight text-forest sm:text-[44px] lg:text-[50px]"
+                  >
+                    Licensed, local, and ready <em>wherever you land.</em>
+                  </h2>
+                </Reveal>
+
+                <Reveal delay={0.08}>
+                  <p className="mt-5 max-w-[620px] font-sans text-[16px] leading-[1.75] text-text/75 sm:text-[17px]">
+                    Registered with the Sri Lanka Tourism Development Authority
+                    as a tourist driver, I handle your transfers, driving and
+                    day-to-day logistics in a private, air-conditioned vehicle.
+                    At cultural sites, I arrange licensed local guides so the
+                    history comes from the right expert.
+                  </p>
+                </Reveal>
+
+                <Reveal delay={0.14}>
+                  <div className="mt-10 grid grid-cols-1 gap-8 border-t border-border/80 pt-8 sm:grid-cols-2 sm:gap-10">
+                    <div className="space-y-8">
+                      <div>
+                        <p className="font-sans text-[11.5px] font-semibold tracking-[0.14em] text-forest uppercase">
+                          LICENCE
+                        </p>
+                        <p className="mt-3 font-sans text-[15.5px] leading-[1.7] text-text/80">
+                          {aboutData?.guideDetails?.licence ||
+                            "SLTDA Tourist Driver (Driving Only)"}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="font-sans text-[11.5px] font-semibold tracking-[0.14em] text-forest uppercase">
+                          LANGUAGES
+                        </p>
+                        <ul className="mt-3 space-y-1.5 font-sans text-[15.5px] leading-[1.7] text-text/80">
+                          {(aboutData?.guideDetails?.languages &&
+                          aboutData.guideDetails.languages.length > 0
+                            ? aboutData.guideDetails.languages
+                            : ["English", "Sinhala"]
+                          ).map((language) => (
+                            <li key={language}>{language}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="font-sans text-[11.5px] font-semibold tracking-[0.14em] text-forest uppercase">
+                        PICKUPS &amp; DROP-OFFS
+                      </p>
+                      <ul className="mt-3 space-y-1.5 font-sans text-[15.5px] leading-[1.7] text-text/80">
+                        {(aboutData?.guideDetails?.pickups &&
+                        aboutData.guideDetails.pickups.length > 0
+                          ? aboutData.guideDetails.pickups
+                          : [
+                              "Bandaranaike International Airport (CMB)",
+                              "Colombo & Negombo",
+                              "Sigiriya & Cultural Triangle",
+                              "Kandy & Hill Country",
+                            ]
+                        ).map((pickup) => (
+                          <li key={pickup}>{pickup}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </Reveal>
               </div>
             </div>
           </Container>
         </section>
+
         <LotusPageBreaker />
-        {featuredReview ? (
-          <section
-            aria-label="Featured customer review"
-            className="w-full bg-background pb-16 sm:pb-20"
-          >
-            <Container className="!max-w-[1140px] !px-6">
-              <div className="border-b border-border/80 pb-10 text-center sm:pb-14">
-                <blockquote className="mx-auto max-w-[1050px] font-serif text-[25px] leading-[1.35] font-normal text-forest sm:text-[33px] lg:text-[42px]">
-                  “{featuredReview.quote}”
-                </blockquote>
-                <p className="mt-6 font-sans text-[14px] text-text/65 sm:text-[15px]">
-                  — {featuredReview.reviewerName} ·{" "}
-                  {featuredReview.platformVerified ? "Verified " : ""}
-                  {featuredReview.source} Review
-                </p>
-              </div>
-            </Container>
-          </section>
-        ) : null}
-        {/* Final CTA: Ready when you are */}
+
+        {featuredReview ? <AboutFeaturedReview review={featuredReview} /> : null}
+
+        {/* Final CTA */}
         <section
           aria-labelledby="about-cta-heading"
-          className="w-full bg-background pt-4 pb-24 sm:pb-32"
+          className="w-full pt-4 pb-24 sm:pb-32"
         >
-          <Container>
-            <div className="mx-auto max-w-[780px] text-center">
-              <p className="font-handwriting text-[26px] sm:text-[30px] leading-none text-[#E8832A]">
-                Ready when you are
-              </p>
+          <Container className="!max-w-[1180px] !px-6">
+            <div className="mx-auto max-w-[820px] text-center">
+              <Reveal>
+                <p className="font-handwriting text-[28px] leading-none text-[#E8832A] sm:text-[32px]">
+                  Ready when you are
+                </p>
+              </Reveal>
 
-              <h2
-                id="about-cta-heading"
-                className="mt-4 font-serif text-[38px] sm:text-[50px] lg:text-[56px] font-normal leading-[1.12] tracking-tight text-forest"
-              >
-                Tell me about the Sri Lanka you want to see.
-              </h2>
-
-              <p className="mx-auto mt-5 max-w-[540px] font-sans text-[15.5px] sm:text-[17px] leading-[1.65] text-text/75">
-                Share your dates, arrival airport, or favorite corners—I&rsquo;ll
-                reply personally with route ideas and honest timing.
-              </p>
-
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-6 sm:gap-8">
-                <a
-                  href="/contact"
-                  className="inline-flex items-center justify-center rounded-full bg-[#E08A1E] px-7 py-3.5 font-sans text-[14.5px] font-medium text-forest transition-colors hover:bg-[#cf7c15]"
+              <Reveal delay={0.08}>
+                <h2
+                  id="about-cta-heading"
+                  className="mt-4 font-serif text-[40px] leading-[1.08] font-normal tracking-tight text-forest sm:text-[52px] lg:text-[60px]"
                 >
-                  Plan Your Tour
-                </a>
+                  Tell me about the Sri Lanka you want to see.
+                </h2>
+              </Reveal>
 
-                <a
-                  href={`https://wa.me/${CONTACT_PHONE_DISPLAY.replace(/\D/g, "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-sans text-[14.5px] font-medium text-forest/80 transition-colors hover:text-forest"
-                >
-                  <span>Message on WhatsApp</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
+              <Reveal delay={0.14}>
+                <p className="mx-auto mt-5 max-w-[560px] font-sans text-[16px] leading-[1.75] text-text/75 sm:text-[17px]">
+                  Share your dates, arrival airport, or favorite corners—I’ll
+                  reply personally with route ideas and honest timing.
+                </p>
+              </Reveal>
+
+              <Reveal delay={0.2}>
+                <div className="mt-9 flex flex-wrap items-center justify-center gap-5 sm:gap-8">
+                  <a
+                    href="/contact"
+                    className="inline-flex items-center justify-center rounded-full bg-[#E08A1E] px-7 py-3.5 font-sans text-[14.5px] font-medium text-forest transition-colors hover:bg-[#cf7c15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                  >
+                    Plan Your Tour
+                  </a>
+
+                  <a
+                    href={`https://wa.me/${CONTACT_PHONE_DISPLAY.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 font-sans text-[14.5px] font-medium text-forest/80 transition-colors hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                  >
+                    <span>Message on WhatsApp</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </Reveal>
             </div>
           </Container>
         </section>
-        
       </main>
       <Footer />
     </>

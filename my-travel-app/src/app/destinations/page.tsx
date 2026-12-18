@@ -116,7 +116,6 @@ export default async function DestinationsPage() {
               alt=""
               fill
               preload
-              unoptimized
               sizes="100vw"
               className="object-cover object-[65%_90%] sm:object-[65%_80%]"
             />
