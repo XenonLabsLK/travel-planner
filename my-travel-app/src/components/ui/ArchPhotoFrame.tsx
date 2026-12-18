@@ -8,6 +8,8 @@ interface ArchPhotoFrameProps {
   caption?: string;
   showTopAccent?: boolean;
   accentClassName?: string;
+  frameClassName?: string;
+  align?: "center" | "right";
   className?: string;
 }
 
@@ -19,10 +21,14 @@ export function ArchPhotoFrame({
   caption,
   showTopAccent = true,
   accentClassName = "mb-16",
+  frameClassName = "border border-border/70",
+  align = "center",
   className = "",
 }: ArchPhotoFrameProps) {
   return (
-    <div className={`relative mx-auto w-full max-w-md ${className}`}>
+    <div
+      className={`relative ${align === "right" ? "ml-auto" : "mx-auto"} w-full max-w-md ${className}`}
+    >
 
       {/* Top Amber Dot & Vertical Tick */}
       {showTopAccent && (
@@ -36,7 +42,9 @@ export function ArchPhotoFrame({
       )}
 
       {/* Arched Photo Container */}
-      <div className="relative z-10 mx-auto aspect-[4/4.7] w-[88%] overflow-hidden rounded-t-full border border-border/70 bg-border/30">
+      <div
+        className={`relative z-10 mx-auto aspect-[4/4.7] w-[88%] overflow-hidden rounded-t-full ${frameClassName} bg-border/30`}
+      >
         <Image
           src={src}
           alt={alt}

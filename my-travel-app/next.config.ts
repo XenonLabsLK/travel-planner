@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: path.resolve(__dirname),
+  },
   // Static export for Cloudflare Pages (staging): every page is prerendered
   // at build time and served as static files, so no Worker runs per request
   // (avoids the free Workers 10ms CPU/request limit entirely).

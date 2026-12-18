@@ -1,7 +1,7 @@
 export const destinationsPageCopy = {
-  title: "A Journey through thousand memories",
+  title: "A Journey Beyond Destinations",
   introduction:
-    "Ancient kingdoms, misty highlands and quiet shores. Discover the Sri Lanka I call home—one unhurried place at a time.",
+    "From wild jungles to golden shores, discover the beauty and stories of Sri Lanka.",
   handwrittenNote: "Not just places. A thousand little stories.",
   localHostEyebrow: "A LOCAL MAKES THE DIFFERENCE",
   localHostTitle: "The places I know. The moments you’ll remember.",
