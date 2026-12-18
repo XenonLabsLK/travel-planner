@@ -32,14 +32,22 @@ function DestinationCard({
   const metaLine =
     destination.places || destination.primaryRegion || destination.region;
   const sans = "font-[family-name:var(--font-dm-sans)]";
+  const titleLink = (
+    <Link
+      href={`/destinations/${destination.slug}`}
+      className="after:absolute after:inset-0 after:z-[1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+    >
+      {destination.title}
+    </Link>
+  );
 
   return (
     <article
       id={`destination-${destination.slug}`}
       aria-labelledby={`destination-${destination.slug}-heading`}
-      className="group mx-auto flex h-[460px] w-full max-w-[400px] min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)] sm:h-[470px] lg:h-[505px] scroll-mt-28"
+      className="group/card relative mx-auto flex h-[460px] w-[400px] max-w-full min-w-0 flex-col overflow-hidden rounded-[24px] bg-forest shadow-[0_24px_48px_-18px_rgba(35,49,40,0.16)] transition-[box-shadow,transform] duration-500 hover:shadow-[0_32px_64px_-20px_rgba(35,49,40,0.3)] active:scale-[0.995] sm:h-[470px] sm:rounded-[30px] lg:h-[505px] scroll-mt-28"
     >
-      <div className="relative aspect-[4/3] shrink-0 overflow-hidden">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         <SanityImageFrame
           image={
             destination.image
@@ -52,56 +60,57 @@ function DestinationCard({
           width={900}
           height={675}
           sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
-          className="absolute inset-0 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
         />
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5">
-        <h3
-          id={`destination-${destination.slug}-heading`}
-          className="shrink-0 line-clamp-2 font-serif text-[23px] leading-[1.35] font-semibold text-forest"
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
+        />
+        <span
+          aria-hidden="true"
+          className="card-hover-only absolute right-5 top-5 z-10 flex h-10 w-10 scale-75 items-center justify-center rounded-full border border-amber/40 bg-black/10 text-amber opacity-0 backdrop-blur-md transition-all duration-500 group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:scale-100 group-hover/card:opacity-100"
         >
-          {destination.title}
-        </h3>
-        <div className="mt-[2px] flex min-h-0 flex-1 items-center">
-          <p
-            className={`line-clamp-2 min-h-[48px] ${sans} text-sm leading-6 text-forest/70`}
+          <svg
+            className="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            {destination.summary}
+            <path d="M7 7h10v10" />
+            <path d="M7 17 17 7" />
+          </svg>
+        </span>
+        <div className="absolute inset-0 flex flex-col justify-end p-5 text-white sm:p-6 md:p-8">
+          <p className={`${sans} text-[10px] tracking-[0.16em] text-white/60 uppercase`}>
+            {destination.primaryRegion ?? destination.region}
           </p>
-        </div>
-
-        <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
-          <div
-            className={`flex min-h-10 min-w-0 flex-col justify-center ${sans} text-[13px] leading-6 font-medium text-forest/80`}
+          <h3
+            id={`destination-${destination.slug}-heading`}
+            className="mt-1 font-serif text-2xl font-normal leading-tight tracking-tight md:text-3xl"
           >
-            {metaLine ? (
-              <p className="flex min-w-0 items-center gap-2">
-                <svg
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-amber"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                  <circle cx="12" cy="10" r="2.5" />
-                </svg>
-                <span className="line-clamp-2 min-w-0 leading-[1.35]" title={metaLine}>
-                  {metaLine}
-                </span>
-              </p>
-            ) : null}
+            {titleLink}
+          </h3>
+          <div className="card-reveal mt-2 grid grid-rows-[1fr] transition-all duration-700 ease-out sm:grid-rows-[0fr] group-hover/card:grid-rows-[1fr] group-focus-within/card:grid-rows-[1fr]">
+            <p className="line-clamp-2 overflow-hidden font-[family-name:var(--font-dm-sans)] text-sm leading-[1.6] text-white/80">
+              {destination.summary}
+            </p>
           </div>
-          <Link
-            href={`/destinations/${destination.slug}`}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-amber px-4 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-          >
-            Explore
-          </Link>
+          <div className={`mt-6 flex items-center justify-between gap-4 border-t border-white/15 pt-4 ${sans} text-[10px] tracking-[0.16em] text-white/60 uppercase transition-colors duration-500 group-hover/card:text-white`}>
+            <span
+              className="min-w-0 flex-1 line-clamp-2 whitespace-normal leading-[1.4]"
+              title={metaLine}
+            >
+              {metaLine}
+            </span>
+            <span className="flex shrink-0 items-center">
+              <span className="transition-colors group-hover/card:text-amber">
+                Explore
+              </span>
+            </span>
+          </div>
         </div>
       </div>
     </article>

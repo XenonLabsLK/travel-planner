@@ -5,18 +5,14 @@ import { Reveal } from "@/components/motion/primitives";
 
 interface PrivateToursSectionProps {
   tours: HomeTourCarouselItem[];
-  headingPrefix?: string;
-  highlightedWord?: string;
-  headingSuffix?: string;
+  heading?: string;
   description?: string;
   className?: string;
 }
 
 export function PrivateToursSection({
   tours,
-  headingPrefix = "Private Tours shaped by your",
-  highlightedWord = "pace",
-  headingSuffix = ", not checklists",
+  heading = "Private Tours shaped by your pace, not checklists",
   description = "Whether you have a quiet morning around Sigiriya or a full week across Sri Lanka, each private tour is planned around daylight, seasonal roads, and unhurried time on the ground.",
   className = "",
 }: PrivateToursSectionProps) {
@@ -33,9 +29,7 @@ export function PrivateToursSection({
               id="private-tours-heading"
               className="font-serif text-[38px] font-normal leading-[1.18] tracking-tight text-forest sm:text-[50px]"
             >
-              {headingPrefix}{" "}
-              <span className="ml-1 italic text-[#E8832A]">{highlightedWord}</span>
-              {headingSuffix}
+              {heading}
             </h2>
           </Reveal>
 
