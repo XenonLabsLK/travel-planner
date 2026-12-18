@@ -5,6 +5,7 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { DestinationsBrowser } from "@/components/destinations/DestinationsBrowser";
+import { DestinationScrollLink } from "@/components/destinations/DestinationScrollLink";
 import { TourFaq } from "@/components/tours/detail/TourFaq";
 import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
 import { Container } from "@/components/ui/Container";
@@ -32,6 +33,7 @@ function getDestinationImageUrl(
     .width(width)
     .height(height)
     .fit("crop")
+    .auto("format")
     .quality(85)
     .url();
 }
@@ -46,8 +48,15 @@ export async function generateMetadata(): Promise<Metadata> {
     return { alternates: { canonical: url } };
   }
 
-  const image = getDestinationImageUrl(landingPage?.heroImage, 1200, 630);
-  const imageAlt = landingPage?.heroImage?.alt ?? title;
+  const image = getDestinationImageUrl(
+    landingPage?.heroBackgroundImage ?? landingPage?.heroImage,
+    1200,
+    630,
+  );
+  const imageAlt =
+    landingPage?.heroBackgroundImage?.alt ??
+    landingPage?.heroImage?.alt ??
+    title;
 
   return {
     title,
@@ -81,6 +90,11 @@ export default async function DestinationsPage() {
     ),
   ]);
   const faqs = landingPage?.faqs ?? [];
+  const heroBackgroundImageUrl = getDestinationImageUrl(
+    landingPage?.heroBackgroundImage,
+    1920,
+    1080,
+  );
   const heroImageUrl = getDestinationImageUrl(landingPage?.heroImage, 900, 1100);
   const secondaryHeroImageUrl = getDestinationImageUrl(
     landingPage?.secondaryHeroImage,
@@ -95,58 +109,78 @@ export default async function DestinationsPage() {
       <main className="w-full overflow-x-clip bg-background text-forest">
         <section
           aria-labelledby="destinations-hero-heading"
-          className="mx-auto max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-14 sm:pt-40 lg:px-8 lg:pb-16"
+          className="relative min-h-screen overflow-hidden bg-forest text-white"
         >
-          <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
-            <div className="max-w-[680px]">
+          {heroBackgroundImageUrl ? (
+            <Image
+              src={heroBackgroundImageUrl}
+              alt=""
+              fill
+              preload
+              unoptimized
+              sizes="100vw"
+              className="object-cover object-[65%_90%] sm:object-[65%_80%]"
+            />
+          ) : null}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/10"
+          />
+          <Container className="relative z-10 grid min-h-screen items-center gap-8 pt-36 pb-12 sm:pt-40 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:pt-28">
+            <div className="max-w-xl">
               <h1
                 id="destinations-hero-heading"
-                className="font-serif text-[clamp(2rem,8.5vw,2.625rem)] leading-[1.04] font-medium tracking-[-0.035em] sm:text-6xl lg:text-[68px]"
+                className="font-serif text-[clamp(2.75rem,7vw,5.25rem)] leading-[1.02] font-medium tracking-[-0.025em]"
               >
-                A Journey
-                <span className="block">through thousand memories</span>
+                {destinationsPageCopy.title}
               </h1>
-              <p className="mt-5 max-w-xl font-sans text-base leading-7 text-forest/70 sm:mt-7 sm:text-lg sm:leading-8">
+              <p className="mt-5 max-w-xl font-sans text-base leading-7 text-white/85 sm:text-lg sm:leading-8">
                 {destinationsPageCopy.introduction}
               </p>
-              <p className="mt-5 font-handwriting text-xl text-forest sm:mt-6 sm:text-3xl">
-                {destinationsPageCopy.handwrittenNote}
-              </p>
+              <DestinationScrollLink
+                targetId="destination-filters"
+                className="mt-7 inline-flex h-11 items-center gap-3 rounded-full border border-white/30 bg-white/10 px-6 font-sans text-sm font-medium text-white backdrop-blur-md transition-all duration-200 hover:border-white/50 hover:bg-white/20 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Explore Destinations
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="h-4 w-4"
+                >
+                  <path
+                    d="M10 3v14m0 0 6-6m-6 6-6-6"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </DestinationScrollLink>
             </div>
-
-            {heroImageUrl || secondaryHeroImageUrl ? (
-              <div className="relative mx-auto h-[360px] w-full max-w-[510px] sm:h-[500px] lg:h-[530px]">
-                {heroImageUrl ? (
-                  <div className="absolute right-2 top-0 h-[88%] w-[76%] overflow-hidden rounded-t-[50%] rounded-b-2xl bg-border">
-                    <Image
-                      src={heroImageUrl}
-                      alt={landingPage?.heroImage?.alt ?? ""}
-                      fill
-                      priority
-                      sizes="(max-width: 640px) 80vw, (max-width: 1024px) 380px, 430px"
-                      className="object-cover"
-                    />
-                  </div>
-                ) : null}
-                {secondaryHeroImageUrl ? (
-                  <div className="absolute bottom-3 left-0 z-10 h-[43%] w-[42%] overflow-hidden rounded-3xl border-[7px] border-background shadow-lg">
-                    <Image
-                      src={secondaryHeroImageUrl}
-                      alt={landingPage?.secondaryHeroImage?.alt ?? ""}
-                      fill
-                      sizes="(max-width: 640px) 44vw, 200px"
-                      className="object-cover"
-                    />
-                  </div>
-                ) : null}
-                {landingPage?.heroCaption ? (
-                  <p className="absolute left-0 top-full mt-2 w-full whitespace-nowrap text-center font-sans text-[11px] font-medium tracking-[0.12em] text-forest/65">
-                    {landingPage.heroCaption}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+            <div className="relative flex min-h-[390px] w-full max-w-[560px] items-center justify-center sm:min-h-[500px] lg:min-h-[590px] lg:justify-self-end">
+              {heroImageUrl ? (
+                <ArchPhotoFrame
+                  src={heroImageUrl}
+                  alt={landingPage?.heroImage?.alt ?? ""}
+                  showTopAccent={false}
+                  align="right"
+                  frameClassName="border-[5px] border-background shadow-2xl"
+                />
+              ) : null}
+              {secondaryHeroImageUrl ? (
+                <div className="absolute bottom-2 left-0 z-20 h-40 w-40 overflow-hidden rounded-2xl border-4 border-background shadow-xl sm:bottom-5 sm:left-[4%] sm:h-52 sm:w-52">
+                  <Image
+                    src={secondaryHeroImageUrl}
+                    alt={landingPage?.secondaryHeroImage?.alt ?? ""}
+                    fill
+                    sizes="(max-width: 640px) 160px, 208px"
+                    className="object-cover"
+                  />
+                </div>
+              ) : null}
+            </div>
+          </Container>
         </section>
 
         <DestinationsBrowser destinations={destinations} />

@@ -29,15 +29,24 @@ export const destinationsLandingPageType = defineType({
     {name: 'seo', title: 'SEO'},
   ],
   fields: [
+    defineField({
+      name: 'heroBackgroundImage',
+      title: 'Hero Background Image',
+      type: 'image',
+      group: 'hero',
+      description: 'Optional wide image displayed behind the destinations hero.',
+      options: {hotspot: true},
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'string',
+          validation: (rule) => rule.required().min(8).max(125),
+        }),
+      ],
+    }),
     heroImageField('heroImage', 'Main Hero Image'),
     heroImageField('secondaryHeroImage', 'Secondary Hero Image'),
-    defineField({
-      name: 'heroCaption',
-      title: 'Hero Image Caption',
-      type: 'string',
-      group: 'hero',
-      validation: (rule) => rule.required(),
-    }),
     defineField({
       name: 'destinations',
       title: 'Destination Grid Order',
