@@ -108,7 +108,7 @@ export default async function DestinationsPage() {
       <main className="w-full overflow-x-clip bg-background text-forest">
         <section
           aria-labelledby="destinations-hero-heading"
-          className="relative min-h-screen overflow-hidden bg-forest text-white"
+          className="relative min-h-screen overflow-hidden bg-forest text-white md:h-svh md:min-h-0"
         >
           {heroBackgroundImageUrl ? (
             <Image
@@ -125,8 +125,8 @@ export default async function DestinationsPage() {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/10"
           />
-          <Container className="relative z-10 grid min-h-screen items-center gap-8 pt-36 pb-12 sm:pt-40 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:pt-28">
-            <div className="max-w-xl">
+          <Container className="relative z-10 flex min-h-screen flex-col justify-end gap-2 pt-36 pb-12 sm:gap-4 sm:pt-40 md:grid md:h-full md:min-h-0 md:grid-cols-[0.85fr_1.15fr] md:items-end md:gap-10 md:pt-28">
+            <div className="ml-auto max-w-xl text-right md:ml-0 md:text-left">
               <h1
                 id="destinations-hero-heading"
                 className="font-serif text-[clamp(2.75rem,7vw,5.25rem)] leading-[1.02] font-medium tracking-[-0.025em]"
@@ -137,23 +137,25 @@ export default async function DestinationsPage() {
                 {destinationsPageCopy.introduction}
               </p>
             </div>
-            <div className="relative flex min-h-[390px] w-full max-w-[560px] items-center justify-center sm:min-h-[500px] lg:min-h-[590px] lg:justify-self-end">
+            <div className="relative ml-auto flex min-h-[290px] w-full max-w-[560px] items-center justify-end sm:min-h-[340px] md:ml-0 md:min-h-0 md:items-end md:justify-end md:justify-self-end">
               {heroImageUrl ? (
-                <ArchPhotoFrame
-                  src={heroImageUrl}
-                  alt={landingPage?.heroImage?.alt ?? ""}
-                  showTopAccent={false}
-                  align="right"
-                  frameClassName="border-[5px] border-background shadow-2xl"
-                />
+                <div className="-mr-4 ml-auto w-[72%] max-w-[260px] sm:-mr-[18px] sm:w-[64%] sm:max-w-[300px] md:mb-10 md:-mr-3 md:ml-auto md:w-[360px] md:max-w-none">
+                  <ArchPhotoFrame
+                    src={heroImageUrl}
+                    alt={landingPage?.heroImage?.alt ?? ""}
+                    showTopAccent={false}
+                    align="right"
+                    frameClassName="border-[5px] border-background shadow-2xl"
+                  />
+                </div>
               ) : null}
               {secondaryHeroImageUrl ? (
-                <div className="absolute bottom-2 left-0 z-20 h-40 w-40 overflow-hidden rounded-2xl border-4 border-background shadow-xl sm:bottom-5 sm:left-[4%] sm:h-52 sm:w-52">
+                <div className="absolute right-[38%] bottom-2 z-20 h-32 w-32 overflow-hidden rounded-2xl border-4 border-background shadow-xl sm:right-[30%] sm:bottom-5 sm:h-40 sm:w-40 md:right-auto md:bottom-0 md:left-[20%] md:h-44 md:w-44">
                   <Image
                     src={secondaryHeroImageUrl}
                     alt={landingPage?.secondaryHeroImage?.alt ?? ""}
                     fill
-                    sizes="(max-width: 640px) 160px, 208px"
+                    sizes="(max-width: 640px) 128px, 176px"
                     className="object-cover"
                   />
                 </div>
