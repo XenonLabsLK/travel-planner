@@ -5,7 +5,6 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { DestinationsBrowser } from "@/components/destinations/DestinationsBrowser";
-import { DestinationScrollLink } from "@/components/destinations/DestinationScrollLink";
 import { TourFaq } from "@/components/tours/detail/TourFaq";
 import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
 import { Container } from "@/components/ui/Container";
@@ -137,26 +136,6 @@ export default async function DestinationsPage() {
               <p className="mt-5 max-w-xl font-sans text-base leading-7 text-white/85 sm:text-lg sm:leading-8">
                 {destinationsPageCopy.introduction}
               </p>
-              <DestinationScrollLink
-                targetId="destination-filters"
-                className="mt-7 inline-flex h-11 items-center gap-3 rounded-full border border-white/30 bg-white/10 px-6 font-sans text-sm font-medium text-white backdrop-blur-md transition-all duration-200 hover:border-white/50 hover:bg-white/20 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              >
-                Explore Destinations
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="h-4 w-4"
-                >
-                  <path
-                    d="M10 3v14m0 0 6-6m-6 6-6-6"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </DestinationScrollLink>
             </div>
             <div className="relative flex min-h-[390px] w-full max-w-[560px] items-center justify-center sm:min-h-[500px] lg:min-h-[590px] lg:justify-self-end">
               {heroImageUrl ? (
