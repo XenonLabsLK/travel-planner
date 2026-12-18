@@ -5,10 +5,6 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
-  // Static export for Cloudflare Pages (staging): every page is prerendered
-  // at build time and served as static files, so no Worker runs per request
-  // (avoids the free Workers 10ms CPU/request limit entirely).
-  output: "export",
   // Development-only: allows phones/tablets (and other devs) to load the app over
   // the LAN. Without the LAN origin here, Next.js blocks the `/_next/hmr`
   // WebSocket, the dev client retries and reloads the page every ~40s — which
@@ -23,11 +19,21 @@ const nextConfig: NextConfig = {
     "*.local",
   ],
   reactCompiler: true,
-  // The optimizer would need a server at request time, which a static
-  // export doesn't have. Sanity images are instead sized at the CDN via
-  // URL parameters (see the GROQ queries / @sanity/image-url builder).
+  // Server deployments (Vercel staging / Netlify production) run the image
+  // optimizer, so Sanity images are resized, converted to modern formats and
+  // cached instead of being fetched at full size.
   images: {
-    unoptimized: true,
+    qualities: [75, 90],
+    // Sanity asset URLs are content-hashed, so an optimized variant for a
+    // given URL never goes stale - cache it for a year.
+    minimumCacheTTL: 60 * 60 * 24 * 365,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.sanity.io",
+        pathname: "/images/**",
+      },
+    ],
   },
 };
 

@@ -84,8 +84,8 @@ export default function Header() {
   const pillTone = mobileMenuOpen
     ? "border-border/80 bg-background/95 shadow-[var(--shadow-card)]"
     : isScrolled
-      ? "border-border/80 bg-background/90 shadow-[var(--shadow-card)]"
-      : "border-white/30 bg-white/55 shadow-none";
+      ? "border-border/80 bg-background/95 shadow-[var(--shadow-card)]"
+      : "border-white/40 bg-white/85 shadow-none";
 
   return (
     <header
@@ -96,7 +96,7 @@ export default function Header() {
     >
       <Container className="pointer-events-auto relative">
         <div
-          className={`relative z-10 flex items-center justify-between gap-3 rounded-full border px-3 py-1.5 backdrop-blur-md transition-all duration-500 sm:px-4 md:py-2.5 lg:py-1.5 ${pillTone}`}
+          className={`relative z-10 flex items-center justify-between gap-3 rounded-full border px-3 py-1.5 transition-all duration-500 sm:px-4 md:py-2.5 lg:py-1.5 ${pillTone}`}
         >
           {/* Left: Compact Monogram + Brand Name */}
           <Link

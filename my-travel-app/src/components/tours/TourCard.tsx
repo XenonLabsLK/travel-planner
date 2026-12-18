@@ -57,7 +57,7 @@ function ArrowBadge() {
   return (
     <span
       aria-hidden="true"
-      className="card-hover-only absolute right-5 top-5 flex h-10 w-10 scale-75 items-center justify-center rounded-full border border-amber/40 bg-black/10 text-amber opacity-0 backdrop-blur-md transition-all duration-500 group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:scale-100 group-hover/card:opacity-100"
+      className="card-hover-only absolute right-5 top-5 flex h-10 w-10 scale-75 items-center justify-center rounded-full border border-amber/40 bg-black/10 text-amber opacity-0 transition-all duration-500 group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:scale-100 group-hover/card:opacity-100"
     >
       <svg
         className="h-4 w-4"
@@ -167,7 +167,7 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
   return (
     <article
       ref={cardRef}
-      className={`group/card relative flex h-full flex-col overflow-hidden rounded-[24px] shadow-[0_24px_48px_-18px_rgba(35,49,40,0.16)] transition-[box-shadow,transform] duration-500 hover:shadow-[0_32px_64px_-20px_rgba(35,49,40,0.3)] active:scale-[0.995] sm:rounded-[30px] ${
+      className={`group/card relative flex h-full flex-col overflow-hidden rounded-[24px] shadow-[0_18px_32px_-16px_rgba(35,49,40,0.18)] transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_24px_40px_-18px_rgba(35,49,40,0.28)] active:scale-[0.995] sm:rounded-[30px] ${
         touchActive ? "is-touch-active" : ""
       }`}
     >
@@ -177,10 +177,10 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
           <div className="relative min-h-[240px] flex-1 overflow-hidden bg-forest">
             <SanityImageFrame
               image={tour.featuredImage}
-              width={1400}
-              height={900}
+              width={900}
+              height={580}
               sizes="(max-width: 767px) 100vw, 60vw"
-              className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-105"
+              className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-110"
             />
             <div
               aria-hidden="true"
@@ -198,7 +198,7 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
               <span className="shrink-0">{tour.duration}</span>
             </div>
 
-            <h3 className="mt-2 font-serif text-2xl font-normal leading-tight tracking-tight text-forest md:text-[27px]">
+            <h3 className="mt-2 font-serif text-2xl font-normal leading-tight tracking-tight text-forest md:text-[22px] lg:text-[27px]">
               {titleLink("transition-colors hover:text-amber")}
             </h3>
 
@@ -222,10 +222,10 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
           <div className="relative min-h-[380px] flex-1 overflow-hidden sm:min-h-[420px]">
             <SanityImageFrame
               image={tour.featuredImage}
-              width={1400}
-              height={900}
+              width={900}
+              height={580}
               sizes="(max-width: 767px) 100vw, 66vw"
-              className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-105"
+              className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-110"
             />
 
             <div
@@ -256,7 +256,7 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
                   <span className="break-words">{tour.locationLabel}</span>
                 </p>
 
-                <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-3xl">
+                <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-[22px] lg:text-3xl">
                   {titleLink("")}
                 </h3>
                 <SummaryReveal summary={tour.summary} />
@@ -277,7 +277,7 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
               </div>
             ) : (
               <div className="absolute inset-0 flex flex-col justify-end p-6 text-white md:p-8">
-                <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-3xl">
+                <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-[22px] lg:text-3xl">
                   {titleLink("")}
                 </h3>
                 <SummaryReveal summary={tour.summary} />

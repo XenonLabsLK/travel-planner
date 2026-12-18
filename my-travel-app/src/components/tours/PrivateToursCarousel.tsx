@@ -1,37 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { client } from "@/sanity/client";
 import type { HomeTourCarouselItem } from "@/sanity/queries/tours";
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { EASE } from "@/components/motion/primitives";
 
 const builder = createImageUrlBuilder(client);
 
 interface PrivateToursCarouselProps {
   tours: HomeTourCarouselItem[];
-  autoPlayMs?: number;
 }
 
-export function PrivateToursCarousel({
-  tours,
-  autoPlayMs = 4500,
-}: PrivateToursCarouselProps) {
+export function PrivateToursCarousel({ tours }: PrivateToursCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
   const reduceMotion = useReducedMotion();
   const sceneRef = useRef<HTMLDivElement>(null);
-  const lastIndexRef = useRef(0);
 
   const { scrollYProgress } = useScroll({
     target: sceneRef,
@@ -39,46 +26,7 @@ export function PrivateToursCarousel({
   });
   const frameScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.96, 1, 0.96]);
 
-  const { scrollYProgress: pinProgress } = useScroll({
-    target: sceneRef,
-    offset: ["start start", "end end"],
-  });
-
   const count = tours.length;
-
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
-    const update = () => setIsDesktop(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
-  // Keep the hysteresis reference in sync with non-scroll changes (clicks, autoplay, drag).
-  useEffect(() => {
-    lastIndexRef.current = activeIndex;
-  }, [activeIndex]);
-
-  // While pinned on desktop, scrolling steps through the tours. Only swap once the
-  // scroll has moved well past the midpoint so cards don't flicker at boundaries.
-  useMotionValueEvent(pinProgress, "change", (latest) => {
-    if (!isDesktop || reduceMotion || count <= 1) return;
-    const position = latest * (count - 1);
-    const current = lastIndexRef.current;
-    if (Math.abs(position - current) < 0.6) return;
-    const next = Math.min(count - 1, Math.max(0, Math.round(position)));
-    lastIndexRef.current = next;
-    setActiveIndex(next);
-  });
-
-  useEffect(() => {
-    // Autoplay only when the section is not pinned (mobile/tablet).
-    if (isDesktop || count <= 1 || isPaused || !autoPlayMs) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % count);
-    }, autoPlayMs);
-    return () => clearInterval(timer);
-  }, [count, isPaused, autoPlayMs, isDesktop]);
 
   if (count === 0) return null;
 
@@ -97,44 +45,17 @@ export function PrivateToursCarousel({
   const prevImg = getImg(prevTour, 450, 520);
   const nextImg = getImg(nextTour, 450, 520);
 
-  // Step one tour at a time in either direction. When the section is pinned,
-  // the page scroll follows so the scroll-linked index doesn't snap back.
+  // Step one tour at a time in either direction; the section itself scrolls normally.
   const stepTo = (target: number) => {
-    const next = ((target % count) + count) % count;
-    setActiveIndex(next);
-    if (isDesktop && !reduceMotion && sceneRef.current) {
-      const scene = sceneRef.current;
-      const top = scene.getBoundingClientRect().top + window.scrollY;
-      const pinDistance = Math.max(0, scene.offsetHeight - window.innerHeight);
-      const y =
-        count > 1 ? top + (next / (count - 1)) * pinDistance : top;
-      document.dispatchEvent(
-        new CustomEvent("twp:scroll-to-y", { detail: y }),
-      );
-    }
+    setActiveIndex(((target % count) + count) % count);
   };
 
   return (
-    <div
-      ref={sceneRef}
-      className={`mt-8 sm:mt-10 ${reduceMotion ? "" : "lg:h-[calc(100vh+var(--tours-scroll))]"}`}
-      style={
-        { "--tours-scroll": `${Math.max(count - 1, 1) * 45}vh` } as CSSProperties
-      }
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
-      <div
-        className={
-          reduceMotion
-            ? ""
-            : "lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center"
-        }
-      >
-        {/* 3 Fixed Frames: Left Small | Center Arch | Right Small */}
-        <div className="mx-auto grid max-w-[1140px] grid-cols-1 items-center gap-6 px-6 md:grid-cols-[1fr_1.45fr_1fr] md:gap-8">
+    <div ref={sceneRef} className="mt-8 sm:mt-10">
+      {/* 3 Fixed Frames: Left Small | Center Arch | Right Small */}
+      <div className="mx-auto grid max-w-[1140px] grid-cols-1 items-center gap-6 px-6 md:grid-cols-[1fr_1.45fr_1fr] md:gap-8">
           {/* LEFT FIXED FRAME (Previous Tour) */}
-          <motion.button
+          <m.button
             type="button"
             onClick={() => stepTo(prevIndex)}
             aria-label={`Show previous tour: ${prevTour.title}`}
@@ -165,15 +86,15 @@ export function PrivateToursCarousel({
                 {prevTour.summary}
               </p>
             </div>
-          </motion.button>
+          </m.button>
 
           {/* CENTER FIXED ARCH FRAME (Active Featured Tour) */}
           <div className="relative mx-auto flex w-full max-w-[360px] flex-col items-center text-center md:max-w-[330px] lg:max-w-[360px]">
-            <motion.div
+            <m.div
               className="relative aspect-[3/3.35] w-full overflow-hidden rounded-t-full rounded-b-[4px] bg-border/30"
               style={reduceMotion ? undefined : { scale: frameScale }}
               whileDrag={reduceMotion ? undefined : { scale: 0.98 }}
-              drag={isDesktop || reduceMotion ? false : "x"}
+              drag={reduceMotion ? false : "x"}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.12}
               dragMomentum={false}
@@ -186,46 +107,20 @@ export function PrivateToursCarousel({
               {tours.map((tour, index) => {
                 const image = getImg(tour, 800, 920);
                 if (!image) return null;
-                const isActive = index === activeIndex;
                 return (
-                  <motion.div
+                  <CenterImageLayer
                     key={tour._id}
-                    className="absolute inset-0 will-change-transform"
-                    initial={false}
-                    animate={{
-                      opacity: isActive ? 1 : 0,
-                      scale: isActive ? 1 : 1.04,
-                    }}
-                    transition={{ duration: 0.45, ease: EASE }}
-                    aria-hidden={!isActive}
-                  >
-                    <Image
-                      src={image}
-                      alt={tour.image?.alt || tour.title}
-                      fill
-                      unoptimized
-                      loading="eager"
-                      sizes="(max-width: 768px) 85vw, 360px"
-                      className="object-cover"
-                    />
-                  </motion.div>
+                    src={image}
+                    alt={tour.image?.alt || tour.title}
+                    isActive={index === activeIndex}
+                  />
                 );
               })}
+            </m.div>
 
-              {!isDesktop && !isPaused && count > 1 && !reduceMotion && (
-                <motion.span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 z-10 h-0.5 origin-left bg-amber"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: autoPlayMs / 1000, ease: "linear" }}
-                />
-              )}
-            </motion.div>
-
-            <motion.div
+            <m.div
               key={activeTour._id}
-              className="mt-5 min-h-[105px]"
+              className="mt-5 h-[118px] overflow-hidden sm:h-[132px]"
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.3, ease: EASE }}
@@ -246,7 +141,7 @@ export function PrivateToursCarousel({
               <p className="mx-auto mt-2.5 line-clamp-2 max-w-[380px] font-sans text-[14.5px] leading-[1.55] text-text/75 sm:text-[15px]">
                 {activeTour.summary}
               </p>
-            </motion.div>
+            </m.div>
 
             {/* Step controls: one tour at a time, either direction */}
             <div className="mt-1 flex max-w-full flex-wrap items-center justify-center gap-1">
@@ -317,7 +212,7 @@ export function PrivateToursCarousel({
           </div>
 
           {/* RIGHT FIXED FRAME (Next Tour) */}
-          <motion.button
+          <m.button
             type="button"
             onClick={() => stepTo(nextIndex)}
             aria-label={`Show next tour: ${nextTour.title}`}
@@ -348,19 +243,48 @@ export function PrivateToursCarousel({
                 {nextTour.summary}
               </p>
             </div>
-          </motion.button>
+          </m.button>
         </div>
 
-        {/* Desktop scroll progress through the listed tours */}
+        {/* Index progress through the listed tours */}
         <div className="mx-auto mt-10 hidden w-full max-w-[360px] px-6 lg:block">
           <div className="h-px w-full bg-border">
-            <motion.div
-              className="h-px origin-left bg-[#E8832A]"
-              style={{ scaleX: reduceMotion ? 1 : pinProgress }}
+            <div
+              className="h-px origin-left bg-[#E8832A] transition-transform duration-500"
+              style={{ transform: `scaleX(${(activeIndex + 1) / count})` }}
             />
           </div>
         </div>
-      </div>
     </div>
+  );
+}
+
+function CenterImageLayer({
+  src,
+  alt,
+  isActive,
+}: {
+  src: string;
+  alt: string;
+  isActive: boolean;
+}) {
+  return (
+    <m.div
+      className="absolute inset-0"
+      initial={false}
+      animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 1.04 }}
+      transition={{ duration: 0.45, ease: EASE }}
+      aria-hidden={!isActive}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        unoptimized
+        loading="eager"
+        sizes="(max-width: 768px) 85vw, 360px"
+        className="object-cover"
+      />
+    </m.div>
   );
 }

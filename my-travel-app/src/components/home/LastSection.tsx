@@ -30,7 +30,7 @@ export function PlanJourneySection({
     <section
       id="plan"
       aria-labelledby="plan-journey-heading"
-      className={`w-full bg-background pt-16 pb-20 sm:pt-20 sm:pb-28 ${className}`}
+      className={`cv-auto w-full bg-background pt-16 pb-20 sm:pt-20 sm:pb-28 ${className}`}
     >
       {/* Top Centered CTA Block */}
       <div className="mx-auto flex max-w-[960px] flex-col items-center px-6 text-center">

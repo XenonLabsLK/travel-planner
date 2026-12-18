@@ -2,7 +2,7 @@
 
 import { ReactLenis, type LenisRef } from "lenis/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 
 /**
@@ -17,6 +17,17 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<LenisRef>(null);
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
+  // Native touch momentum scrolling is smoother than Lenis on phones/tablets,
+  // so only enable it for mouse/trackpad devices.
+  const [enableSmooth, setEnableSmooth] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setEnableSmooth(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     lenisRef.current?.lenis?.resize();
@@ -54,13 +65,13 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  if (reduceMotion) return <>{children}</>;
+  if (reduceMotion || !enableSmooth) return <>{children}</>;
 
   return (
     <ReactLenis
       root
       ref={lenisRef}
-      options={{ lerp: 0.09, smoothWheel: true }}
+      options={{ lerp: 0.15, smoothWheel: true, anchors: true, overscroll: false }}
     >
       {children}
     </ReactLenis>

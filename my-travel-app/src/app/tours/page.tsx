@@ -11,7 +11,8 @@ import { toursPageCopy } from "@/data/toursPage";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 import { getToursLandingPage } from "@/sanity/queries/tours";
 import { getOverallRatings } from "@/sanity/queries/reviews";
-import { Reveal } from "@/components/motion/primitives";
+import { MaskLine, MaskWords, RevealBlur } from "@/components/motion/primitives";
+import { HeroParallax } from "@/components/motion/HeroParallax";
 
 export const metadata: Metadata = {
   title: "Private Sri Lanka Tours & Day Trips | Travel with Praneeth",
@@ -50,28 +51,26 @@ export default async function ToursPage() {
         <SectionStack className="pb-[var(--section-gap)]">
           <section className="w-full">
             {/* Cinematic full-bleed hero */}
-            <Reveal>
-              <div className="relative min-h-[100svh] w-full overflow-hidden bg-forest text-white">
-                <div className="hero-media-zoom absolute inset-0">
+            <HeroParallax
+              media={
+                <div className="absolute inset-0">
                   <SanityHeroImage
                     image={content?.featuredImage}
-                    desktopWidth={1800}
-                    desktopHeight={1000}
+                    desktopWidth={1920}
+                    desktopHeight={1080}
+                    mobileWidth={900}
+                    mobileHeight={1500}
                     coverMobile
                     priority
+                    cropStartPx={150}
                     className="absolute inset-0"
                   />
                 </div>
-
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10"
-                />
-
-                <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1240px] flex-col justify-end px-5 pt-28 pb-10 sm:px-8 sm:pb-14 lg:px-6 lg:pb-20">
-                  <div className="ml-auto flex w-full max-w-[760px] flex-col items-end text-right">
+              }
+            >
+              <div className="ml-auto flex w-full max-w-[760px] flex-col items-end text-right">
                     {reviewRatings.length > 0 ? (
-                      <div className="mb-6 flex max-w-full items-center divide-x divide-forest/15 overflow-hidden rounded-full bg-white/95 shadow-md backdrop-blur-sm">
+                      <div className="mb-6 flex max-w-full items-center divide-x divide-forest/15 overflow-hidden rounded-full bg-white/95 shadow-md">
                         {reviewRatings.map(({ source, rating }) => (
                           <a
                             key={source}
@@ -112,22 +111,27 @@ export default async function ToursPage() {
                     ) : null}
 
                     <h1 className="font-serif text-[clamp(2.15rem,7.5vw,3.1rem)] leading-[1.06] font-semibold text-white sm:text-6xl lg:text-[68px]">
-                      {toursPageCopy.titleLineOne}
+                      <MaskWords text={toursPageCopy.titleLineOne} />
                       <br />
-                      {toursPageCopy.titleLineTwoPrefix}{" "}
-                      <span className="relative inline-block rounded-md bg-amber px-2 text-forest">
-                        {/* {toursPageCopy.brandName} */}
-                        Praneeth
-                      </span>
+                      <MaskWords
+                        text={toursPageCopy.titleLineTwoPrefix}
+                        delay={0.1}
+                      />{" "}
+                      <MaskLine delay={0.2}>
+                        <span className="relative inline-block rounded-md bg-amber px-2 text-forest">
+                          {/* {toursPageCopy.brandName} */}
+                          Praneeth
+                        </span>
+                      </MaskLine>
                     </h1>
 
-                    <p className="mt-5 max-w-[540px] font-[family-name:var(--font-dm-sans)] text-sm leading-[1.6] text-white/80 sm:text-base">
-                      {toursPageCopy.introduction}
-                    </p>
-                  </div>
-                </div>
+                    <RevealBlur delay={0.3}>
+                      <p className="mt-5 max-w-[540px] font-[family-name:var(--font-dm-sans)] text-sm leading-[1.6] text-white/80 sm:text-base">
+                        {toursPageCopy.introduction}
+                      </p>
+                    </RevealBlur>
               </div>
-            </Reveal>
+            </HeroParallax>
 
             <div
               id="plan-your-tour"

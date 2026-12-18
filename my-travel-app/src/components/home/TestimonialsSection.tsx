@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { CustomerReviewItem } from "@/sanity/queries/reviews";
 import {
   AnimatePresence,
-  motion,
+  m,
   useReducedMotion,
   useScroll,
 } from "motion/react";
@@ -144,7 +144,7 @@ export function SharedMemoriesSection({
       id="reviews"
       ref={sectionRef}
       aria-labelledby="shared-memories-heading"
-      className={`relative w-full overflow-hidden bg-background pb-20 sm:pb-28 ${className}`}
+      className={`cv-auto relative w-full overflow-hidden bg-background pb-20 sm:pb-28 ${className}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -221,7 +221,7 @@ export function SharedMemoriesSection({
             {/* Main Quote — fixed slot so the section never jumps between reviews */}
             <div className="mt-6 h-[168px] overflow-hidden sm:h-[204px] lg:h-[228px]">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.blockquote
+                <m.blockquote
                   key={activeIndex}
                   className="line-clamp-6 cursor-grab font-serif text-[19px] leading-[1.45] font-normal text-forest select-none active:cursor-grabbing sm:text-[24px] sm:leading-[1.4] lg:text-[27px] lg:leading-[1.38]"
                   initial={reduceMotion ? false : { opacity: 0, y: 18 }}
@@ -242,7 +242,7 @@ export function SharedMemoriesSection({
                   }}
                 >
                   “{active.quote}”
-                </motion.blockquote>
+                </m.blockquote>
               </AnimatePresence>
             </div>
 
@@ -317,7 +317,7 @@ export function SharedMemoriesSection({
                           }`}
                         >
                           {isActive && (
-                            <motion.span
+                            <m.span
                               layoutId="active-review-dot"
                               className="absolute inset-0 rounded-full bg-[#E8832A]"
                               transition={{
@@ -337,7 +337,7 @@ export function SharedMemoriesSection({
 
             {/* Scroll-linked progress */}
             <div className="mt-10 h-px w-full bg-border/60" aria-hidden="true">
-              <motion.div
+              <m.div
                 className="h-px origin-left bg-[#E8832A]"
                 style={{ scaleX: reduceMotion ? 1 : scrollYProgress }}
               />

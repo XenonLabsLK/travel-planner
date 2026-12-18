@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   getSanityImageUrl,
   getSanityImageUrlNatural,
@@ -101,6 +103,11 @@ export function SanityHeroImage({
   desktopWidth = 2000,
   desktopHeight = 760,
   coverMobile = false,
+  mobileWidth = 900,
+  mobileHeight = 760,
+  objectPosition,
+  imageClassName = "",
+  cropStartPx = 0,
 }: {
   image?: SanityImageValue | null;
   priority?: boolean;
@@ -108,6 +115,12 @@ export function SanityHeroImage({
   desktopWidth?: number;
   desktopHeight?: number;
   coverMobile?: boolean;
+  mobileWidth?: number;
+  mobileHeight?: number;
+  objectPosition?: string;
+  imageClassName?: string;
+  /** Skip this many pixels from the image's left edge before cropping (clamped). */
+  cropStartPx?: number;
 }) {
   const { clamped, extreme } = getHeroRatio(image);
   const displayed = getDisplayedDimensions(image);
@@ -116,6 +129,38 @@ export function SanityHeroImage({
   const desktopSrcSet = image?.asset
     ? getDesktopSrcSet(image, desktopWidth, desktopHeight)
     : undefined;
+
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [cropOffset, setCropOffset] = useState<number | null>(null);
+
+  // Start the crop `cropStartPx` from the image's left edge below desktop,
+  // clamped to the horizontal overflow so no blank strip can appear.
+  useEffect(() => {
+    if (!cropStartPx) return;
+
+    const measure = () => {
+      const img = imgRef.current;
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+      const box = img.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const displayedWidth = Math.max(
+        box.width,
+        box.height * (img.naturalWidth / img.naturalHeight),
+      );
+      const overflow = Math.max(0, displayedWidth - box.width);
+      const shift = Math.min(cropStartPx, overflow);
+      setCropOffset(window.innerWidth >= 1024 || shift <= 0 ? null : shift);
+    };
+
+    measure();
+    const img = imgRef.current;
+    img?.addEventListener("load", measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      img?.removeEventListener("load", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [cropStartPx]);
 
   return (
     <div
@@ -143,21 +188,28 @@ export function SanityHeroImage({
               sizes="100vw"
             />
             <img
+              ref={imgRef}
               src={
                 coverMobile
-                  ? getSanityImageUrl(image, 900, 760, HERO_QUALITY)
+                  ? getSanityImageUrl(image, mobileWidth, mobileHeight, HERO_QUALITY)
                   : getSanityImageUrlNatural(image, 1200, HERO_QUALITY)
               }
               alt={image.alt}
-              width={coverMobile ? 900 : displayed?.width}
-              height={coverMobile ? 760 : displayed?.height}
+              width={coverMobile ? mobileWidth : displayed?.width}
+              height={coverMobile ? mobileHeight : displayed?.height}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : undefined}
+              style={{
+                ...(objectPosition ? { objectPosition } : {}),
+                ...(cropOffset != null
+                  ? { objectPosition: `-${cropOffset}px center` }
+                  : {}),
+              }}
               className={`size-full ${
                 useContainOnMobile
                   ? "object-contain sm:object-cover"
                   : "object-cover"
-              }`}
+              } ${imageClassName}`}
             />
           </picture>
         </>

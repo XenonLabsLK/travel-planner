@@ -91,7 +91,7 @@ function CompactPill({
   value: string;
 }) {
   const className =
-    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-white/85 px-3 font-sans text-[13px] font-semibold leading-none text-forest shadow-[0_1px_2px_rgba(35,49,40,0.04)] backdrop-blur-sm transition-colors";
+    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-white/85 px-3 font-sans text-[13px] font-semibold leading-none text-forest shadow-[0_1px_2px_rgba(35,49,40,0.04)] transition-colors";
 
   const content = (
     <>
