@@ -1,6 +1,5 @@
 import { perfectLabel } from "@/lib/tour-utils";
 import type { TourItineraryStep } from "@/sanity/queries/tourDetail";
-import { TourIcon, tourIconName } from "@/components/tours/detail/TourIcon";
 
 const sans = "font-[family-name:var(--font-dm-sans)]";
 
@@ -19,40 +18,62 @@ export function TourItinerary({
       >
         Your Perfect {perfectLabel(duration)}
       </h2>
+
       <ol className="section-content-gap">
         {steps.map((step, index) => {
-          const isLast = index === steps.length - 1;
+          // "Day 7" → big 07; "Start" / "Stop 2" / "Late afternoon" keep the
+          // same numeral design using the chapter position.
+          const dayMatch = /^day\s*(\d+)\b(.*)$/i.exec(step.timeOrDay.trim());
+          const chapterNumber =
+            dayMatch?.[1]?.padStart(2, "0") ??
+            String(index + 1).padStart(2, "0");
+          const dayQualifier =
+            dayMatch?.[2]?.replace(/^[\s·:–-]+/, "").trim() || null;
+          const rawLabel = dayMatch ? null : step.timeOrDay;
+
           return (
             <li
               key={`${step.timeOrDay}-${step.title}`}
-              className={`relative grid grid-cols-[18px_1fr] gap-x-2 sm:grid-cols-[18px_90px_16px_1fr] sm:gap-x-2 ${
-                isLast ? "" : "pb-8"
-              }`}
+              className="group border-t border-border/70 py-8 first:border-t-0 first:pt-0 last:pb-0"
             >
-              {isLast ? null : (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-[9px] top-[20px] -bottom-[2px] w-px -translate-x-1/2 bg-amber"
-                />
-              )}
-              <span className="relative block w-[18px] self-stretch" aria-hidden="true">
-                <span className="absolute top-0.5 left-0 size-[18px] rounded-full border-2 border-amber bg-background" />
-                <span className="absolute top-[7px] left-[5px] size-2 rounded-full bg-amber" />
-              </span>
-              <p className={`${sans} text-sm font-medium text-forest sm:pt-0.5`}>
-                {step.timeOrDay}
-              </p>
-              <TourIcon
-                name={tourIconName(step.icon)}
-                className="mt-0.5 hidden size-4 text-forest/75 sm:block"
-              />
-              <div className="col-start-2 mt-1 sm:col-start-4 sm:mt-0">
-                <h3 className="font-serif text-base leading-snug font-semibold text-forest">
-                  {step.title}
-                </h3>
-                <p className={`mt-1 pr-5 ${sans} text-justify text-sm leading-6 text-forest/65`}>
-                  {step.description}
-                </p>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-baseline sm:gap-8">
+                {/* Chapter number + day label */}
+                <div className="flex shrink-0 items-center gap-3 sm:w-[190px] sm:justify-end sm:text-right">
+                  <div className="flex flex-col items-start sm:items-end">
+                    {rawLabel ? (
+                      <span
+                        className={`${sans} text-[11px] font-semibold tracking-[0.14em] text-forest/45 uppercase`}
+                      >
+                        {rawLabel}
+                      </span>
+                    ) : null}
+
+                    {dayQualifier ? (
+                      <span
+                        className={`${sans} text-[10px] font-semibold tracking-[0.14em] text-forest/45 uppercase`}
+                      >
+                        {dayQualifier}
+                      </span>
+                    ) : null}
+
+                    <span
+                      aria-hidden="true"
+                      className="font-serif text-4xl leading-none font-normal text-amber/60 tabular-nums transition-colors duration-300 group-hover:text-amber sm:text-5xl"
+                    >
+                      {chapterNumber}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Chapter body */}
+                <div className="min-w-0 max-w-[640px]">
+                  <h3 className="font-serif text-xl leading-snug font-semibold text-forest sm:text-2xl">
+                    {step.title}
+                  </h3>
+                  <p className={`mt-2 ${sans} text-sm leading-7 text-forest/65`}>
+                    {step.description}
+                  </p>
+                </div>
               </div>
             </li>
           );

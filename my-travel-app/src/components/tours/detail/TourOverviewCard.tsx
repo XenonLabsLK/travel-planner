@@ -39,54 +39,69 @@ export function TourOverviewCard({
   return (
     <div
       id="tour-overview-card"
-      className="rounded-[20px] border border-border bg-white p-4 shadow-[0_10px_30px_rgba(35,49,40,0.08)] sm:p-5"
+      className="rounded-[20px] border border-border bg-white"
     >
-      <h2 className="font-serif text-xl font-semibold text-forest">Tour Overview</h2>
-      <dl className="mt-4 space-y-3">
-        {overviewRows.map(({ key, label, icon }) => (
-          <div key={key} className="flex items-start gap-3">
-            <TourIcon name={icon} className="mt-0.5 size-4 shrink-0 text-forest/70" />
-            <div>
-              <dt className={`${sans} text-sm font-semibold text-forest`}>{label}</dt>
-              <dd className={`${sans} text-xs leading-5 text-forest/65`}>{values[key]}</dd>
-            </div>
-          </div>
-        ))}
-      </dl>
+      <div className="px-5 pt-5 pb-4">
+        <h2 className="font-serif text-lg font-semibold text-forest">
+          Tour Overview
+        </h2>
 
-      <div className="mt-4 border-t border-border pt-4">
         {price ? (
           <>
-            <p className={`${sans} text-[11px] font-medium uppercase tracking-[0.1em] text-forest/55`}>
+            <p className={`mt-4 ${sans} text-[11px] font-medium tracking-[0.12em] text-forest/50 uppercase`}>
               From
             </p>
             <p className="mt-1 flex flex-wrap items-baseline gap-2">
-              <span className="font-serif text-3xl leading-none font-semibold text-forest sm:text-4xl">
+              <span className="font-serif text-[40px] leading-none font-semibold text-forest">
                 {price}
               </span>
-              <span className={`${sans} text-xs text-forest/60`}>per person</span>
+              <span className={`${sans} text-xs text-forest/55`}>
+                per person
+              </span>
             </p>
           </>
         ) : (
           <>
-            <p className={`${sans} text-[11px] font-medium uppercase tracking-[0.1em] text-forest/55`}>
+            <p className={`mt-4 ${sans} text-[11px] font-medium tracking-[0.12em] text-forest/50 uppercase`}>
               Pricing
             </p>
-            <p className="mt-1 font-serif text-xl leading-tight font-semibold text-forest">
+            <p className="mt-1 font-serif text-2xl leading-tight font-semibold text-forest">
               Price on request
             </p>
-            <p className={`mt-1 ${sans} text-xs leading-5 text-forest/60`}>
+            <p className={`mt-1 ${sans} text-xs leading-5 text-forest/55`}>
               Contact Praneeth for a quote.
             </p>
           </>
         )}
       </div>
 
-      <div className="mt-4 space-y-2.5">
+      <dl className="border-t border-border px-5">
+        {overviewRows.map(({ key, label, icon }) => (
+          <div
+            key={key}
+            className="flex items-start gap-3 border-b border-border/70 py-3 last:border-b-0"
+          >
+            <TourIcon
+              name={icon}
+              className="mt-0.5 size-4 shrink-0 text-amber"
+            />
+            <div className="min-w-0">
+              <dt className={`${sans} text-[11px] tracking-[0.1em] text-forest/50 uppercase`}>
+                {label}
+              </dt>
+              <dd className={`${sans} text-sm leading-5 font-medium text-forest`}>
+                {values[key]}
+              </dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+
+      <div className="p-4">
         <TourEnquireButton
           tourTitle={tourTitle}
           message={enquiryMessage}
-          className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber ${sans} text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
+          className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-amber ${sans} text-sm font-semibold text-forest transition-all duration-300 hover:-translate-y-0.5 hover:bg-amber/90 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
         >
           <TourIcon name="beach" />
           Enquire Now
