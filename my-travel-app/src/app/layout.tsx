@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 
 const fraunces = Fraunces({
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     images: [
       {
-        url: "/opengraph-image",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "Travel with Praneeth — Private Sri Lanka Tours",
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
     title: "Travel with Praneeth | Private Sri Lanka Tours",
     description:
       "Private Sri Lanka tours from Sigiriya with your own driver and locally arranged licensed guides.",
-    images: ["/opengraph-image"],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -81,7 +82,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background font-sans text-text selection:bg-amber/20">
         <GoogleAnalytics />
-        {children}
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

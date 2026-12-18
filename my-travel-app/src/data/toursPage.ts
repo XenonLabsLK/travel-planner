@@ -11,7 +11,6 @@ export const toursPageCopy = {
   brandName: "Travel with Praneeth",
   introduction:
     "Private day trips and multi-day Sri Lanka itineraries from Sigiriya. Praneeth drives you personally, with licensed guides arranged at cultural sites — planned at your pace.",
-  featuredEyebrow: "FEATURED ITINERARY OF THE MONTH",
   inquiry: {
     departureFrom: "DEPARTURE FROM",
     destination: "WHERE TO?",

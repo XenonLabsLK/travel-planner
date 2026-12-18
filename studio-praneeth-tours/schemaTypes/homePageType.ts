@@ -23,6 +23,21 @@ export const homePageType = defineType({
         rule.unique().max(3).error('Choose no more than three destinations.'),
     }),
     defineField({
+      name: 'featuredTours',
+      title: 'Tours on the Home Page',
+      description:
+        'Choose up to seven tours and arrange them in the order they should appear in the home page tour pager. Leave empty to show the first seven tours.',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'reference',
+          to: [{type: 'tour'}],
+        }),
+      ],
+      validation: (rule) =>
+        rule.unique().max(7).error('Choose no more than seven tours.'),
+    }),
+    defineField({
       name: 'guide',
       title: 'Guide Section',
       type: 'object',

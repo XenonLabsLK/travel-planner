@@ -44,8 +44,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Cloudflare / OpenNext
-.open-next/
+# Cloudflare Pages / Wrangler
 .wrangler/
 .dev.vars
 cloudflare-env.d.ts

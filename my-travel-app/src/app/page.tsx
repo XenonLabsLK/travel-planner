@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     images: [
       {
-        url: "/opengraph-image",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "Travel with Praneeth — Private Sri Lanka Tours",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: homeTitle,
     description: homeDescription,
-    images: ["/opengraph-image"],
+    images: ["/og-image.png"],
   },
 };
 

@@ -1,138 +1,264 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { toursPageCopy } from "@/data/toursPage";
 import type { TourCardData, TourReviewRatingData } from "@/sanity/queries/tours";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 
+export type TourCardVariant = "overlay" | "panel" | "poster";
+
 type TourCardProps = {
   tour: TourCardData;
+  variant?: TourCardVariant;
 };
 
-export function TourCard({ tour }: TourCardProps) {
-  const reviewRatings = [
-    { source: "Google", rating: tour.googleReviewRating },
-    { source: "Tripadvisor", rating: tour.tripadvisorReviewRating },
-  ].filter(
-    (
-      entry,
-    ): entry is {
-      source: "Google" | "Tripadvisor";
-      rating: TourReviewRatingData;
-    } => Boolean(entry.rating),
+type DisplayedRating = {
+  source: "Google" | "Tripadvisor";
+  rating: TourReviewRatingData;
+};
+
+function RatingPills({ ratings }: { ratings: DisplayedRating[] }) {
+  if (ratings.length === 0) return null;
+  return (
+    <div className="absolute left-4 top-4 right-16 z-10 card-hover-only flex flex-col items-start gap-1 opacity-0 transition-opacity duration-300 group-focus-within/card:opacity-100 group-hover/card:opacity-100">
+      {ratings.map(({ source, rating }) => (
+        <a
+          key={source}
+          href={rating.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${rating.value.toFixed(2)} rating from ${source} as of ${rating.asOf}; view source reviews`}
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/95 px-3 font-[family-name:var(--font-dm-sans)] text-xs font-semibold text-forest shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+        >
+          <span className="text-amber" aria-hidden="true">
+            ★
+          </span>
+          {rating.value.toFixed(2)}
+          <Image
+            src={
+              source === "Google"
+                ? "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_92x30dp.png"
+                : "https://cdn.simpleicons.org/tripadvisor/34E0A1"
+            }
+            alt={`${source} logo`}
+            width={source === "Google" ? 42 : 16}
+            height={16}
+            unoptimized
+          />
+        </a>
+      ))}
+    </div>
   );
-  const displayedRatings =
+}
+
+function ArrowBadge() {
+  return (
+    <span
+      aria-hidden="true"
+      className="card-hover-only absolute right-5 top-5 flex h-10 w-10 scale-75 items-center justify-center rounded-full border border-amber/40 bg-black/10 text-amber opacity-0 backdrop-blur-md transition-all duration-500 group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:scale-100 group-hover/card:opacity-100"
+    >
+      <svg
+        className="h-4 w-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M7 7h10v10" />
+        <path d="M7 17 17 7" />
+      </svg>
+    </span>
+  );
+}
+
+function SummaryReveal({ summary }: { summary: string }) {
+  return (
+    <div className="card-reveal mt-2 grid grid-rows-[0fr] transition-all duration-700 ease-out group-hover/card:grid-rows-[1fr]">
+      <p className="line-clamp-2 overflow-hidden font-[family-name:var(--font-dm-sans)] text-sm leading-[1.6] text-white/80">
+        {summary}
+      </p>
+    </div>
+  );
+}
+
+function ImageMeta({ tour }: { tour: TourCardData }) {
+  return (
+    <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/15 pt-4 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-white/60 uppercase transition-colors duration-500 group-hover/card:text-white">
+      <span className="truncate">{tour.locationLabel}</span>
+      <span className="flex shrink-0 items-center gap-2">
+        <span>{tour.duration}</span>
+        <span aria-hidden="true" className="h-3 w-px bg-white/25" />
+        <span className="transition-colors group-hover/card:text-amber">
+          {toursPageCopy.cardAction} →
+        </span>
+      </span>
+    </div>
+  );
+}
+
+export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
+  // On touch screens the first tap previews the hover state instead of
+  // navigating; a second tap (or tapping elsewhere) continues as usual.
+  const [touchActive, setTouchActive] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!touchActive) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!cardRef.current?.contains(event.target as Node)) {
+        setTouchActive(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [touchActive]);
+
+  const handlePreviewTap = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (
+      window.matchMedia("(hover: none)").matches &&
+      !touchActive
+    ) {
+      event.preventDefault();
+      setTouchActive(true);
+    }
+  };
+
+  const reviewRatings: DisplayedRating[] = [
+    { source: "Google" as const, rating: tour.googleReviewRating },
+    { source: "Tripadvisor" as const, rating: tour.tripadvisorReviewRating },
+  ].filter((entry): entry is DisplayedRating => Boolean(entry.rating));
+  const displayedRatings: DisplayedRating[] =
     reviewRatings.length > 0
       ? reviewRatings
       : tour.rating
         ? [{ source: tour.rating.source, rating: tour.rating }]
         : [];
+
+  const titleLink = (className: string) => (
+    <Link
+      href={`/tours/${tour.slug}`}
+      onClick={handlePreviewTap}
+      className={`after:absolute after:inset-0 after:z-[1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber ${className}`}
+    >
+      {tour.title}
+    </Link>
+  );
+
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E6E3DC] bg-white shadow-[0_1px_2px_rgba(35,49,40,0.06)]">
-      <div className="relative aspect-[1.62] shrink-0 overflow-hidden">
-        <SanityImageFrame
-          image={tour.featuredImage}
-          width={900}
-          height={556}
-          sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
-          className="absolute inset-0"
-        />
-
-        <span className="absolute bottom-4 left-4 rounded-full bg-forest/90 px-4 py-2 font-[family-name:var(--font-dm-sans)] text-xs font-medium text-background">
-          {tour.duration}
-        </span>
-
-        {displayedRatings.length > 0 ? (
-          <div className="absolute right-4 top-4 flex flex-wrap justify-end gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
-            {displayedRatings.map(({ source, rating }) => (
-              <a
-                key={source}
-                href={rating.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${rating.value.toFixed(2)} rating from ${source} as of ${rating.asOf}; view source reviews`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-              >
-                <span className="text-amber" aria-hidden="true">
-                  ★
-                </span>
-                {rating.value.toFixed(2)}
-                <Image
-                  src={
-                    source === "Google"
-                      ? "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_92x30dp.png"
-                      : "https://cdn.simpleicons.org/tripadvisor/34E0A1"
-                  }
-                  alt={`${source} logo`}
-                  width={source === "Google" ? 42 : 16}
-                  height={16}
-                  unoptimized
-                />
-              </a>
-            ))}
+    <article
+      ref={cardRef}
+      className={`group/card relative flex h-full flex-col overflow-hidden rounded-[24px] shadow-[0_24px_48px_-18px_rgba(35,49,40,0.16)] transition-[box-shadow,transform] duration-500 hover:shadow-[0_32px_64px_-20px_rgba(35,49,40,0.3)] active:scale-[0.995] sm:rounded-[30px] ${
+        touchActive ? "is-touch-active" : ""
+      }`}
+    >
+      {variant === "panel" ? (
+        /* Split panel: image on top, editorial info on a cream strip */
+        <div className="flex flex-1 flex-col overflow-hidden rounded-[inherit] bg-background">
+          <div className="relative min-h-[240px] flex-1 overflow-hidden bg-forest">
+            <SanityImageFrame
+              image={tour.featuredImage}
+              width={1400}
+              height={900}
+              sizes="(max-width: 767px) 100vw, 60vw"
+              className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-105"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"
+            />
+            <RatingPills ratings={displayedRatings} />
+            <ArrowBadge />
           </div>
-        ) : null}
-      </div>
 
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <h3 className="line-clamp-2 min-h-[2.44em] font-serif text-[23px] leading-[1.22] font-semibold text-forest">
-          {tour.title}
-        </h3>
-        <p className="mt-3 line-clamp-3 min-h-[72px] font-[family-name:var(--font-dm-sans)] text-sm leading-6 text-forest/70">
-          {tour.summary}
-        </p>
+          <div className="flex flex-col p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-forest/50 uppercase">
+              <span className="truncate">{tour.locationLabel}</span>
+              <span className="shrink-0">{tour.duration}</span>
+            </div>
 
-        <div className="mt-auto flex items-end justify-between gap-4 border-t border-[#EAE7E1] pt-5">
-          <div className="flex min-h-[2.875rem] min-w-0 flex-col justify-end gap-1.5 font-[family-name:var(--font-dm-sans)] text-[11.5px] leading-5 text-forest/70">
-            <p className="flex min-w-0 items-center gap-2">
-              <svg
-                aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 text-amber"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
-              <span className="min-w-0 truncate" title={tour.locationLabel}>
-                {tour.locationLabel}
-              </span>
+            <h3 className="mt-2 font-serif text-2xl font-normal leading-tight tracking-tight text-forest md:text-[27px]">
+              {titleLink("transition-colors hover:text-amber")}
+            </h3>
+
+            <p className="mt-2 line-clamp-2 font-[family-name:var(--font-dm-sans)] text-sm leading-[1.6] text-forest/65">
+              {tour.summary}
             </p>
-            {tour.distinguishingDetail ? (
-              <p className="flex min-w-0 items-center gap-2">
-                <svg
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 text-amber"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="9" r="6" />
-                  <path d="m8.5 14-1 7 4.5-2.5 4.5 2.5-1-7M9.5 9l1.7 1.7L14.5 7.5" />
-                </svg>
-                <span
-                  className="min-w-0 truncate"
-                  title={tour.distinguishingDetail}
-                >
-                  {tour.distinguishingDetail}
-                </span>
-              </p>
-            ) : null}
+
+            <span className="mt-4 inline-flex items-center gap-2 border-b border-amber/70 pb-0.5 self-start font-[family-name:var(--font-dm-sans)] text-[11px] font-semibold tracking-[0.12em] text-forest uppercase">
+              {toursPageCopy.cardAction}
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-300 group-hover/card:translate-x-1"
+              >
+                →
+              </span>
+            </span>
           </div>
-          <Link
-            href={`/tours/${tour.slug}`}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-amber px-6 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-          >
-            {toursPageCopy.cardAction}
-          </Link>
         </div>
-      </div>
+      ) : (
+        <div className="relative flex flex-1 flex-col overflow-hidden rounded-[inherit] bg-forest">
+          <div className="relative min-h-[380px] flex-1 overflow-hidden sm:min-h-[420px]">
+            <SanityImageFrame
+              image={tour.featuredImage}
+              width={1400}
+              height={900}
+              sizes="(max-width: 767px) 100vw, 66vw"
+              className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-105"
+            />
+
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
+            />
+
+            <RatingPills ratings={displayedRatings} />
+            <ArrowBadge />
+
+            {variant === "poster" ? (
+              <>
+                {/* Vertical location rail */}
+                <span className="absolute top-1/2 left-5 -translate-y-1/2 [writing-mode:vertical-rl] rotate-180 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.32em] text-white/50 uppercase">
+                  {tour.locationLabel}
+                </span>
+
+                <div className="absolute inset-x-0 bottom-0 p-6 pl-12 text-white md:p-8 md:pl-14">
+                  <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-3xl">
+                    {titleLink("")}
+                  </h3>
+                  <SummaryReveal summary={tour.summary} />
+                  <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/15 pt-4 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-white/60 uppercase transition-colors duration-500 group-hover/card:text-white">
+                    <span className="truncate">{tour.distinguishingDetail || tour.locationLabel}</span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span>{tour.duration}</span>
+                      <span aria-hidden="true" className="h-3 w-px bg-white/25" />
+                      <span className="transition-colors group-hover/card:text-amber">
+                        {toursPageCopy.cardAction} →
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="absolute inset-0 flex flex-col justify-end p-6 text-white md:p-8">
+                <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-3xl">
+                  {titleLink("")}
+                </h3>
+                <SummaryReveal summary={tour.summary} />
+                <ImageMeta tour={tour} />
+                {tour.distinguishingDetail ? (
+                  <p className="mt-2 line-clamp-1 font-[family-name:var(--font-dm-sans)] text-[11px] text-white/45">
+                    {tour.distinguishingDetail}
+                  </p>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </article>
   );
 }

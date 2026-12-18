@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { CustomerReviewItem } from "@/sanity/queries/reviews";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
+import { EASE, Parallax, Reveal } from "@/components/motion/primitives";
 
 interface SharedMemoriesSectionProps {
   reviews: CustomerReviewItem[];
@@ -103,6 +110,12 @@ export function SharedMemoriesSection({
 }: SharedMemoriesSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 0.85", "end 0.5"],
+  });
 
   const count = reviews.length;
 
@@ -128,6 +141,8 @@ export function SharedMemoriesSection({
 
   return (
     <section
+      id="reviews"
+      ref={sectionRef}
       aria-labelledby="shared-memories-heading"
       className={`relative w-full overflow-hidden bg-background pb-20 sm:pb-28 ${className}`}
       onMouseEnter={() => setIsPaused(true)}
@@ -140,21 +155,40 @@ export function SharedMemoriesSection({
         {/* Header + Top-Right Illustration Row */}
         <div className="relative flex items-start justify-between gap-8 pt-14 sm:pt-20">
           <div className="max-w-[720px] pt-2 sm:pt-4">
-            <h2
-              id="shared-memories-heading"
-              className="font-serif text-[38px] sm:text-[50px] font-normal leading-[1.15] tracking-tight text-forest"
-            >
-              A glimpse of shared memories
-            </h2>
+            {illustrationSrc && (
+              <div className="mb-6 flex justify-center md:hidden">
+                <Image
+                  src={illustrationSrc}
+                  alt=""
+                  width={120}
+                  height={138}
+                  className="h-auto w-[120px] object-contain"
+                />
+              </div>
+            )}
 
-            <p className="mt-5 font-sans text-[17px] sm:text-[18.5px] leading-[1.6] text-text/75">
-              Notes from travelers who explored Sri Lanka with Praneeth at an
-              unhurried pace.
-            </p>
+            <Reveal>
+              <h2
+                id="shared-memories-heading"
+                className="font-serif text-[38px] font-normal leading-[1.15] tracking-tight text-forest sm:text-[50px]"
+              >
+                A glimpse of shared memories
+              </h2>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <p className="mt-5 font-sans text-[17px] leading-[1.6] text-text/75 sm:text-[18.5px]">
+                Notes from travelers who explored Sri Lanka with Praneeth at an
+                unhurried pace.
+              </p>
+            </Reveal>
           </div>
 
           {illustrationSrc && (
-            <div className="pointer-events-none hidden shrink-0 md:block md:w-[205px] lg:w-[235px]">
+            <Parallax
+              distance={24}
+              className="pointer-events-none hidden shrink-0 md:block md:w-[205px] lg:w-[235px]"
+            >
               <Image
                 src={illustrationSrc}
                 alt=""
@@ -162,7 +196,7 @@ export function SharedMemoriesSection({
                 height={270}
                 className="h-auto w-full object-contain"
               />
-            </div>
+            </Parallax>
           )}
         </div>
 
@@ -174,39 +208,62 @@ export function SharedMemoriesSection({
           {/* Active Review Stage */}
           <div className="pt-8 sm:pt-10">
             {/* Top Meta Row: Orange Tag | Index Counter */}
-            <div className="flex items-center justify-between gap-4">
-              <span className="font-sans text-[14.5px] sm:text-[15.5px] font-normal text-[#E8832A]">
+            <div className="flex min-h-[20px] items-center justify-between gap-4">
+              <span className="font-sans text-[13px] font-normal text-[#E8832A] sm:text-[14px]">
                 {active.tourTag || `${active.source} Review`}
               </span>
 
-              <span className="font-sans text-[14.5px] sm:text-[15.5px] tabular-nums text-text/50">
+              <span className="font-sans text-[13px] tabular-nums text-text/50 sm:text-[14px]">
                 {currentNum}/{totalNum}
               </span>
             </div>
 
-            {/* Main Quote */}
-            <blockquote className="mt-6 font-serif text-[25px] sm:text-[33px] font-normal leading-[1.36] text-forest">
-              “{active.quote}”
-            </blockquote>
+            {/* Main Quote — fixed slot so the section never jumps between reviews */}
+            <div className="mt-6 h-[168px] overflow-hidden sm:h-[204px] lg:h-[228px]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.blockquote
+                  key={activeIndex}
+                  className="line-clamp-6 cursor-grab font-serif text-[19px] leading-[1.45] font-normal text-forest select-none active:cursor-grabbing sm:text-[24px] sm:leading-[1.4] lg:text-[27px] lg:leading-[1.38]"
+                  initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -18 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  whileDrag={reduceMotion ? undefined : { scale: 0.99 }}
+                  drag={reduceMotion ? false : "x"}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.12}
+                  dragMomentum={false}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -60) {
+                      setActiveIndex((activeIndex + 1) % count);
+                    } else if (info.offset.x > 60) {
+                      setActiveIndex((activeIndex - 1 + count) % count);
+                    }
+                  }}
+                >
+                  “{active.quote}”
+                </motion.blockquote>
+              </AnimatePresence>
+            </div>
 
             {/* Read More Link (links to original Google / Tripadvisor review) */}
-            {active.sourceUrl && (
-              <div className="mt-3">
+            <div className="mt-3 min-h-[22px]">
+              {active.sourceUrl && (
                 <a
                   href={active.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Read full review by ${active.reviewerName} on ${active.source}`}
-                  className="inline-flex items-center gap-1 font-sans text-[13.5px] sm:text-[14px] font-medium text-[#E8832A] underline-offset-4 transition-colors hover:text-forest hover:underline"
+                  className="inline-flex items-center gap-1 font-sans text-[12.5px] font-medium text-[#E8832A] underline-offset-4 transition-colors hover:text-forest hover:underline sm:text-[13.5px]"
                 >
                   <span>Read more</span>
                   <span aria-hidden="true">→</span>
                 </a>
-              </div>
-            )}
+              )}
+            </div>
 
             {/* Platform Icon + Date */}
-            <div className="mt-7 flex items-center gap-2.5 text-[13px] sm:text-[13.5px] text-text/65">
+            <div className="mt-5 flex min-h-[22px] items-center gap-2.5 text-[12px] text-text/65 sm:mt-6 sm:text-[13px]">
               <PlatformIcon source={active.source} />
               {dateLabel && (
                 <>
@@ -222,13 +279,13 @@ export function SharedMemoriesSection({
             <div className="mt-6 border-t border-border/80" />
 
             {/* Footer Row: Reviewer Name & Subtitle | Pagination Dots */}
-            <div className="mt-6 flex items-center justify-between gap-6">
-              <div>
-                <p className="font-sans text-[15px] sm:text-[16px] font-normal text-forest">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="min-h-[40px]">
+                <p className="font-sans text-[14px] font-normal text-forest sm:text-[15px]">
                   — {active.reviewerName}
                 </p>
                 {active.tripSubtitle && (
-                  <p className="mt-1 font-sans text-[13px] sm:text-[13.5px] text-text/55">
+                  <p className="mt-1 font-sans text-[12px] text-text/55 sm:text-[13px]">
                     {active.tripSubtitle}
                   </p>
                 )}
@@ -236,7 +293,7 @@ export function SharedMemoriesSection({
 
               {count > 1 && (
                 <div
-                  className="flex items-center gap-2"
+                  className="flex max-w-full flex-wrap items-center justify-end"
                   role="tablist"
                   aria-label="Select review"
                 >
@@ -250,16 +307,40 @@ export function SharedMemoriesSection({
                         aria-selected={isActive}
                         aria-label={`Show review ${idx + 1} from ${item.reviewerName}`}
                         onClick={() => setActiveIndex(idx)}
-                        className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
-                          isActive
-                            ? "w-7 bg-[#E8832A]"
-                            : "w-2 bg-text/25 hover:bg-text/45"
-                        }`}
-                      />
+                        className="group flex h-11 w-8 cursor-pointer items-center justify-center"
+                      >
+                        <span
+                          className={`relative block h-2 overflow-hidden rounded-full transition-all duration-300 ${
+                            isActive
+                              ? "w-7 bg-[#E8832A]"
+                              : "w-2 bg-text/25 group-hover:bg-text/45"
+                          }`}
+                        >
+                          {isActive && (
+                            <motion.span
+                              layoutId="active-review-dot"
+                              className="absolute inset-0 rounded-full bg-[#E8832A]"
+                              transition={{
+                                type: "spring",
+                                stiffness: 300,
+                                damping: 30,
+                              }}
+                            />
+                          )}
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
               )}
+            </div>
+
+            {/* Scroll-linked progress */}
+            <div className="mt-10 h-px w-full bg-border/60" aria-hidden="true">
+              <motion.div
+                className="h-px origin-left bg-[#E8832A]"
+                style={{ scaleX: reduceMotion ? 1 : scrollYProgress }}
+              />
             </div>
           </div>
         </div>

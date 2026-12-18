@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal } from "@/components/motion/primitives";
 
 interface SectionFooterBarProps {
   note: string;
@@ -14,21 +15,23 @@ export function SectionFooterBar({
   className = "",
 }: SectionFooterBarProps) {
   return (
-    <div
-      className={`mt-16 border-t-2 border-border/90 pt-7 sm:mt-20 sm:pt-8 ${className}`}
-    >
-      <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-        <p className="font-handwriting text-[22px] sm:text-[26px] font-normal italic tracking-wide text-text/100">
-          {note}
-        </p>
+    <Reveal>
+      <div
+        className={`mt-16 border-t-2 border-border/90 pt-7 sm:mt-20 sm:pt-8 ${className}`}
+      >
+        <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+          <p className="font-handwriting text-[22px] sm:text-[26px] font-normal italic tracking-wide text-text/100">
+            {note}
+          </p>
 
-        <Link
-          href={ctaHref}
-          className="inline-flex items-center justify-center rounded-full border border-text/45 bg-[#EFE6D8] px-7 py-3.5 font-sans text-[14.5px] font-medium text-text transition-colors hover:border-forest hover:bg-[#E7DAC6]"
-        >
-          {ctaLabel}
-        </Link>
+          <Link
+            href={ctaHref}
+            className="inline-flex items-center justify-center rounded-full border border-text/45 bg-[#EFE6D8] px-7 py-3.5 font-sans text-[14.5px] font-medium text-text transition-all duration-300 hover:-translate-y-0.5 hover:border-forest hover:bg-[#E7DAC6] hover:shadow-[var(--shadow-card)] active:translate-y-0"
+          >
+            {ctaLabel}
+          </Link>
+        </div>
       </div>
-    </div>
+    </Reveal>
   );
 }

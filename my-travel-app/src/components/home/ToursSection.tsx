@@ -1,6 +1,7 @@
 import type { HomeTourCarouselItem } from "@/sanity/queries/tours";
 import { SectionFooterBar } from "../ui/SectionFooterBar";
 import { PrivateToursCarousel } from "../tours/PrivateToursCarousel";
+import { Reveal } from "@/components/motion/primitives";
 
 interface PrivateToursSectionProps {
   tours: HomeTourCarouselItem[];
@@ -21,28 +22,35 @@ export function PrivateToursSection({
 }: PrivateToursSectionProps) {
   return (
     <section
+      id="tours"
       aria-labelledby="private-tours-heading"
-      className={`w-full bg-background pt-0 pb-4 sm:pt-2 sm:pb-6 ${className}`}
+      className={`w-full bg-background pt-16 pb-4 sm:pt-20 sm:pb-6 ${className}`}
     >
       <div className="mx-auto max-w-[1140px] px-6">
         <div className="max-w-[820px]">
-          <h2
-            id="private-tours-heading"
-            className="font-serif text-[38px] sm:text-[50px] font-normal leading-[1.18] tracking-tight text-forest"
-          >
-            {headingPrefix}{" "}
-            <span className="ml-1 italic text-[#E8832A]">{highlightedWord}</span>
-            {headingSuffix}
-          </h2>
+          <Reveal>
+            <h2
+              id="private-tours-heading"
+              className="font-serif text-[38px] font-normal leading-[1.18] tracking-tight text-forest sm:text-[50px]"
+            >
+              {headingPrefix}{" "}
+              <span className="ml-1 italic text-[#E8832A]">{highlightedWord}</span>
+              {headingSuffix}
+            </h2>
+          </Reveal>
 
-          <p className="mt-7 font-sans text-[17px] sm:text-[18.5px] leading-[1.65] text-text/80">
-            {description}
-          </p>
+          <Reveal delay={0.1}>
+            <p className="mt-7 font-sans text-[17px] leading-[1.65] text-text/80 sm:text-[18.5px]">
+              {description}
+            </p>
+          </Reveal>
         </div>
       </div>
 
       {/* 3-Frame Arch Carousel */}
-      <PrivateToursCarousel tours={tours} />
+      <Reveal delay={0.15}>
+        <PrivateToursCarousel tours={tours} />
+      </Reveal>
 
       {/* Section Footer Bar */}
       <div className="mx-auto max-w-[1140px] px-6">

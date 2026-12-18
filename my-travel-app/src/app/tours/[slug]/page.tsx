@@ -9,7 +9,6 @@ import { SectionStack } from "@/components/tours/SectionStack";
 import { RelatedTours } from "@/components/tours/detail/RelatedTours";
 import { TourGallery } from "@/components/tours/detail/TourGallery";
 import { TourFaq } from "@/components/tours/detail/TourFaq";
-import { TourIcon, type TourIconName } from "@/components/tours/detail/TourIcon";
 import { TourItinerary } from "@/components/tours/detail/TourItinerary";
 import { MobileBookingBar } from "@/components/tours/detail/MobileBookingBar";
 import { TourOverviewCard } from "@/components/tours/detail/TourOverviewCard";
@@ -43,17 +42,6 @@ const TourMap = dynamic(() =>
   import("@/components/tours/detail/TourMap").then((mod) => mod.TourMap),
 );
 const sans = "font-[family-name:var(--font-dm-sans)]";
-
-function highlightIcon(text: string): TourIconName {
-  const value = text.toLowerCase();
-  if (/safari|elephant|wildlife|leopard/.test(value)) return "safari";
-  if (/tea/.test(value)) return "tea";
-  if (/beach|coast|ocean/.test(value)) return "beach";
-  if (/vehicle|chauffeur|pickup|door-to-door/.test(value)) return "drive";
-  if (/temple|buddha|buddhist/.test(value)) return "temple";
-  if (/hike|rock|mountain|hill/.test(value)) return "hike";
-  return "landmark";
-}
 
 export async function generateStaticParams() {
   const slugs = await getTourSlugs();
@@ -243,10 +231,6 @@ export default async function TourPage({ params }: PageProps) {
                         key={title}
                         className="flex flex-col items-center rounded-2xl border border-border bg-white/70 px-3 py-4 text-center shadow-[0_2px_10px_rgba(35,49,40,0.04)]"
                       >
-                        <TourIcon
-                          name={highlightIcon(`${title} ${detail}`)}
-                          className="mb-2 size-5 text-amber"
-                        />
                         <h3 className="font-serif text-sm leading-snug font-semibold">{title}</h3>
                         {detail ? (
                           <p className={`mt-1.5 ${sans} text-[11px] leading-4 text-forest/60`}>

@@ -49,6 +49,25 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Lock page scroll and support Escape while the mobile menu is open.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.dispatchEvent(new CustomEvent("twp:scroll-lock", { detail: true }));
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.dispatchEvent(
+        new CustomEvent("twp:scroll-lock", { detail: false }),
+      );
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   // Close the mobile menu when the route changes (adjusting state during
   // render is the recommended pattern over a setState-in-effect).
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -62,15 +81,23 @@ export default function Header() {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  const pillTone = mobileMenuOpen
+    ? "border-border/80 bg-background/95 shadow-[var(--shadow-card)]"
+    : isScrolled
+      ? "border-border/80 bg-background/90 shadow-[var(--shadow-card)]"
+      : "border-white/30 bg-white/55 shadow-none";
+
   return (
     <header
       ref={headerRef}
-      className={`pointer-events-none fixed left-0 right-0 z-50 transition-all duration-300 ${
+      className={`pointer-events-none fixed left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled ? "top-2.5" : "top-4"
       }`}
     >
-      <Container className="pointer-events-auto">
-        <div className="flex items-center justify-between gap-3 rounded-full border border-white/25 bg-white/50 px-3 py-1.5 shadow-none backdrop-blur-md transition-all duration-300 sm:px-4 md:py-2.5 lg:py-1.5">
+      <Container className="pointer-events-auto relative">
+        <div
+          className={`relative z-10 flex items-center justify-between gap-3 rounded-full border px-3 py-1.5 backdrop-blur-md transition-all duration-500 sm:px-4 md:py-2.5 lg:py-1.5 ${pillTone}`}
+        >
           {/* Left: Compact Monogram + Brand Name */}
           <Link
             href="/"
@@ -172,16 +199,20 @@ export default function Header() {
           </button>
         </div>
 
-        {/* Mobile Dropdown Drawer */}
+        {/* Mobile full-screen menu */}
         {mobileMenuOpen && (
           <div
             id="mobile-nav-drawer"
-            className="mt-2 rounded-3xl border border-border bg-background/95 p-4 shadow-xl backdrop-blur-lg md:hidden"
+            className="fixed inset-0 z-0 bg-forest text-background md:hidden"
           >
             <nav
               aria-label="Mobile Navigation"
-              className="flex flex-col gap-1.5"
+              className="flex h-full flex-col justify-center gap-1 overflow-y-auto px-8 pt-24 pb-16"
             >
+              <p className="mb-4 font-sans text-[11px] font-semibold tracking-[0.28em] text-amber uppercase motion-safe:animate-[nav-link-enter_0.4s_cubic-bezier(0.22,1,0.36,1)_both]">
+                Menu
+              </p>
+
               {primaryNavLinks.map((link, index) => {
                 const active = isLinkActive(link.href);
 
@@ -190,14 +221,20 @@ export default function Header() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    style={{ animationDelay: `${index * 60}ms` }}
-                    className={`rounded-full px-4 py-2 font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal transition-all duration-200 hover:scale-[1.02] motion-safe:animate-[nav-link-enter_300ms_cubic-bezier(0.22,1,0.36,1)_backwards] ${
+                    style={{ animationDelay: `${index * 55 + 60}ms` }}
+                    className={`flex items-center justify-between border-b border-background/10 py-3.5 font-serif text-3xl leading-none transition-colors motion-safe:animate-[nav-link-enter_0.5s_cubic-bezier(0.22,1,0.36,1)_both] ${
                       active
-                        ? "bg-forest text-white"
-                        : "text-forest hover:bg-forest/5"
+                        ? "text-amber"
+                        : "text-background hover:text-amber"
                     }`}
                   >
                     {link.label}
+                    <span
+                      aria-hidden="true"
+                      className="font-sans text-lg text-background/40"
+                    >
+                      →
+                    </span>
                   </Link>
                 );
               })}
@@ -205,8 +242,10 @@ export default function Header() {
               <Link
                 href={headerCTA.href}
                 onClick={() => setMobileMenuOpen(false)}
-                style={{ animationDelay: `${primaryNavLinks.length * 60}ms` }}
-                className="mt-1.5 rounded-full bg-forest px-4 py-2.5 text-center font-[family-name:var(--font-dm-sans)] text-sm leading-5 font-medium tracking-normal text-white transition-all duration-200 hover:scale-[1.02] hover:bg-forest/90 motion-safe:animate-[nav-link-enter_300ms_cubic-bezier(0.22,1,0.36,1)_backwards]"
+                style={{
+                  animationDelay: `${primaryNavLinks.length * 55 + 60}ms`,
+                }}
+                className="mt-8 inline-flex items-center justify-center rounded-full bg-amber px-6 py-3.5 font-sans text-sm font-semibold text-forest transition-transform motion-safe:animate-[nav-link-enter_0.5s_cubic-bezier(0.22,1,0.36,1)_both] hover:scale-[1.02] active:scale-[0.98]"
               >
                 {headerCTA.label}
               </Link>

@@ -50,9 +50,6 @@ export const toursLandingPageQuery = `
     _id == "toursLandingPage"
   ][0]{
     "featuredImage": featuredImage { ${imageFields} },
-    featuredTitle,
-    featuredSummary,
-    "featuredTour": featuredTour->{ ${tourFields} },
     "tours": array::compact(tours[]->{ ${tourFields} })
   }
 `;
@@ -102,9 +99,6 @@ export type TourCardData = {
 
 export type ToursLandingPageData = {
   featuredImage: SanityImageValue | null;
-  featuredTitle?: string | null;
-  featuredSummary?: string | null;
-  featuredTour: TourCardData | null;
   tours: TourCardData[];
 };
 
@@ -144,30 +138,23 @@ export type HomeTourCarouselItem = {
   image: SanityImageValue | null;
 };
 
+const homeTourFields = `
+  _id,
+  "title": coalesce(shortTitle, title),
+  "slug": slug.current,
+  summary,
+  homeSubtitle,
+  "image": featuredImage {
+    ${imageFields},
+    "alt": coalesce(alt, ^.featuredImageAlt, ^.title)
+  }
+`;
+
 export const homeToursQuery = `
   coalesce(
-    array::compact(*[_type == "toursLandingPage" && _id == "toursLandingPage"][0].tours[]->{
-      _id,
-      "title": coalesce(shortTitle, title),
-      "slug": slug.current,
-      summary,
-      homeSubtitle,
-      "image": featuredImage {
-        ${imageFields},
-        "alt": coalesce(alt, ^.featuredImageAlt, ^.title)
-      }
-    }),
-    *[_type == "tour"] | order(_createdAt asc) {
-      _id,
-      "title": coalesce(shortTitle, title),
-      "slug": slug.current,
-      summary,
-      homeSubtitle,
-      "image": featuredImage {
-        ${imageFields},
-        "alt": coalesce(alt, ^.featuredImageAlt, ^.title)
-      }
-    }
+    array::compact(*[_type == "homePage"][0].featuredTours[]->{${homeTourFields}})[0...7],
+    array::compact(*[_type == "toursLandingPage" && _id == "toursLandingPage"][0].tours[]->{${homeTourFields}})[0...7],
+    *[_type == "tour"] | order(_createdAt asc)[0...7] {${homeTourFields}}
   )
 `;
 

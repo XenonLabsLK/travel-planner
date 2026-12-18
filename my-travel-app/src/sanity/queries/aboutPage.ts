@@ -36,17 +36,17 @@ export const aboutPageQuery = `
     hero {
       paragraphOne,
       paragraphTwo,
-      "archImageUrl": archImage.asset->url,
+      "archImageUrl": coalesce(archImage.asset->url + "?w=1000&q=85&fm=webp", null),
       "archImageAlt": archImage.alt
     },
     tourCount,
     guestPhotos[0...6] {
       _key,
-      "url": asset->url,
+      "url": coalesce(asset->url + "?w=900&q=85&fm=webp", null),
       alt
     },
     guideDetails {
-      "imageUrl": image.asset->url,
+      "imageUrl": coalesce(image.asset->url + "?w=1200&q=85&fm=webp", null),
       "imageAlt": image.alt,
       licence,
       languages,

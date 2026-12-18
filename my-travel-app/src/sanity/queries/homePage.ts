@@ -10,9 +10,9 @@ export type PlanJourneyImagesData = {
 
 export const planJourneyImagesQuery = `
   *[_type == "homePage"][0] {
-    "pillImageUrl": planJourney.pillImage.asset->url,
+    "pillImageUrl": coalesce(planJourney.pillImage.asset->url + "?w=800&q=85&fm=webp", null),
     "pillImageAlt": planJourney.pillImage.alt,
-    "bannerImageUrl": planJourney.bannerImage.asset->url,
+    "bannerImageUrl": coalesce(planJourney.bannerImage.asset->url + "?w=1800&q=85&fm=webp", null),
     "bannerImageAlt": planJourney.bannerImage.alt
   }
 `;
