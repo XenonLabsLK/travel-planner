@@ -53,7 +53,6 @@ export default async function AboutPage() {
       suffix: "+",
       label: "GUESTS HOSTED",
       description: "Solo travelers, couples, and families from 30+ countries.",
-      span: "lg:col-span-4",
     },
     {
       value: "5.0",
@@ -61,7 +60,6 @@ export default async function AboutPage() {
       decimals: 1,
       label: "GOOGLE & TRIPADVISOR",
       description: "150+ verified five-star reviews from independent travelers.",
-      span: "lg:col-span-3",
     },
     {
       value: "100",
@@ -69,7 +67,6 @@ export default async function AboutPage() {
       label: "PRIVATE JOURNEYS",
       description:
         "Never shared with strangers—your vehicle and timing stay yours.",
-      span: "lg:col-span-2",
     },
     {
       value: "9",
@@ -77,7 +74,6 @@ export default async function AboutPage() {
       label: "ISLAND-WIDE ROUTES",
       description:
         "From dry-zone kingdoms and tea hills to quiet southern bays.",
-      span: "lg:col-span-3",
     },
   ] as const;
 
@@ -211,10 +207,10 @@ export default async function AboutPage() {
           className="w-full pb-20 sm:pb-24 lg:pb-28"
         >
           <Container className="!max-w-[1180px] !px-6">
-            <StaggerGroup className="grid grid-cols-1 gap-x-8 gap-y-10 border-y border-border/80 py-10 sm:grid-cols-2 sm:py-12 lg:grid-cols-12 lg:items-start lg:gap-y-0">
+            <StaggerGroup className="grid grid-cols-1 gap-x-8 gap-y-10 border-y border-border/80 py-10 sm:grid-cols-2 sm:py-12 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-0 lg:items-start">
               {stats.map((stat) => (
-                <StaggerItem key={stat.label} className={stat.span}>
-                  <div className="h-full lg:pr-6">
+                <StaggerItem key={stat.label} className="min-w-0">
+                  <div className="h-full">
                     <p className="font-serif text-[44px] leading-none font-normal tracking-tight text-forest sm:text-[50px]">
                       <AboutStatValue
                         value={stat.value}
@@ -225,7 +221,7 @@ export default async function AboutPage() {
                     <p className="mt-4 font-sans text-[11.5px] font-semibold tracking-[0.14em] text-forest uppercase">
                       {stat.label}
                     </p>
-                    <p className="mt-2 max-w-[280px] font-sans text-[14.5px] leading-[1.65] text-text/75">
+                    <p className="mt-2 max-w-[32ch] font-sans text-[14.5px] leading-[1.65] text-text/75">
                       {stat.description}
                     </p>
                   </div>
