@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Container } from "@/components/ui/Container";
 import { heroData } from "@/data/home";
@@ -26,12 +26,12 @@ export default function HeroSection() {
       className="relative flex min-h-[100svh] items-end overflow-hidden pt-20 pb-24 sm:pb-28 lg:pb-32"
     >
       {/* Background image: parallax wrapper + CSS Ken Burns settle */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         className="absolute inset-0"
         style={reduceMotion ? undefined : { y: imageY }}
       >
-        <div className="hero-media-zoom absolute inset-0">
+        <div className="absolute inset-0">
           <Image
             src={heroData.image.src}
             alt={heroData.image.alt}
@@ -43,7 +43,7 @@ export default function HeroSection() {
             className="object-cover object-[center_24%]"
           />
         </div>
-      </motion.div>
+      </m.div>
 
       <div aria-hidden="true" className="absolute inset-0 bg-black/30" />
 
@@ -53,7 +53,7 @@ export default function HeroSection() {
         className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
       />
 
-      <motion.div
+      <m.div
         className="relative z-10 w-full"
         style={reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }}
       >
@@ -65,16 +65,16 @@ export default function HeroSection() {
               />
             </h1>
 
-            <motion.p
+            <m.p
               className="mt-4 max-w-2xl font-sans text-sm font-light leading-relaxed tracking-[1px] text-white/75 sm:text-lg"
               initial={reduceMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: EASE, delay: 0.55 }}
             >
               {heroData.subheadline}
-            </motion.p>
+            </m.p>
 
-            <motion.div
+            <m.div
               initial={reduceMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: EASE, delay: 0.72 }}
@@ -82,17 +82,17 @@ export default function HeroSection() {
               <Magnetic className="mt-7 inline-block">
                 <HeroCtaButtons />
               </Magnetic>
-            </motion.div>
+            </m.div>
           </div>
         </Container>
-      </motion.div>
+      </m.div>
 
       {/* Scroll cue */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-6 z-10 hidden justify-center sm:flex"
       >
-        <motion.div
+        <m.div
           className="flex flex-col items-center gap-2 text-white/70"
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -102,7 +102,7 @@ export default function HeroSection() {
             Scroll
           </span>
           <span className="hero-scroll-drip h-10 w-px bg-white/25" />
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ import { createImageUrlBuilder } from "@sanity/image-url";
 import { client } from "@/sanity/client";
 import type { DestinationCardItem } from "@/sanity/queries/destinations";
 import {
-  motion,
+  m,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -57,7 +57,7 @@ function Shimmer({ staticFallback }: { staticFallback: boolean }) {
 function DestinationCard({ item }: { item: DestinationCardItem }) {
   const href = destinationHref(item);
   const imageUrl = item.image
-    ? urlFor(item.image).width(1000).height(800).quality(85).auto("format").url()
+    ? urlFor(item.image).width(800).height(640).quality(85).auto("format").url()
     : null;
 
   return (
@@ -133,12 +133,12 @@ function StackCard({
 
   return (
     <div className="sticky pb-[12vh]" style={{ top: 96 + index * 16 }}>
-      <motion.div
+      <m.div
         className="mx-auto w-full max-w-[560px]"
         style={{ scale, transformOrigin: "top center" }}
       >
         <DestinationCard item={item} />
-      </motion.div>
+      </m.div>
     </div>
   );
 }

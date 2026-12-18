@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 
@@ -82,7 +83,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background font-sans text-text selection:bg-amber/20">
         <GoogleAnalytics />
-        <SmoothScroll>{children}</SmoothScroll>
+        <MotionProvider>
+          <SmoothScroll>{children}</SmoothScroll>
+        </MotionProvider>
       </body>
     </html>
   );
