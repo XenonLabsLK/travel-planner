@@ -16,3 +16,36 @@ export function resolveBlogImage(params: {
   }
   return null;
 }
+
+/**
+ * Hero slideshow imagery for a blog post: the post hero (legacy), then the
+ * related destination's own photos (main image, activities image, landmark
+ * images), deduped by asset and capped at four. No invented images.
+ */
+export function resolveBlogHeroImages(params: {
+  heroImage?: SanityImageValue | null;
+  destinationImage?: SanityImageValue | null;
+  activitiesFeatureImage?: SanityImageValue | null;
+  landmarkImages?: Array<{ image?: SanityImageValue | null } | null> | null;
+}): SanityImageValue[] {
+  const candidates = [
+    params.heroImage,
+    params.destinationImage,
+    params.activitiesFeatureImage,
+    ...(params.landmarkImages ?? []).map((entry) => entry?.image ?? null),
+  ];
+
+  const seen = new Set<string>();
+  const images: SanityImageValue[] = [];
+
+  for (const image of candidates) {
+    if (!image?.asset) continue;
+    const id = image.asset._ref;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    images.push(image);
+    if (images.length === 4) break;
+  }
+
+  return images;
+}
