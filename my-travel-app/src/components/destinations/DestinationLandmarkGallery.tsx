@@ -184,7 +184,10 @@ export function DestinationLandmarkGallery({
       <div
         ref={landmarkTabsRef}
         aria-label="Choose a landmark"
-        className="mt-6 hidden gap-0 overflow-x-auto border-b border-forest/15 md:grid md:grid-cols-6"
+        style={{
+          gridTemplateColumns: `repeat(${visibleLandmarks.length}, minmax(0, 1fr))`,
+        }}
+        className="mt-6 hidden gap-0 overflow-x-auto border-b border-forest/15 md:grid"
       >
         {visibleLandmarks.map((landmark, index) => (
           <button
