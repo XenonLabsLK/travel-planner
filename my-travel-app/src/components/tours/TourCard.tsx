@@ -87,15 +87,31 @@ function SummaryReveal({ summary }: { summary: string }) {
 
 function ImageMeta({ tour }: { tour: TourCardData }) {
   return (
-    <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/15 pt-4 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-white/60 uppercase transition-colors duration-500 group-hover/card:text-white">
-      <span className="truncate">{tour.locationLabel}</span>
-      <span className="flex shrink-0 items-center gap-2">
+    <div className="mt-6 border-t border-white/15 pt-4 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-white/60 uppercase transition-colors duration-500 group-hover/card:text-white">
+      {/* Full location label on its own line, never truncated */}
+      <p className="flex items-start gap-1.5 leading-[1.5]">
+        <svg
+          aria-hidden="true"
+          className="mt-px h-3 w-3 shrink-0 text-amber"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
+        <span className="min-w-0 break-words">{tour.locationLabel}</span>
+      </p>
+
+      <div className="mt-2 flex items-center justify-between gap-4">
         <span>{tour.duration}</span>
-        <span aria-hidden="true" className="h-3 w-px bg-white/25" />
         <span className="transition-colors group-hover/card:text-amber">
           {toursPageCopy.cardAction} →
         </span>
-      </span>
+      </div>
     </div>
   );
 }
@@ -175,8 +191,10 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
           </div>
 
           <div className="flex flex-col p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-forest/50 uppercase">
-              <span className="truncate">{tour.locationLabel}</span>
+            <div className="flex items-start justify-between gap-3 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-forest/50 uppercase">
+              <span className="min-w-0 break-words leading-[1.5]">
+                {tour.locationLabel}
+              </span>
               <span className="shrink-0">{tour.duration}</span>
             </div>
 
@@ -219,29 +237,44 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
             <ArrowBadge />
 
             {variant === "poster" ? (
-              <>
-                {/* Vertical location rail */}
-                <span className="absolute top-1/2 left-5 -translate-y-1/2 [writing-mode:vertical-rl] rotate-180 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.32em] text-white/50 uppercase">
-                  {tour.locationLabel}
-                </span>
+              <div className="absolute inset-x-0 bottom-0 p-6 text-white md:p-8">
+                {/* Horizontal location label, full text visible */}
+                <p className="mb-2 flex items-start gap-1.5 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-white/70 uppercase">
+                  <svg
+                    aria-hidden="true"
+                    className="mt-px h-3 w-3 shrink-0 text-amber"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  <span className="break-words">{tour.locationLabel}</span>
+                </p>
 
-                <div className="absolute inset-x-0 bottom-0 p-6 pl-12 text-white md:p-8 md:pl-14">
-                  <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-3xl">
-                    {titleLink("")}
-                  </h3>
-                  <SummaryReveal summary={tour.summary} />
-                  <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/15 pt-4 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-white/60 uppercase transition-colors duration-500 group-hover/card:text-white">
-                    <span className="truncate">{tour.distinguishingDetail || tour.locationLabel}</span>
-                    <span className="flex shrink-0 items-center gap-2">
-                      <span>{tour.duration}</span>
-                      <span aria-hidden="true" className="h-3 w-px bg-white/25" />
-                      <span className="transition-colors group-hover/card:text-amber">
-                        {toursPageCopy.cardAction} →
-                      </span>
+                <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-3xl">
+                  {titleLink("")}
+                </h3>
+                <SummaryReveal summary={tour.summary} />
+                <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/15 pt-4 font-[family-name:var(--font-dm-sans)] text-[10px] tracking-[0.16em] text-white/60 uppercase transition-colors duration-500 group-hover/card:text-white">
+                  {tour.distinguishingDetail ? (
+                    <span className="truncate">{tour.distinguishingDetail}</span>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
+                  <span className="flex shrink-0 items-center gap-2">
+                    <span>{tour.duration}</span>
+                    <span aria-hidden="true" className="h-3 w-px bg-white/25" />
+                    <span className="transition-colors group-hover/card:text-amber">
+                      {toursPageCopy.cardAction} →
                     </span>
-                  </div>
+                  </span>
                 </div>
-              </>
+              </div>
             ) : (
               <div className="absolute inset-0 flex flex-col justify-end p-6 text-white md:p-8">
                 <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight md:text-3xl">

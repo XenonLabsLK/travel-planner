@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { LotusPageBreaker } from "@/components/tours/LotusPageBreaker";
@@ -125,16 +124,6 @@ export default async function ToursPage() {
                     <p className="mt-5 max-w-[540px] font-[family-name:var(--font-dm-sans)] text-sm leading-[1.6] text-white/80 sm:text-base">
                       {toursPageCopy.introduction}
                     </p>
-
-                    <div className="mt-7 flex flex-wrap items-center justify-end gap-3">
-                      <Link
-                        href="#featured-tours"
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/35 px-6 font-[family-name:var(--font-dm-sans)] text-sm font-medium text-white/90 backdrop-blur-sm transition-colors hover:border-white/70 hover:bg-white/10"
-                      >
-                        {toursPageCopy.sectionTitle}
-                        <span aria-hidden="true">↓</span>
-                      </Link>
-                    </div>
                   </div>
                 </div>
               </div>
