@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogBody } from "@/components/blog/BlogBody";
+import { BlogHeroSlideshow } from "@/components/blog/BlogHeroSlideshow";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { LotusPageBreaker } from "@/components/tours/LotusPageBreaker";
-import { SanityHeroImage } from "@/components/tours/SanityHeroImage";
-import { resolveBlogImage } from "@/lib/blog-images";
+import { resolveBlogHeroImages, resolveBlogImage } from "@/lib/blog-images";
 import { SITE_NAME, SITE_URL } from "@/lib/tour-utils";
 import { getBlogPostBySlug, getBlogPostSlugs } from "@/sanity/queries/blog";
 
@@ -18,17 +18,6 @@ export const revalidate = 1800;
 type PageProps = { params: Promise<{ slug: string }> };
 const sans = "font-[family-name:var(--font-dm-sans)]";
 const FALLBACK_IMAGE = "/images/Homepage/Hero/sigiriya.webp";
-
-function formatDate(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? ""
-    : date.toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
-}
 
 export async function generateStaticParams() {
   const slugs = await getBlogPostSlugs().catch(() => [] as string[]);
@@ -81,10 +70,13 @@ export default async function BlogPostPage({ params }: PageProps) {
   if (!post) notFound();
 
   const url = `${SITE_URL}/blog/${post.slug}`;
-  const heroImage = resolveBlogImage({
+  const heroImages = resolveBlogHeroImages({
     heroImage: post.heroImage,
-    relatedDestinationImage: post.relatedDestination?.image,
+    destinationImage: post.relatedDestination?.image,
+    activitiesFeatureImage: post.destinationImages?.activitiesFeatureImage,
+    landmarkImages: post.destinationImages?.landmarkImages,
   });
+  const heroImage = heroImages[0] ?? null;
   const heroImageUrl = heroImage?.assetData?.url;
 
   const jsonLd = {
@@ -122,27 +114,17 @@ export default async function BlogPostPage({ params }: PageProps) {
       <main className="min-w-0 w-full bg-background text-forest">
         {heroImage ? (
           <section aria-labelledby="blog-post-heading">
-            <div className="relative h-[380px] w-full overflow-hidden bg-forest sm:h-[460px] lg:h-[75vh]">
-              <SanityHeroImage
-                image={heroImage}
-                priority
-                coverMobile
-                desktopWidth={2400}
-                desktopHeight={1024}
-                className="absolute inset-0"
-              />
+            <div className="relative flex min-h-[100svh] w-full items-end overflow-hidden bg-forest">
+              <BlogHeroSlideshow images={heroImages} />
               <div
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
               />
-              <div className="absolute inset-x-0 bottom-0">
-                <div className="mx-auto max-w-[900px] px-5 pb-8 sm:px-8 sm:pb-12">
-                  <p className={`${sans} text-xs font-semibold tracking-[0.14em] text-amber uppercase`}>
-                    From the road · {formatDate(post.publishedAt)}
-                  </p>
+              <div className="pointer-events-none relative z-10 w-full">
+                <div className="mx-auto max-w-[900px] px-5 pb-14 sm:px-8 sm:pb-20">
                   <h1
                     id="blog-post-heading"
-                    className="mt-3 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-3xl leading-[1.15] font-bold text-background sm:text-5xl"
+                    className="max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-3xl leading-[1.15] font-bold text-background sm:text-5xl"
                   >
                     {post.title}
                   </h1>
@@ -153,12 +135,9 @@ export default async function BlogPostPage({ params }: PageProps) {
         ) : (
           <section className="bg-forest pt-36 pb-14 text-center sm:pt-44 sm:pb-20">
             <div className="mx-auto max-w-[900px] px-5 sm:px-8">
-              <p className={`${sans} text-xs font-semibold tracking-[0.14em] text-amber uppercase`}>
-                From the road · {formatDate(post.publishedAt)}
-              </p>
               <h1
                 id="blog-post-heading"
-                className="mx-auto mt-4 max-w-3xl font-serif text-4xl leading-[1.12] font-semibold text-background sm:text-6xl"
+                className="mx-auto max-w-3xl font-serif text-4xl leading-[1.12] font-semibold text-background sm:text-6xl"
               >
                 {post.title}
               </h1>
@@ -176,10 +155,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         <LotusPageBreaker bare className="pt-6" />
 
         <section aria-label="Continue exploring" className="mx-auto mt-[50px] w-full max-w-[820px] px-5 pb-20 sm:px-8">
-          <p className={`${sans} text-xs font-semibold tracking-[0.13em] text-[#9a5b00] uppercase`}>
-            Keep exploring
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             {post.relatedDestination ? (
               <Link
                 href={`/destinations/${post.relatedDestination.slug}`}
