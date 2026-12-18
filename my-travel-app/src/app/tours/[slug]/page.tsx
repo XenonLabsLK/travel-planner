@@ -7,6 +7,8 @@ import { LotusPageBreaker } from "@/components/tours/LotusPageBreaker";
 import { SanityHeroImage } from "@/components/tours/SanityHeroImage";
 import { SectionStack } from "@/components/tours/SectionStack";
 import { RelatedTours } from "@/components/tours/detail/RelatedTours";
+import { HeroParallax } from "@/components/motion/HeroParallax";
+import { MaskLines } from "@/components/motion/primitives";
 import { TourGallery } from "@/components/tours/detail/TourGallery";
 import { TourFaq } from "@/components/tours/detail/TourFaq";
 import { TourItinerary } from "@/components/tours/detail/TourItinerary";
@@ -186,32 +188,43 @@ export default async function TourPage({ params }: PageProps) {
       <Header />
       <main className="min-w-0 w-full bg-background pb-[calc(4.5rem_+_env(safe-area-inset-bottom))] text-forest lg:pb-0">
         <section>
-          <div className="relative h-[380px] w-full overflow-hidden bg-forest sm:h-[460px] lg:h-[75vh]">
-            <SanityHeroImage
-              image={tour.featuredImage}
-              priority
-              coverMobile
-              desktopWidth={2400}
-              desktopHeight={1024}
-              className="absolute inset-0"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:via-black/25"
-            />
-            <div className="absolute inset-x-0 bottom-0">
-              <div className="mx-auto max-w-[1100px] px-5 pb-5 sm:px-8 sm:pb-12">
-                <h1 className="max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-xl leading-[1.15] font-bold text-background sm:text-4xl sm:leading-[1.1] lg:text-[44px]">
-                  {tour.title}
-                </h1>
-                <p
-                  className={`mt-1.5 max-w-2xl ${sans} text-xs leading-5 text-background/90 sm:mt-3 sm:text-base sm:leading-6`}
-                >
-                  {tour.summary}
-                </p>
+          <HeroParallax
+            media={
+              <div className="hero-settle absolute inset-0">
+                <SanityHeroImage
+                  image={tour.featuredImage}
+                  priority
+                  coverMobile
+                  desktopWidth={1920}
+                  desktopHeight={1080}
+                  mobileWidth={900}
+                  mobileHeight={1500}
+                  className="absolute inset-0"
+                />
+              </div>
+            }
+          >
+            <div className="max-w-3xl">
+              <h1 className="font-[family-name:var(--font-cinzel-decorative)] text-[26px] leading-[1.15] font-bold text-background sm:text-5xl sm:leading-[1.08] lg:text-[52px]">
+                <MaskLines lines={[tour.title]} />
+              </h1>
+              <p
+                className={`mt-2 max-w-2xl ${sans} text-xs leading-5 text-background/90 sm:mt-4 sm:text-base sm:leading-6`}
+              >
+                {tour.summary}
+              </p>
+
+              <div
+                aria-hidden="true"
+                className="mt-8 flex flex-col items-start gap-2 text-background/50"
+              >
+                <span className={`${sans} text-[10px] font-semibold tracking-[0.3em] uppercase`}>
+                  Scroll
+                </span>
+                <span className="hero-scroll-drip h-8 w-px bg-background/25" />
               </div>
             </div>
-          </div>
+          </HeroParallax>
         </section>
 
         <SectionStack className="pt-[var(--section-gap)] pb-[var(--section-gap)]">
@@ -225,18 +238,32 @@ export default async function TourPage({ params }: PageProps) {
                   >
                     What Makes This Tour Special?
                   </h2>
-                  <ul className="section-content-gap grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {highlights.map(({ title, detail }) => (
+                  <ul className="section-content-gap grid gap-x-10 gap-y-0 sm:grid-cols-2">
+                    {highlights.map(({ title, detail }, index) => (
                       <li
                         key={title}
-                        className="flex flex-col items-center rounded-2xl border border-border bg-white/70 px-3 py-4 text-center shadow-[0_2px_10px_rgba(35,49,40,0.04)]"
+                        className="group border-b border-border/70 py-5 [&:nth-child(-n+2)]:pt-0"
                       >
-                        <h3 className="font-serif text-sm leading-snug font-semibold">{title}</h3>
-                        {detail ? (
-                          <p className={`mt-1.5 ${sans} text-[11px] leading-4 text-forest/60`}>
-                            {detail}
-                          </p>
-                        ) : null}
+                        <div className="flex items-start gap-4">
+                          <span
+                            aria-hidden="true"
+                            className={`${sans} mt-1 w-6 shrink-0 text-right text-[11px] font-semibold tabular-nums text-amber`}
+                          >
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <div className="min-w-0">
+                            <h3 className="font-serif text-lg leading-snug font-semibold text-forest transition-colors group-hover:text-amber sm:text-xl">
+                              {title}
+                            </h3>
+                            {detail ? (
+                              <p
+                                className={`mt-1.5 ${sans} text-[13px] leading-5 text-forest/60`}
+                              >
+                                {detail}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -248,17 +275,17 @@ export default async function TourPage({ params }: PageProps) {
               ) : null}
 
               {(tour.included?.length || tour.notIncluded?.length) ? (
-                <section aria-labelledby="inclusions-heading" className="rounded-2xl border border-border bg-white/70 p-5 sm:p-6">
+                <section aria-labelledby="inclusions-heading">
                   <h2 id="inclusions-heading" className="font-serif text-2xl leading-tight font-semibold sm:text-[28px]">
                     Good to know
                   </h2>
-                  <div className="mt-4 grid gap-6 sm:grid-cols-2">
+                  <div className="section-content-gap grid gap-8 sm:grid-cols-2">
                     {tour.included?.length ? (
                       <div>
                         <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>Included</h3>
-                        <ul className="mt-3 space-y-2">
+                        <ul className="mt-3 border-t border-border/60">
                           {tour.included.map((item) => (
-                            <li key={item} className={`flex gap-2 ${sans} text-sm leading-6 text-forest/80`}>
+                            <li key={item} className={`${sans} flex items-start gap-2.5 border-b border-border/60 py-2.5 text-sm leading-6 text-forest/80`}>
                               <span aria-hidden="true" className="mt-0.5 text-amber">✓</span>
                               <span>{item}</span>
                             </li>
@@ -269,9 +296,9 @@ export default async function TourPage({ params }: PageProps) {
                     {tour.notIncluded?.length ? (
                       <div>
                         <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>Not included</h3>
-                        <ul className="mt-3 space-y-2">
+                        <ul className="mt-3 border-t border-border/60">
                           {tour.notIncluded.map((item) => (
-                            <li key={item} className={`flex gap-2 ${sans} text-sm leading-6 text-forest/70`}>
+                            <li key={item} className={`${sans} flex items-start gap-2.5 border-b border-border/60 py-2.5 text-sm leading-6 text-forest/60`}>
                               <span aria-hidden="true" className="mt-0.5 text-forest/35">–</span>
                               <span>{item}</span>
                             </li>
