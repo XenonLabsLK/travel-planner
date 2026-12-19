@@ -7,7 +7,7 @@ import { toursPageCopy } from "@/data/toursPage";
 import type { TourCardData, TourReviewRatingData } from "@/sanity/queries/tours";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 
-export type TourCardVariant = "overlay" | "panel" | "poster";
+type TourCardVariant = "overlay" | "panel" | "poster";
 
 type TourCardProps = {
   tour: TourCardData;
