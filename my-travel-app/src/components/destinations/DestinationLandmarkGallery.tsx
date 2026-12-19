@@ -2,6 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { m, useReducedMotion } from "motion/react";
+import {
+  EASE,
+  Reveal,
+  Reveal3D,
+  RevealBlur,
+} from "@/components/motion/primitives";
 import styles from "./DestinationLandmarkGallery.module.css";
 
 export type DestinationLandmark = {
@@ -56,6 +63,7 @@ export function DestinationLandmarkGallery({
     useState<DestinationLandmark | null>(null);
   const landmarkTabsRef = useRef<HTMLDivElement>(null);
   const activeLandmark = visibleLandmarks[activeIndex];
+  const reduceMotion = useReducedMotion();
   const sideLandmarks = visibleLandmarks
     .map((landmark, index) => ({ landmark, index }))
     .filter(({ index }) => index !== activeIndex);
@@ -110,14 +118,17 @@ export function DestinationLandmarkGallery({
 
   return (
     <section aria-labelledby="landmarks-heading" className="mt-8 sm:mt-10">
-      <h2
-        id="landmarks-heading"
-        className="font-serif text-3xl leading-tight font-normal sm:text-[42px]"
-        style={{ fontVariationSettings: '"opsz" 42' }}
-      >
-          Postcards from the Road
-      </h2>
+      <RevealBlur>
+        <h2
+          id="landmarks-heading"
+          className="font-serif text-3xl leading-tight font-normal sm:text-[42px]"
+          style={{ fontVariationSettings: '"opsz" 42' }}
+        >
+            Postcards from the Road
+        </h2>
+      </RevealBlur>
 
+      <Reveal>
       {visibleLandmarks.length > 1 ? (
         <div className="mt-5 flex items-center justify-between gap-3 md:hidden">
           <button
@@ -214,8 +225,9 @@ export function DestinationLandmarkGallery({
           </button>
         ))}
       </div>
+      </Reveal>
 
-      <div
+      <Reveal3D
         className={`mt-4 grid gap-3 ${
           firstSideLandmark
             ? sideLandmarks.length === 4
@@ -305,18 +317,25 @@ export function DestinationLandmarkGallery({
             )}
           </div>
         ) : null}
-      </div>
+      </Reveal3D>
 
-      <h3
-        className={`mt-4 font-serif text-2xl font-normal sm:text-3xl ${
-          visibleLandmarks.length > 1 ? "hidden md:block" : ""
-        }`}
+      <m.div
+        key={activeLandmark.id}
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE }}
       >
-        {activeLandmark.title}
-      </h3>
-      <p className="mt-3 w-full font-sans text-base leading-7 text-forest/75 sm:text-lg sm:leading-[1.6]">
-        {activeLandmark.description}
-      </p>
+        <h3
+          className={`mt-4 font-serif text-2xl font-normal sm:text-3xl ${
+            visibleLandmarks.length > 1 ? "hidden md:block" : ""
+          }`}
+        >
+          {activeLandmark.title}
+        </h3>
+        <p className="mt-3 w-full font-sans text-base leading-7 text-forest/75 sm:text-lg sm:leading-[1.6]">
+          {activeLandmark.description}
+        </p>
+      </m.div>
     </section>
   );
 }
