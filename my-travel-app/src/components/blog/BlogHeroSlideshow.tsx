@@ -7,11 +7,20 @@ import type { SanityImageValue } from "@/sanity/queries/tours";
 
 const SLIDE_INTERVAL_MS = 10_000;
 
-/** Delivery variants are resized from the original and encoded at 90. */
-const HERO_WIDTHS = [640, 1280, 1920, 2560];
-const VARIANT_QUALITY = 90;
-/** Fallback `src` keeps the full-quality original framing. */
-const ORIGINAL_QUALITY = 100;
+/**
+ * Delivery variants are resized from the original: lighter compression for
+ * phones/tablets, higher quality for desktop widths.
+ */
+const HERO_WIDTHS = [640, 960, 1280, 1600, 1920, 2560, 3200];
+const MOBILE_TABLET_MAX_WIDTH = 1280;
+const MOBILE_TABLET_QUALITY = 85;
+const DESKTOP_QUALITY = 90;
+
+function qualityForWidth(width: number) {
+  return width <= MOBILE_TABLET_MAX_WIDTH
+    ? MOBILE_TABLET_QUALITY
+    : DESKTOP_QUALITY;
+}
 
 /**
  * Full-bleed hero slide. Uses the asset's original uncropped framing
@@ -27,11 +36,11 @@ function HeroSlideImage({
 }) {
   const srcSet = HERO_WIDTHS.map(
     (width) =>
-      `${getSanityImageUrlNatural(image, width, VARIANT_QUALITY)} ${width}w`,
+      `${getSanityImageUrlNatural(image, width, qualityForWidth(width))} ${width}w`,
   ).join(", ");
   const src =
     image.assetData?.url ??
-    getSanityImageUrlNatural(image, 3200, ORIGINAL_QUALITY);
+    getSanityImageUrlNatural(image, 3200, DESKTOP_QUALITY);
 
   return (
     // Native img: next/image cannot take a custom responsive srcset.
@@ -135,8 +144,14 @@ export function BlogHeroSlideshow({ images }: { images: SanityImageValue[] }) {
             }`}
           >
             <div
-              className={`relative size-full transition-transform ease-linear ${
-                active ? "scale-100 duration-[10000ms]" : "scale-[1.06] duration-0"
+              className={`relative size-full ${
+                images.length > 1 ? "transition-transform ease-linear" : ""
+              } ${
+                images.length > 1
+                  ? active
+                    ? "scale-100 duration-[10000ms]"
+                    : "scale-[1.06] duration-0"
+                  : ""
               }`}
             >
               <HeroSlideImage image={image} priority={i === 0} />
