@@ -14,6 +14,8 @@ export function DestinationTileLink({
   href: string;
   title: string;
   image?: SanityImageValue | null;
+  /** Accepted for callers that stagger tiles; this variant renders statically. */
+  index?: number;
 }) {
   return (
     <li className="basis-[220px] shrink-0 snap-start sm:basis-auto">
