@@ -72,7 +72,6 @@ function DestinationCard({ item }: { item: DestinationCardItem }) {
               src={imageUrl}
               alt={item.image?.alt || item.title}
               fill
-              unoptimized
               sizes="(max-width: 1024px) 100vw, 560px"
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
@@ -187,7 +186,6 @@ function GridCard({
             src={imageUrl}
             alt={item.image?.alt || item.title}
             fill
-            unoptimized
             sizes="(max-width: 1024px) 0px, 33vw"
             onLoad={onLoad}
             className={`object-cover transition-all duration-700 ease-out group-hover:scale-105 ${

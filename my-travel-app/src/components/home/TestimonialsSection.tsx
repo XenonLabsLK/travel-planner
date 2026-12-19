@@ -110,6 +110,8 @@ export function SharedMemoriesSection({
 }: SharedMemoriesSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [canDrag, setCanDrag] = useState(false);
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -117,15 +119,23 @@ export function SharedMemoriesSection({
     offset: ["start 0.85", "end 0.5"],
   });
 
+  useEffect(() => {
+    const media = window.matchMedia("(hover: none), (pointer: coarse)");
+    const update = () => setCanDrag(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
   const count = reviews.length;
 
   useEffect(() => {
-    if (count <= 1 || isPaused || !autoPlayMs) return;
+    if (count <= 1 || isPaused || isDragging || !autoPlayMs || reduceMotion) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % count);
     }, autoPlayMs);
     return () => clearInterval(timer);
-  }, [count, isPaused, autoPlayMs]);
+  }, [count, isPaused, isDragging, autoPlayMs, reduceMotion]);
 
   if (count === 0) return null;
 
@@ -146,7 +156,11 @@ export function SharedMemoriesSection({
       aria-labelledby="shared-memories-heading"
       className={`cv-auto relative w-full overflow-hidden bg-background pb-20 sm:pb-28 ${className}`}
       onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseLeave={() => {
+        if (!isDragging) setIsPaused(false);
+      }}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={() => setIsPaused(false)}
     >
       <div className="mx-auto max-w-[1140px] px-6">
         {/* Top Full-Width Section Divider */}
@@ -223,17 +237,23 @@ export function SharedMemoriesSection({
               <AnimatePresence mode="wait" initial={false}>
                 <m.blockquote
                   key={activeIndex}
-                  className="line-clamp-6 cursor-grab font-serif text-[19px] leading-[1.45] font-normal text-forest select-none active:cursor-grabbing sm:text-[24px] sm:leading-[1.4] lg:text-[27px] lg:leading-[1.38]"
+                  className={canDrag ? "line-clamp-6 cursor-grab touch-pan-y font-serif text-[19px] leading-[1.45] font-normal text-forest select-none active:cursor-grabbing sm:text-[24px] sm:leading-[1.4] lg:text-[27px] lg:leading-[1.38]" : "line-clamp-6 font-serif text-[19px] leading-[1.45] font-normal text-forest sm:text-[24px] sm:leading-[1.4] lg:text-[27px] lg:leading-[1.38]"}
                   initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? undefined : { opacity: 0, y: -18 }}
                   transition={{ duration: 0.45, ease: EASE }}
-                  whileDrag={reduceMotion ? undefined : { scale: 0.99 }}
-                  drag={reduceMotion ? false : "x"}
+                  whileDrag={reduceMotion || !canDrag ? undefined : { scale: 0.99 }}
+                  drag={reduceMotion || !canDrag ? false : "x"}
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.12}
                   dragMomentum={false}
+                  onDragStart={() => {
+                    setIsDragging(true);
+                    setIsPaused(true);
+                  }}
                   onDragEnd={(_, info) => {
+                    setIsDragging(false);
+                    setIsPaused(false);
                     if (info.offset.x < -60) {
                       setActiveIndex((activeIndex + 1) % count);
                     } else if (info.offset.x > 60) {

@@ -145,16 +145,26 @@ export function TourReviews({
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [canDrag, setCanDrag] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  // Slide to the next reflection every 15 seconds unless paused.
   useEffect(() => {
-    if (testimonials.length <= 1 || isPaused || reduceMotion) return;
+    const media = window.matchMedia("(hover: none), (pointer: coarse)");
+    const update = () => setCanDrag(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  // Slide to the next reflection every 8 seconds unless paused.
+  useEffect(() => {
+    if (testimonials.length <= 1 || isPaused || isDragging || reduceMotion) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % testimonials.length);
-    }, 15000);
+    }, 8000);
     return () => clearInterval(timer);
-  }, [testimonials.length, isPaused, reduceMotion, activeIndex]);
+  }, [testimonials.length, isPaused, isDragging, reduceMotion, activeIndex]);
 
   if (!google && !tripadvisor && testimonials.length === 0) return null;
 
@@ -201,7 +211,9 @@ export function TourReviews({
         <div
           className="section-content-gap border-t border-border pt-10"
           onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
+          onMouseLeave={() => {
+            if (!isDragging) setIsPaused(false);
+          }}
           onFocusCapture={() => setIsPaused(true)}
           onBlurCapture={() => setIsPaused(false)}
         >
@@ -210,12 +222,27 @@ export function TourReviews({
             <AnimatePresence mode="wait" initial={false}>
               <m.figure
                 key={active._key}
+                className={count > 1 && !reduceMotion && canDrag ? "cursor-grab select-none active:cursor-grabbing touch-pan-y" : undefined}
                 initial={reduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? undefined : { opacity: 0, y: -16 }}
                 transition={{ duration: 0.4, ease: EASE }}
+                drag={reduceMotion || count <= 1 || !canDrag ? false : "x"}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.12}
+                dragMomentum={false}
+                onDragStart={() => {
+                  setIsDragging(true);
+                  setIsPaused(true);
+                }}
+                onDragEnd={(_, info) => {
+                  setIsDragging(false);
+                  setIsPaused(false);
+                  if (info.offset.x < -60) step(1);
+                  else if (info.offset.x > 60) step(-1);
+                }}
               >
-                <blockquote className="line-clamp-5 max-w-[880px] font-serif text-[22px] leading-[1.4] text-forest sm:text-[30px] sm:leading-[1.35]">
+                <blockquote className="line-clamp-5 max-w-[880px] font-serif text-[18px] leading-[1.5] text-forest sm:text-[24px] sm:leading-[1.45]">
                   “{active.quote}”
                 </blockquote>
 

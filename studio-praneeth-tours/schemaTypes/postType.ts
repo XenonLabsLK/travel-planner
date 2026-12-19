@@ -8,6 +8,7 @@ export const postType = defineType({
   icon: DocumentTextIcon,
   groups: [
     {name: 'listing', title: 'Listing'},
+    {name: 'hero', title: 'Hero Images'},
     {name: 'content', title: 'Content'},
     {name: 'seo', title: 'SEO'},
   ],
@@ -103,6 +104,28 @@ export const postType = defineType({
         }),
       ],
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'heroImages',
+      title: 'Slideshow Images',
+      type: 'array',
+      group: 'hero',
+      description:
+        'Up to 4 images for the post hero slideshow. The first image is the lead.',
+      of: [
+        defineArrayMember({
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt Text',
+              type: 'string',
+            }),
+          ],
+        }),
+      ],
+      validation: (rule) => rule.max(4),
     }),
     defineField({
       name: 'relatedDestination',

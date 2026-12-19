@@ -1,12 +1,12 @@
 "use client";
 
-import { LazyMotion, domAnimation } from "motion/react";
+import { LazyMotion, domMax } from "motion/react";
 import type { ReactNode } from "react";
 
 /**
- * Ships only the animation features the site uses (`domAnimation`) instead of
- * the full Motion bundle. Components use `m` from motion/react.
+ * Ships Motion features used by the site (animations + drag/pan gestures)
+ * instead of the full eager bundle. Components use `m` from motion/react.
  */
 export function MotionProvider({ children }: { children: ReactNode }) {
-  return <LazyMotion features={domAnimation}>{children}</LazyMotion>;
+  return <LazyMotion features={domMax}>{children}</LazyMotion>;
 }

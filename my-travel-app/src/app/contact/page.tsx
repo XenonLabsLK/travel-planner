@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { ContactSplitSection } from "@/components/contact/ContactSplitSection";
+import { ContactFaq } from "@/components/contact/ContactFaq";
 import { CopyEmailButton } from "@/components/contact/CopyEmailButton";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import { Reveal, RevealBlur } from "@/components/motion/primitives";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE_DISPLAY,
@@ -55,21 +58,23 @@ export default function ContactPage() {
   return (
     <>
       <Header />
-      <main id="top" className="w-full bg-background text-forest">
+      <main id="top" className="w-full overflow-x-clip bg-background text-forest">
         <div className="mx-auto w-full max-w-6xl px-5 pt-28 pb-24 sm:px-8 sm:pt-36 lg:px-14">
           <header className="max-w-2xl pb-12 sm:pb-16">
-            <h1 className="mb-5 font-serif text-[40px] leading-[1.06] font-normal tracking-[-0.02em] text-forest sm:text-[54px] lg:text-[62px]">
-              Tell me about the trip
-              <br />
-              <span className="font-light text-[#E8832A] italic">
-                you’re imagining.
-              </span>
-            </h1>
-            <p className="max-w-[52ch] font-sans text-[16.5px] leading-[1.68] text-forest/80 sm:text-[18px]">
-              Whether you already have flights booked or are just starting to
-              sketch a route across Sri Lanka, write to me directly—no automated
-              sales replies or fixed commitments.
-            </p>
+            <RevealBlur>
+              <h1 className="mb-5 font-serif text-[40px] leading-[1.06] font-normal tracking-[-0.02em] text-forest sm:text-[54px] lg:text-[62px]">
+                Tell me about the trip
+                <br />
+                <span className="text-forest">you’re imagining.</span>
+              </h1>
+            </RevealBlur>
+            <Reveal delay={0.12} y={18}>
+              <p className="max-w-[52ch] font-sans text-[16.5px] leading-[1.68] text-forest/80 sm:text-[18px]">
+                Whether you already have flights booked or are just starting to
+                sketch a route across Sri Lanka, write to me directly—no automated
+                sales replies or fixed commitments.
+              </p>
+            </Reveal>
           </header>
 
           <section
@@ -77,137 +82,131 @@ export default function ContactPage() {
             aria-label="Share your dates and ideas"
             className="grid grid-cols-1 items-start gap-12 border-b border-border/80 pb-20 sm:pb-24 lg:grid-cols-12 lg:gap-14"
           >
-            <div className="lg:col-span-7">
-              <ContactForm />
-            </div>
-
-            <aside className="space-y-8 lg:col-span-5">
-              <div className="border-t border-border/80 pt-6">
-                <dl className="divide-y divide-border/80 border-b border-border/80">
-                  <div className="flex items-start justify-between gap-4 py-4">
-                    <div>
-                      <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
-                        WhatsApp &amp; Phone
-                      </dt>
-                      <dd className="font-serif text-[21px] text-forest">
+            <ContactSplitSection
+              left={<ContactForm />}
+              right={
+                <aside className="space-y-8">
+                  <div className="border-t border-border/80 pt-6">
+                    <dl className="divide-y divide-border/80 border-b border-border/80">
+                      <div className="flex items-start justify-between gap-4 py-4">
+                        <div>
+                          <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
+                            WhatsApp &amp; Phone
+                          </dt>
+                          <dd className="font-serif text-[21px] text-forest">
+                            <a
+                              href={whatsappHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="transition-colors hover:text-amber"
+                            >
+                              {CONTACT_PHONE_DISPLAY}
+                            </a>
+                          </dd>
+                          <p className="mt-0.5 font-sans text-[12.5px] text-forest/65">
+                            Fastest way to check dates or ask quick road questions
+                          </p>
+                        </div>
                         <a
                           href={whatsappHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="transition-colors hover:text-amber"
+                          className="mt-1 shrink-0 rounded-full border border-border/80 bg-[#EFEADE] px-3.5 py-1.5 font-sans text-[12px] font-medium text-forest transition-all duration-200 hover:-translate-y-0.5 hover:border-amber active:scale-[0.98]"
                         >
-                          {CONTACT_PHONE_DISPLAY}
+                          Chat <span aria-hidden="true">↗</span>
                         </a>
-                      </dd>
-                      <p className="mt-0.5 font-sans text-[12.5px] text-forest/65">
-                        Fastest way to check dates or ask quick road questions
-                      </p>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-4 py-4">
+                        <div>
+                          <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
+                            Email
+                          </dt>
+                          <dd className="font-serif text-[20px] break-all text-forest">
+                            <a
+                              href={`mailto:${CONTACT_EMAIL}`}
+                              className="transition-colors hover:text-amber"
+                            >
+                              {CONTACT_EMAIL}
+                            </a>
+                          </dd>
+                          <p className="mt-0.5 font-sans text-[12.5px] text-forest/65">
+                            Ideal for detailed multi-day itineraries
+                          </p>
+                        </div>
+                        <CopyEmailButton />
+                      </div>
+
+                      <div className="py-4">
+                        <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
+                          Home Base &amp; Pickups
+                        </dt>
+                        <dd className="font-serif text-[20px] text-forest">
+                          Sigiriya, Central Province, Sri Lanka
+                        </dd>
+                        <p className="mt-1 font-sans text-[13px] leading-[1.6] text-forest/70">
+                          Pickups available from Bandaranaike International Airport
+                          (CMB), Colombo, Sigiriya, Kandy, and any town across the
+                          island.
+                        </p>
+                      </div>
+                    </dl>
+                  </div>
+
+                  <figure className="overflow-hidden rounded-[18px] border border-border/80 bg-[#EFEADE] transition-shadow duration-300 hover:shadow-[0_14px_30px_rgba(35,49,40,0.08)]">
+                    <div className="relative aspect-[16/9.5] overflow-hidden">
+                      <iframe
+                        title={`Map showing ${mapLocationName} in Sigiriya, Sri Lanka`}
+                        src={mapSrc}
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        allowFullScreen
+                        className="absolute inset-0 h-full w-full border-0"
+                      />
                     </div>
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 shrink-0 rounded-full border border-border/80 bg-[#EFEADE] px-3.5 py-1.5 font-sans text-[12px] font-medium text-forest transition-colors hover:border-amber"
-                    >
-                      Chat <span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
-
-                  <div className="flex items-start justify-between gap-4 py-4">
-                    <div>
-                      <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
-                        Email
-                      </dt>
-                      <dd className="font-serif text-[20px] break-all text-forest">
-                        <a
-                          href={`mailto:${CONTACT_EMAIL}`}
-                          className="transition-colors hover:text-amber"
-                        >
-                          {CONTACT_EMAIL}
-                        </a>
-                      </dd>
-                      <p className="mt-0.5 font-sans text-[12.5px] text-forest/65">
-                        Ideal for detailed multi-day itineraries
-                      </p>
-                    </div>
-                    <CopyEmailButton />
-                  </div>
-
-                  <div className="py-4">
-                    <dt className="mb-1 font-sans text-[12px] font-semibold tracking-[0.08em] text-forest/55 uppercase">
-                      Home Base &amp; Pickups
-                    </dt>
-                    <dd className="font-serif text-[20px] text-forest">
-                      Sigiriya, Central Province, Sri Lanka
-                    </dd>
-                    <p className="mt-1 font-sans text-[13px] leading-[1.6] text-forest/70">
-                      Pickups available from Bandaranaike International Airport
-                      (CMB), Colombo, Sigiriya, Kandy, and any town across the
-                      island.
-                    </p>
-                  </div>
-                </dl>
-              </div>
-
-              <figure className="overflow-hidden rounded-[18px] border border-border/80 bg-[#EFEADE]">
-                <div className="relative aspect-[16/9.5] overflow-hidden">
-                  <iframe
-                    title={`Map showing ${mapLocationName} in Sigiriya, Sri Lanka`}
-                    src={mapSrc}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                    className="absolute inset-0 h-full w-full border-0"
-                  />
-                </div>
-                <figcaption className="flex items-center justify-between gap-3 p-4 sm:p-5">
-                  <div>
-                    <p className="mb-1 font-handwriting text-[22px] leading-none text-[#E8832A]">
-                      Local Time in Sri Lanka
-                    </p>
-                    <p className="font-sans text-[12.5px] text-forest/75">
-                      IST (UTC +5:30) · Based in Sigiriya
-                    </p>
-                  </div>
-                  <span
-                    role="img"
-                    aria-label="Available for inquiries"
-                    title="Available for inquiries"
-                    className="size-2.5 shrink-0 rounded-full bg-emerald-600"
-                  />
-                </figcaption>
-              </figure>
-            </aside>
+                    <figcaption className="flex items-center justify-between gap-3 px-4 py-3">
+                      <div>
+                        <p className="mb-0.5 font-handwriting text-[18px] leading-none text-[#E8832A] sm:text-[19px]">
+                          Local Time in Sri Lanka
+                        </p>
+                        <p className="font-sans text-[11.5px] text-forest/70">
+                          IST (UTC +5:30) · Based in Sigiriya
+                        </p>
+                      </div>
+                      <span className="relative inline-flex size-2.5 shrink-0">
+                        <span
+                          aria-hidden="true"
+                          className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/40 motion-reduce:hidden"
+                        />
+                        <span
+                          role="img"
+                          aria-label="Available for inquiries"
+                          title="Available for inquiries"
+                          className="relative inline-flex size-2.5 rounded-full bg-emerald-600"
+                        />
+                      </span>
+                    </figcaption>
+                  </figure>
+                </aside>
+              }
+            />
           </section>
 
           <section aria-labelledby="faq-heading" className="pt-16 sm:pt-20">
-            <div className="max-w-3xl">
-              <h2
-                id="faq-heading"
-                className="font-serif text-3xl font-semibold text-forest"
-              >
-                Common questions from travelers
-              </h2>
-            </div>
+            <Reveal>
+              <div className="max-w-3xl">
+                <h2
+                  id="faq-heading"
+                  className="font-serif text-3xl font-semibold text-forest"
+                >
+                  Common questions from travelers
+                </h2>
+              </div>
+            </Reveal>
 
-            <div className="section-content-gap divide-y divide-border border-y border-border">
-              {faqs.map(({ question, answer }) => (
-                <details key={question} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 font-serif text-base font-semibold text-forest marker:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest [&::-webkit-details-marker]:hidden">
-                    <span>{question}</span>
-                    <span
-                      aria-hidden="true"
-                      className="grid size-7 shrink-0 place-items-center rounded-full border border-forest bg-transparent text-lg font-normal text-forest transition-transform group-open:rotate-45"
-                    >
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-3 max-w-3xl pr-10 font-sans text-sm leading-6 text-forest/70">
-                    {answer}
-                  </p>
-                </details>
-              ))}
-            </div>
+            <Reveal delay={0.08} className="mt-8">
+              <ContactFaq items={faqs} />
+            </Reveal>
           </section>
         </div>
       </main>

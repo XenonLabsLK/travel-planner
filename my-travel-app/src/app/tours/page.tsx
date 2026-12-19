@@ -98,7 +98,7 @@ export default async function ToursPage() {
                                   ? "h-3 w-auto shrink-0 sm:h-[18px]"
                                   : "h-3 w-3 shrink-0 sm:h-[18px] sm:w-[18px]"
                               }
-                              unoptimized
+                              unoptimized={source === "Tripadvisor"}
                             />
                             {rating.count ? (
                               <span className="text-[10px] text-forest/65 sm:text-xs">

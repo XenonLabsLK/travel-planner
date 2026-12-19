@@ -32,7 +32,6 @@ export function SanityImageFrame({
           fill
           sizes={sizes}
           priority={priority}
-          unoptimized
           placeholder={image.assetData?.metadata?.lqip ? "blur" : "empty"}
           blurDataURL={image.assetData?.metadata?.lqip}
           className="object-cover"
