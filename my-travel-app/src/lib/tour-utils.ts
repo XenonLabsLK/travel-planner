@@ -1,10 +1,9 @@
-// Set NEXT_PUBLIC_SITE_URL in the hosting environment (Cloudflare Pages).
-// The fallback is the current staging Pages URL, used only for local builds
-// where the env var is unset.
+// Set NEXT_PUBLIC_SITE_URL in the hosting environment (Vercel staging or
+// Netlify production). The fallback is the production domain, used only for
+// local builds where the env var is unset.
 // it drives canonicals, sitemap, Open Graph, and structured-data URLs.
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://travel-with-praneeth-staging.pages.dev"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://travelwithpraneeth.com"
 ).replace(/\/$/, "");
 
 export const SITE_NAME = "Travel with Praneeth";

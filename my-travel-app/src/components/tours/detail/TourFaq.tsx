@@ -33,7 +33,7 @@ export function TourFaq({
               <span>{question}</span>
               <span
                 aria-hidden="true"
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-lg font-normal text-forest transition-transform group-open:rotate-45"
+                className="grid size-7 shrink-0 place-items-center rounded-full border border-forest bg-transparent text-lg font-normal text-forest transition-transform group-open:rotate-45"
               >
                 +
               </span>

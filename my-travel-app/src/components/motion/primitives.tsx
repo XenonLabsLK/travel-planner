@@ -2,7 +2,7 @@
 
 import {
   animate,
-  motion,
+  m,
   useInView,
   useMotionValue,
   useReducedMotion,
@@ -56,7 +56,7 @@ export function Reveal({
   const reduceMotion = useReducedMotion();
   if (reduceMotion) return <div className={className}>{children}</div>;
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -64,7 +64,122 @@ export function Reveal({
       transition={{ duration: 0.8, ease: EASE, delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Masked line / word reveals                                                 */
+/* -------------------------------------------------------------------------- */
+
+export function MaskLine({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  if (reduceMotion) {
+    return <span className={`inline-block ${className ?? ""}`}>{children}</span>;
+  }
+  return (
+    <span
+      className={`inline-block overflow-hidden pb-[0.08em] align-bottom ${className ?? ""}`}
+    >
+      <m.span
+        className="inline-block"
+        initial={{ y: "110%" }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.9, ease: EASE, delay }}
+      >
+        {children}
+      </m.span>
+    </span>
+  );
+}
+
+export function MaskWords({
+  text,
+  className,
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  if (reduceMotion) return <span className={className}>{text}</span>;
+  const words = text.split(" ");
+  return (
+    <span className={className}>
+      {words.map((word, index) => (
+        <MaskLine key={`${word}-${index}`} delay={delay + index * 0.05}>
+          {word}
+          {index < words.length - 1 ? "\u00A0" : ""}
+        </MaskLine>
+      ))}
+    </span>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Blur-up reveal                                                             */
+/* -------------------------------------------------------------------------- */
+
+export function RevealBlur({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  const canBlur = useMediaQuery("(min-width: 1024px)");
+  if (reduceMotion) return <div className={className}>{children}</div>;
+  return (
+    <m.div
+      className={className}
+      initial={{ opacity: 0, y: 20, filter: canBlur ? "blur(8px)" : "blur(0px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={VIEWPORT}
+      transition={{ duration: 0.8, ease: EASE, delay }}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3D card reveal                                                             */
+/* -------------------------------------------------------------------------- */
+
+export function Reveal3D({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  if (reduceMotion) return <div className={className}>{children}</div>;
+  return (
+    <m.div
+      className={className}
+      style={{ transformPerspective: 1000 }}
+      initial={{ opacity: 0, y: 80, scale: 0.96, rotateX: 5 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+      viewport={VIEWPORT}
+      transition={{ duration: 0.8, ease: EASE, delay }}
+    >
+      {children}
+    </m.div>
   );
 }
 
@@ -92,7 +207,7 @@ export function StaggerGroup({
   const reduceMotion = useReducedMotion();
   if (reduceMotion) return <div className={className}>{children}</div>;
   return (
-    <motion.div
+    <m.div
       className={className}
       variants={staggerContainer}
       initial="hidden"
@@ -100,7 +215,7 @@ export function StaggerGroup({
       viewport={VIEWPORT}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -114,9 +229,9 @@ export function StaggerItem({
   const reduceMotion = useReducedMotion();
   if (reduceMotion) return <div className={className}>{children}</div>;
   return (
-    <motion.div className={className} variants={staggerItem}>
+    <m.div className={className} variants={staggerItem}>
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -153,14 +268,14 @@ export function MaskLines({
     <span className={className}>
       {lines.map((line, index) => (
         <span key={index} className="block overflow-hidden pb-[0.08em]">
-          <motion.span
+          <m.span
             className={`block ${lineClassName ?? ""}`}
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             transition={{ duration: 1.1, ease: EASE, delay: delay + index * 0.12 }}
           >
             {line}
-          </motion.span>
+          </m.span>
         </span>
       ))}
     </span>
@@ -183,21 +298,24 @@ export function Parallax({
   const ref = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const inView = useInView(ref, { margin: "200px 0px" });
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
   const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);
-  const smoothY = useSpring(y, { stiffness: 120, damping: 26, mass: 0.4 });
+  const smoothY = useSpring(y, { stiffness: 220, damping: 30, mass: 0.3 });
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
-      style={reduceMotion || !isDesktop ? undefined : { y: smoothY }}
+      style={
+        reduceMotion || !isDesktop || !inView ? undefined : { y: smoothY }
+      }
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -235,7 +353,7 @@ export function Magnetic({
   };
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       style={reduceMotion ? undefined : { x: springX, y: springY }}
@@ -243,7 +361,7 @@ export function Magnetic({
       onPointerLeave={reset}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -287,7 +405,7 @@ export function TiltCard({
   };
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       style={
@@ -299,7 +417,7 @@ export function TiltCard({
       onPointerLeave={reset}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -329,7 +447,7 @@ export function ScrollScale({
   const smoothScale = useSpring(scale, { stiffness: 120, damping: 30 });
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       style={
@@ -337,7 +455,7 @@ export function ScrollScale({
       }
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 

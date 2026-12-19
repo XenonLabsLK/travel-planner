@@ -48,7 +48,7 @@ const tourBySlugQuery = `
     highlights,
     included,
     notIncluded,
-    "itinerary": itinerary[]{timeOrDay, title, description, icon},
+    "itinerary": itinerary[]{timeOrDay, title, description},
     "faqs": faqs[]{question, answer},
     "featuredImage": featuredImage { ${imageFields}, "alt": coalesce(alt, ^.featuredImageAlt) },
     "galleryImages": galleryImages[]{_key, ${imageFields}, alt},
@@ -102,7 +102,6 @@ export type TourItineraryStep = {
   timeOrDay: string;
   title: string;
   description: string;
-  icon?: string | null;
 };
 
 export type TourFaq = {

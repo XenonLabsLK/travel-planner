@@ -92,6 +92,12 @@
   margin-top: var(--section-content-gap);
 }
 
+/* Skip style/layout/paint work for sections while they are off screen. */
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
 /* Leaflet map pins and permanent place labels. */
 .tour-map-pin {
   border: 0;
@@ -155,21 +161,27 @@ html.lenis body {
    Hero motion (pure CSS: the parallax wrapper is animated by Motion instead)
    --------------------------------------------------------------------------- */
 
-@keyframes hero-kenburns {
-  from {
-    transform: scale(1.12);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
 @keyframes drip {
   from {
     transform: translateY(-110%);
   }
   to {
     transform: translateY(260%);
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-settle {
+    animation: hero-settle 1.6s var(--ease) both;
   }
 }
 
@@ -183,9 +195,6 @@ html.lenis body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-media-zoom {
-    animation: hero-kenburns 22s var(--ease) both;
-  }
   .hero-scroll-drip::after {
     animation: drip 2.2s var(--ease) infinite;
   }

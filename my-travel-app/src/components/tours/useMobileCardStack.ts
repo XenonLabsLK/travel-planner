@@ -46,23 +46,31 @@ export function useMobileCardStack(refreshKey: unknown) {
     };
 
     let frame = 0;
+    let isVisible = false;
+    let offsets: number[] = [];
+
+    // Measure document-space offsets only when layout changes (never per frame).
+    const measure = () => {
+      offsets = getItems().map(
+        (item) => item.getBoundingClientRect().top + window.scrollY,
+      );
+    };
 
     const update = () => {
       frame = 0;
 
-      if (!query.matches) {
+      if (!query.matches || !isVisible) {
         reset();
         return;
       }
 
-      const items = getItems();
+      if (!offsets.length) measure();
       const inners = getInners();
-      if (!items.length) return;
+      if (!offsets.length) return;
 
-      // Read all layout positions first, then write transforms (avoids thrash).
-      const tops = items.map((item) => item.getBoundingClientRect().top);
+      const scrollY = window.scrollY;
 
-      items.forEach((_, index) => {
+      offsets.forEach((offset, index) => {
         const inner = inners[index];
         if (!inner) return;
 
@@ -70,10 +78,10 @@ export function useMobileCardStack(refreshKey: unknown) {
         let depth = 0;
         for (
           let next = index + 1;
-          next < tops.length && depth < MAX_DEPTH;
+          next < offsets.length && depth < MAX_DEPTH;
           next += 1
         ) {
-          if (tops[next] <= STICKY_TOP + 2) depth += 1;
+          if (offsets[next] - scrollY <= STICKY_TOP + 2) depth += 1;
         }
 
         inner.style.transform =
@@ -91,8 +99,28 @@ export function useMobileCardStack(refreshKey: unknown) {
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
 
+    // Re-measure cached offsets whenever the list's layout changes.
+    const resizeObserver = new ResizeObserver(() => {
+      offsets = [];
+      schedule();
+    });
+    resizeObserver.observe(list);
+
+    // Only do the per-frame work while the list is on (or near) screen.
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible) schedule();
+        else reset();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    visibilityObserver.observe(list);
+
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       reset();

@@ -19,8 +19,7 @@ export const homePageType = defineType({
           to: [{type: 'destination'}],
         }),
       ],
-      validation: (rule) =>
-        rule.unique().max(3).error('Choose no more than three destinations.'),
+      validation: (rule) => rule.unique().max(3).error('Choose no more than three destinations.'),
     }),
     defineField({
       name: 'featuredTours',
@@ -34,8 +33,21 @@ export const homePageType = defineType({
           to: [{type: 'tour'}],
         }),
       ],
-      validation: (rule) =>
-        rule.unique().max(7).error('Choose no more than seven tours.'),
+      validation: (rule) => rule.unique().max(7).error('Choose no more than seven tours.'),
+    }),
+    defineField({
+      name: 'featuredBlogPosts',
+      title: 'Featured Blog Posts',
+      description:
+        'Choose up to three blog posts and arrange them in the order they should appear on the home page.',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'reference',
+          to: [{type: 'post'}],
+        }),
+      ],
+      validation: (rule) => rule.unique().max(3).error('Choose no more than three blog posts.'),
     }),
     defineField({
       name: 'guide',
@@ -58,11 +70,14 @@ export const homePageType = defineType({
       fields: [
         defineField({
           name: 'pillImage',
-          title: 'Pill Image',
+          title: 'Pill Image (Deprecated)',
           type: 'image',
+          hidden: true,
+          readOnly: true,
+          deprecated: {
+            reason: 'No longer displayed on the homepage; retained to preserve existing content.',
+          },
           options: {hotspot: true},
-          description:
-            'Small pill photo above the "2,500 Years of History..." headline.',
           fields: [
             defineField({
               name: 'alt',
@@ -86,6 +101,82 @@ export const homePageType = defineType({
               type: 'string',
               initialValue:
                 'Misty green valley and cascading waterfall in the central highlands of Sri Lanka',
+            }),
+          ],
+        }),
+        defineField({
+          name: 'faqs',
+          title: 'Homepage FAQs',
+          description:
+            'Questions displayed below the scenic Plan Journey section on the home page.',
+          type: 'array',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              fields: [
+                defineField({
+                  name: 'question',
+                  type: 'string',
+                  validation: (rule) => rule.required(),
+                }),
+                defineField({
+                  name: 'answer',
+                  type: 'array',
+                  of: [
+                    defineArrayMember({
+                      type: 'block',
+                      styles: [{title: 'Normal', value: 'normal'}],
+                      marks: {
+                        decorators: [
+                          {title: 'Strong', value: 'strong'},
+                          {title: 'Emphasis', value: 'em'},
+                        ],
+                        annotations: [
+                          {
+                            title: 'Link',
+                            name: 'link',
+                            type: 'object',
+                            fields: [
+                              defineField({
+                                name: 'href',
+                                title: 'URL',
+                                type: 'string',
+                                description:
+                                  'Use an internal path like /contact or a full https:// URL.',
+                                validation: (rule) =>
+                                  rule.required().custom((href) => {
+                                    if (typeof href !== 'string' || !href.trim()) {
+                                      return 'A link URL or internal path is required.'
+                                    }
+                                    if (
+                                      href.startsWith('/') &&
+                                      !href.startsWith('//') &&
+                                      !href.includes('\\')
+                                    ) {
+                                      return true
+                                    }
+                                    try {
+                                      const protocol = new URL(href).protocol
+                                      return ['http:', 'https:', 'mailto:', 'tel:'].includes(
+                                        protocol,
+                                      )
+                                        ? true
+                                        : 'Use an http, https, mailto, tel URL, or an internal path starting with /.'
+                                    } catch {
+                                      return 'Enter a valid URL or an internal path starting with /.'
+                                    }
+                                  }),
+                              }),
+                            ],
+                          },
+                        ],
+                      },
+                    }),
+                  ],
+                  validation: (rule) => rule.required(),
+                }),
+              ],
+              preview: {select: {title: 'question'}},
             }),
           ],
         }),

@@ -117,7 +117,7 @@ export function TourMap({ locationLabel }: { locationLabel: string }) {
     <div
       role="region"
       aria-label={`Map of ${placeNames.join(", ") || locationLabel}`}
-      className="relative isolate mt-4 h-[210px] overflow-hidden rounded-2xl border border-border bg-white"
+      className="relative isolate mt-4 h-[240px] overflow-hidden rounded-2xl border border-border bg-white sm:h-[280px]"
     >
       <a
         href={openHref}

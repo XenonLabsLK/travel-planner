@@ -7,62 +7,14 @@ import type { SanityImageValue } from "@/sanity/queries/tours";
 
 const sans = "font-[family-name:var(--font-dm-sans)]";
 
-function GalleryTile({
-  image,
-  altFallback,
-  onClick,
-  width,
-  height,
-  sizes,
-  className = "",
-  badge,
-}: {
-  image: SanityImageValue;
-  altFallback: string;
-  onClick: () => void;
-  width: number;
-  height: number;
-  sizes: string;
-  className?: string;
-  badge?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={badge ? `View all photos (${badge})` : `View photo: ${image.alt || altFallback}`}
-      className={`group relative overflow-hidden rounded-2xl bg-[#E9E5DD] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${className}`}
-    >
-      <SanityImageFrame
-        image={image}
-        width={width}
-        height={height}
-        sizes={sizes}
-        className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15"
-      />
-      {badge ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-forest/55 backdrop-blur-[2px] transition-colors duration-300 group-hover:bg-forest/45">
-          <span className={`${sans} text-sm font-semibold tracking-wide text-background sm:text-base`}>
-            {badge}
-          </span>
-        </div>
-      ) : (
-        <span
-          aria-hidden="true"
-          className="absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-white/90 text-forest opacity-0 shadow-sm backdrop-blur-sm transition-all duration-300 group-hover:opacity-100"
-        >
-          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-          </svg>
-        </span>
-      )}
-    </button>
-  );
-}
+/** Alternating tilt so the board feels hand-pinned, straightened on hover. */
+const PINBOARD_ROTATIONS = [
+  "-rotate-2",
+  "rotate-1",
+  "-rotate-1",
+  "rotate-2",
+  "rotate-0",
+];
 
 export function TourGallery({ images }: { images: SanityImageValue[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -139,8 +91,6 @@ export function TourGallery({ images }: { images: SanityImageValue[] }) {
 
   if (count === 0) return null;
 
-  const visibleImages = images.slice(0, 5);
-  const extraCount = count - visibleImages.length;
   const activeImage = activeIndex !== null ? images[activeIndex] : null;
 
   return (
@@ -155,128 +105,59 @@ export function TourGallery({ images }: { images: SanityImageValue[] }) {
         Photo Gallery
       </h2>
 
-      {/* Bento gallery grid */}
-      <div className="section-content-gap">
-        {visibleImages.length === 1 ? (
-          <GalleryTile
-            image={visibleImages[0]}
-            altFallback="Tour photo 1"
-            onClick={() => setActiveIndex(0)}
-            width={1600}
-            height={900}
-            sizes="(max-width: 1180px) 100vw, 1180px"
-            className="block aspect-[16/9] w-full max-h-[560px]"
-          />
-        ) : null}
-
-        {visibleImages.length === 2 ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {visibleImages.map((image, index) => (
-              <GalleryTile
-                key={`${image.asset._ref}-${index}`}
+      {/* Traveler's pinboard: taped polaroids that straighten on hover */}
+      <div className="section-content-gap -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pt-4 pb-6 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+        {images.map((image, index) => (
+          <button
+            key={`${image.asset._ref}-${index}`}
+            type="button"
+            onClick={() => setActiveIndex(index)}
+            aria-label={`View photo: ${image.alt || `Tour photo ${index + 1}`}`}
+            className={`group relative w-[220px] shrink-0 snap-start bg-white p-2.5 pb-3 text-left shadow-[0_10px_24px_rgba(35,49,40,0.14)] transition-all duration-500 ease-out hover:z-10 hover:rotate-0 hover:scale-[1.03] hover:shadow-[0_18px_36px_rgba(35,49,40,0.2)] focus-visible:z-10 focus-visible:rotate-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest sm:w-[240px] lg:w-[260px] ${
+              PINBOARD_ROTATIONS[index % PINBOARD_ROTATIONS.length]
+            } ${index % 3 === 1 ? "sm:mt-8" : ""}`}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute -top-2 left-1/2 h-4 w-12 -translate-x-1/2 -rotate-3 bg-amber/60"
+            />
+            <span className="relative block aspect-[4/5] overflow-hidden bg-[#E9E5DD]">
+              <SanityImageFrame
                 image={image}
-                altFallback={`Tour photo ${index + 1}`}
-                onClick={() => setActiveIndex(index)}
-                width={1000}
-                height={750}
-                sizes="(max-width: 640px) 100vw, 590px"
-                className="aspect-[4/3] w-full"
+                width={520}
+                height={650}
+                sizes="(max-width: 640px) 220px, 260px"
+                className="absolute inset-0 transition-transform duration-700 group-hover:scale-105"
               />
-            ))}
-          </div>
-        ) : null}
-
-        {visibleImages.length === 3 ? (
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:h-[480px] md:grid-cols-3 md:grid-rows-2">
-            <GalleryTile
-              image={visibleImages[0]}
-              altFallback="Tour photo 1"
-              onClick={() => setActiveIndex(0)}
-              width={1400}
-              height={960}
-              sizes="(max-width: 768px) 100vw, 760px"
-              className="col-span-2 aspect-[16/10] md:row-span-2 md:aspect-auto md:h-full"
-            />
-            {visibleImages.slice(1).map((image, idx) => (
-              <GalleryTile
-                key={`${image.asset._ref}-${idx + 1}`}
-                image={image}
-                altFallback={`Tour photo ${idx + 2}`}
-                onClick={() => setActiveIndex(idx + 1)}
-                width={800}
-                height={600}
-                sizes="(max-width: 768px) 50vw, 390px"
-                className="aspect-[4/3] md:aspect-auto md:h-full"
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 bg-forest/0 transition-colors duration-300 group-hover:bg-forest/15"
               />
-            ))}
-          </div>
-        ) : null}
-
-        {visibleImages.length === 4 ? (
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:h-[500px] md:grid-cols-4 md:grid-rows-2">
-            <GalleryTile
-              image={visibleImages[0]}
-              altFallback="Tour photo 1"
-              onClick={() => setActiveIndex(0)}
-              width={1200}
-              height={1000}
-              sizes="(max-width: 768px) 100vw, 590px"
-              className="col-span-2 aspect-[16/10] md:row-span-2 md:aspect-auto md:h-full"
-            />
-            <GalleryTile
-              image={visibleImages[1]}
-              altFallback="Tour photo 2"
-              onClick={() => setActiveIndex(1)}
-              width={1200}
-              height={600}
-              sizes="(max-width: 768px) 100vw, 590px"
-              className="col-span-2 aspect-[2/1] md:aspect-auto md:h-full"
-            />
-            {visibleImages.slice(2).map((image, idx) => (
-              <GalleryTile
-                key={`${image.asset._ref}-${idx + 2}`}
-                image={image}
-                altFallback={`Tour photo ${idx + 3}`}
-                onClick={() => setActiveIndex(idx + 2)}
-                width={800}
-                height={600}
-                sizes="(max-width: 768px) 50vw, 290px"
-                className="aspect-[4/3] md:aspect-auto md:h-full"
-              />
-            ))}
-          </div>
-        ) : null}
-
-        {visibleImages.length >= 5 ? (
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:h-[500px] md:grid-cols-4 md:grid-rows-2">
-            <GalleryTile
-              image={visibleImages[0]}
-              altFallback="Tour photo 1"
-              onClick={() => setActiveIndex(0)}
-              width={1200}
-              height={1000}
-              sizes="(max-width: 768px) 100vw, 590px"
-              className="col-span-2 aspect-[16/10] md:row-span-2 md:aspect-auto md:h-full"
-            />
-            {visibleImages.slice(1).map((image, idx) => {
-              const photoIndex = idx + 1;
-              const isLastWithMore = photoIndex === 4 && extraCount > 0;
-              return (
-                <GalleryTile
-                  key={`${image.asset._ref}-${photoIndex}`}
-                  image={image}
-                  altFallback={`Tour photo ${photoIndex + 1}`}
-                  onClick={() => setActiveIndex(photoIndex)}
-                  width={800}
-                  height={600}
-                  sizes="(max-width: 768px) 50vw, 290px"
-                  className="aspect-[4/3] md:aspect-auto md:h-full"
-                  badge={isLastWithMore ? `+${extraCount} more` : undefined}
-                />
-              );
-            })}
-          </div>
-        ) : null}
+              {/* Always-visible "opens bigger" affordance (touch users too) */}
+              <span
+                aria-hidden="true"
+                className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-background/70 text-forest/70 ring-1 ring-forest/10 backdrop-blur-sm transition-colors duration-300 group-hover:bg-background/95 group-hover:text-forest"
+              >
+                <svg
+                  className="size-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+              </span>
+            </span>
+            {image.alt ? (
+              <span className="mt-2 block truncate font-handwriting text-base leading-none text-forest">
+                {image.alt}
+              </span>
+            ) : null}
+          </button>
+        ))}
       </div>
 
       {/* Full-screen lightbox viewer */}
