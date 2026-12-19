@@ -157,12 +157,12 @@ export function TourReviews({
     return () => media.removeEventListener("change", update);
   }, []);
 
-  // Slide to the next reflection every 15 seconds unless paused.
+  // Slide to the next reflection every 8 seconds unless paused.
   useEffect(() => {
     if (testimonials.length <= 1 || isPaused || isDragging || reduceMotion) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % testimonials.length);
-    }, 15000);
+    }, 8000);
     return () => clearInterval(timer);
   }, [testimonials.length, isPaused, isDragging, reduceMotion, activeIndex]);
 
@@ -242,7 +242,7 @@ export function TourReviews({
                   else if (info.offset.x > 60) step(-1);
                 }}
               >
-                <blockquote className="line-clamp-5 max-w-[880px] font-serif text-[22px] leading-[1.4] text-forest sm:text-[30px] sm:leading-[1.35]">
+                <blockquote className="line-clamp-5 max-w-[880px] font-serif text-[18px] leading-[1.5] text-forest sm:text-[24px] sm:leading-[1.45]">
                   “{active.quote}”
                 </blockquote>
 
