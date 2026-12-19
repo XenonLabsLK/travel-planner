@@ -18,22 +18,18 @@ export function resolveBlogImage(params: {
 }
 
 /**
- * Hero slideshow imagery for a blog post: the post hero (legacy), then the
- * related destination's own photos (main image, activities image, landmark
- * images), deduped by asset and capped at four. No invented images.
+ * Hero imagery for a blog post: the hero images uploaded in Sanity for the
+ * slideshow, deduped by asset and capped at four. Without uploads it falls
+ * back to the related destination's single feature image (no slideshow).
  */
 export function resolveBlogHeroImages(params: {
-  heroImage?: SanityImageValue | null;
+  heroImages?: Array<SanityImageValue | null> | null;
   destinationImage?: SanityImageValue | null;
-  activitiesFeatureImage?: SanityImageValue | null;
-  landmarkImages?: Array<{ image?: SanityImageValue | null } | null> | null;
 }): SanityImageValue[] {
-  const candidates = [
-    params.heroImage,
-    params.destinationImage,
-    params.activitiesFeatureImage,
-    ...(params.landmarkImages ?? []).map((entry) => entry?.image ?? null),
-  ];
+  const uploaded = params.heroImages ?? [];
+  const candidates = uploaded.some((image) => image?.asset)
+    ? uploaded
+    : [params.destinationImage];
 
   const seen = new Set<string>();
   const images: SanityImageValue[] = [];
