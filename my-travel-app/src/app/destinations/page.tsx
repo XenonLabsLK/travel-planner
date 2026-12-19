@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { DestinationsBrowser } from "@/components/destinations/DestinationsBrowser";
+import { DestinationsHero } from "@/components/destinations/DestinationsHero";
 import { TourFaq } from "@/components/tours/detail/TourFaq";
 import { Reveal } from "@/components/motion/primitives";
 import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
 import { Container } from "@/components/ui/Container";
+import {
+  Reveal,
+  Reveal3D,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion/primitives";
 import { client } from "@/sanity/client";
 import { SITE_URL } from "@/lib/tour-utils";
 import { GUIDE_SECTION_QUERY } from "@/sanity/queries/arch";
@@ -176,65 +182,87 @@ export default async function DestinationsPage() {
         >
           <Container className="grid items-center gap-10 md:grid-cols-[minmax(230px,0.7fr)_1.3fr] lg:gap-20">
             {localHostImageUrl ? (
-              <ArchPhotoFrame
-                src={localHostImageUrl}
-                alt="Praneeth, your local host in Sri Lanka"
-                leftCaption="Praneeth"
-                rightCaption="LOCAL HOST"
-                showTopAccent={false}
-                className="max-w-[340px]"
-              />
+              <Reveal3D className="mx-auto w-full max-w-[340px]">
+                <ArchPhotoFrame
+                  src={localHostImageUrl}
+                  alt="Praneeth, your local host in Sri Lanka"
+                  leftCaption="Praneeth"
+                  rightCaption="LOCAL HOST"
+                  showTopAccent={false}
+                  className="max-w-[340px]"
+                />
+              </Reveal3D>
             ) : null}
-            <div>
-              <p className="font-sans text-xs font-medium tracking-[0.12em] text-[#edba6e]">
-                {destinationsPageCopy.localHostEyebrow}
-              </p>
-              <h2
-                id="local-host-heading"
-                className="mt-4 max-w-2xl font-serif text-3xl leading-tight font-normal sm:text-4xl"
-              >
-                {destinationsPageCopy.localHostTitle}
-              </h2>
-              <blockquote className="mt-7 max-w-3xl font-sans text-base leading-7 text-background/90 sm:text-lg sm:leading-8">
-                “{destinationsPageCopy.localHostQuote}”
-              </blockquote>
-              <p className="mt-4 font-handwriting text-2xl text-background sm:text-3xl">
-                — Praneeth, Sigiriya
-              </p>
-              <Link
-                href="/about"
-                className="mt-5 inline-flex items-center gap-2 font-sans text-sm font-medium text-[#edba6e] hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background"
-              >
-                Meet your local insider <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
+            <StaggerGroup>
+              <StaggerItem>
+                <p className="font-sans text-xs font-medium tracking-[0.12em] text-[#edba6e]">
+                  {destinationsPageCopy.localHostEyebrow}
+                </p>
+              </StaggerItem>
+              <StaggerItem>
+                <h2
+                  id="local-host-heading"
+                  className="mt-4 max-w-2xl font-serif text-3xl leading-tight font-normal sm:text-4xl"
+                >
+                  {destinationsPageCopy.localHostTitle}
+                </h2>
+              </StaggerItem>
+              <StaggerItem>
+                <blockquote className="mt-7 max-w-3xl font-sans text-base leading-7 text-background/90 sm:text-lg sm:leading-8">
+                  “{destinationsPageCopy.localHostQuote}”
+                </blockquote>
+              </StaggerItem>
+              <StaggerItem>
+                <p className="mt-4 font-handwriting text-2xl text-background sm:text-3xl">
+                  — Praneeth, Sigiriya
+                </p>
+              </StaggerItem>
+              <StaggerItem>
+                <Link
+                  href="/about"
+                  className="mt-5 inline-flex items-center gap-2 font-sans text-sm font-medium text-[#edba6e] transition-colors hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background"
+                >
+                  Meet your local insider <span aria-hidden="true">↗</span>
+                </Link>
+              </StaggerItem>
+            </StaggerGroup>
           </Container>
         </section>
 
-        <div className="bg-[#f0ebdf] pt-12 pb-6 sm:pt-20 sm:pb-10">
+        <Reveal className="bg-[#f0ebdf] pt-12 pb-6 sm:pt-20 sm:pb-10">
           <TourFaq faqs={faqs} />
-        </div>
+        </Reveal>
 
         <section
           id="plan-your-journey"
           className="bg-[#f0ebdf] py-10 sm:py-14"
         >
           <Container className="flex flex-col items-center text-center">
-            <p className="font-handwriting text-lg text-amber sm:text-xl">
-              {destinationsPageCopy.planningEyebrow}
-            </p>
-            <h2 className="mt-2 font-serif text-2xl leading-tight font-normal text-forest sm:text-4xl">
-              {destinationsPageCopy.planningTitle}
-            </h2>
-            <p className="mx-auto mt-2 max-w-[520px] font-sans text-sm leading-6 text-forest sm:text-base">
-              {destinationsPageCopy.planningCopy}
-            </p>
-            <Link
-              href="/tours"
-              className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-[#e8951a] px-8 font-sans text-sm font-medium text-forest transition-colors hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-            >
-              Plan my trip <span className="ml-2" aria-hidden="true">↗</span>
-            </Link>
+            <StaggerGroup className="flex w-full flex-col items-center text-center">
+              <StaggerItem>
+                <p className="font-handwriting text-lg text-amber sm:text-xl">
+                  {destinationsPageCopy.planningEyebrow}
+                </p>
+              </StaggerItem>
+              <StaggerItem>
+                <h2 className="mt-2 font-serif text-2xl leading-tight font-normal text-forest sm:text-4xl">
+                  {destinationsPageCopy.planningTitle}
+                </h2>
+              </StaggerItem>
+              <StaggerItem>
+                <p className="mx-auto mt-2 max-w-[520px] font-sans text-sm leading-6 text-forest sm:text-base">
+                  {destinationsPageCopy.planningCopy}
+                </p>
+              </StaggerItem>
+              <StaggerItem>
+                <Link
+                  href="/tours"
+                  className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-[#e8951a] px-8 font-sans text-sm font-medium text-forest transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                >
+                  Plan my trip <span className="ml-2" aria-hidden="true">↗</span>
+                </Link>
+              </StaggerItem>
+            </StaggerGroup>
           </Container>
         </section>
       </main>

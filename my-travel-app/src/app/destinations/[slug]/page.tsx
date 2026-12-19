@@ -166,7 +166,7 @@ export default async function DestinationPage({ params }: PageProps) {
       <main className="w-full overflow-x-clip bg-background text-forest">
         <section
           aria-labelledby="destination-heading"
-          className="relative flex h-[380px] items-end overflow-hidden bg-forest sm:h-[460px] lg:h-[75svh]"
+          className="relative flex h-svh min-h-[560px] w-full items-end overflow-hidden bg-forest"
         >
           {heroImageUrl ? (
             <picture className="absolute inset-0 block size-full">
@@ -183,7 +183,7 @@ export default async function DestinationPage({ params }: PageProps) {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:bg-[linear-gradient(180deg,rgba(22,31,25,0.28)_0%,rgba(22,31,25,0.12)_40%,rgba(20,28,23,0.86)_100%)]"
           />
-          <div className="relative z-10 mx-auto w-full max-w-[1213px] px-5 pb-5 text-background sm:px-8 sm:pb-16 lg:pb-20">
+          <div className="relative z-10 mx-auto w-full max-w-[1213px] px-5 pb-10 text-background sm:px-8 sm:pb-16 lg:pb-24">
             <p className="flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-xs font-medium tracking-wide text-background/85 sm:gap-2 sm:text-base">
               <svg
                 aria-hidden="true"
