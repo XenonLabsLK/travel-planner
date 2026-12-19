@@ -132,27 +132,4 @@ export function TourIcon({
   );
 }
 
-export function tourIconName(value?: string | null): TourIconName {
-  const name = value?.toLowerCase().trim() ?? "";
-  const knownNames: TourIconName[] = [
-    "calendar",
-    "users",
-    "pin",
-    "pickup",
-    "drive",
-    "landmark",
-    "temple",
-    "hike",
-    "safari",
-    "lunch",
-    "train",
-    "beach",
-    "fort",
-    "tea",
-    "hotel",
-    "return",
-  ];
-  return knownNames.includes(name as TourIconName)
-    ? (name as TourIconName)
-    : "pin";
-}
+
