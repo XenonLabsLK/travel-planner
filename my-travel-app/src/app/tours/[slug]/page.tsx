@@ -28,8 +28,8 @@ import {
   getTourBySlug,
   getTourSlugs,
   getTourTestimonials,
+  type TourSummary,
 } from "@/sanity/queries/tourDetail";
-import type { TourSummary } from "@/sanity/queries/tourDetail";
 
 // Route segment config must be a static literal (Next.js cannot statically
 // analyze an imported constant). Keep this in sync with REVALIDATE.tourDetail
@@ -44,6 +44,42 @@ const TourMap = dynamic(() =>
   import("@/components/tours/detail/TourMap").then((mod) => mod.TourMap),
 );
 const sans = "font-[family-name:var(--font-dm-sans)]";
+
+function InclusionList({
+  title,
+  items,
+  included,
+}: {
+  title: string;
+  items: string[];
+  included: boolean;
+}) {
+  return (
+    <div>
+      <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>
+        {title}
+      </h3>
+      <ul className="mt-3 border-t border-border/60">
+        {items.map((item) => (
+          <li
+            key={item}
+            className={`${sans} flex items-start gap-2.5 border-b border-border/60 py-2.5 text-sm leading-6 ${
+              included ? "text-forest/80" : "text-forest/60"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`mt-0.5 ${included ? "text-amber" : "text-forest/35"}`}
+            >
+              {included ? "✓" : "–"}
+            </span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export async function generateStaticParams() {
   const slugs = await getTourSlugs();
@@ -97,11 +133,6 @@ export default async function TourPage({ params }: PageProps) {
     linkedTours.length > 0 ? Promise.resolve(linkedTours) : getOtherTours(slug),
     getTourTestimonials(),
   ]);
-  // Per-tour ratings only (value + link, no count) — edited on each tour document.
-  const reviewRatings = {
-    google: tour.googleReviewRating,
-    tripadvisor: tour.tripadvisorReviewRating,
-  };
   const url = `${SITE_URL}/tours/${tour.slug}`;
   const featuredImageUrl = tour.featuredImage?.assetData?.url;
   const enquiryMessage = `Hello Praneeth,\n\nI'm interested in ${tour.title} (${tour.duration}). Please share availability and details.\n\n${url}`;
@@ -281,30 +312,14 @@ export default async function TourPage({ params }: PageProps) {
                   </h2>
                   <div className="section-content-gap grid gap-8 sm:grid-cols-2">
                     {tour.included?.length ? (
-                      <div>
-                        <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>Included</h3>
-                        <ul className="mt-3 border-t border-border/60">
-                          {tour.included.map((item) => (
-                            <li key={item} className={`${sans} flex items-start gap-2.5 border-b border-border/60 py-2.5 text-sm leading-6 text-forest/80`}>
-                              <span aria-hidden="true" className="mt-0.5 text-amber">✓</span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                      <InclusionList title="Included" items={tour.included} included />
                     ) : null}
                     {tour.notIncluded?.length ? (
-                      <div>
-                        <h3 className={`${sans} text-xs font-semibold uppercase tracking-[0.12em] text-forest/60`}>Not included</h3>
-                        <ul className="mt-3 border-t border-border/60">
-                          {tour.notIncluded.map((item) => (
-                            <li key={item} className={`${sans} flex items-start gap-2.5 border-b border-border/60 py-2.5 text-sm leading-6 text-forest/60`}>
-                              <span aria-hidden="true" className="mt-0.5 text-forest/35">–</span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                      <InclusionList
+                        title="Not included"
+                        items={tour.notIncluded}
+                        included={false}
+                      />
                     ) : null}
                   </div>
                 </section>
@@ -347,9 +362,10 @@ export default async function TourPage({ params }: PageProps) {
           <TourGallery images={gallery} />
           <LotusPageBreaker bare />
           <TourFaq faqs={faqs} />
+          {/* Per-tour ratings only (value + link, no count). */}
           <TourReviews
-            google={reviewRatings?.google}
-            tripadvisor={reviewRatings?.tripadvisor}
+            google={tour.googleReviewRating}
+            tripadvisor={tour.tripadvisorReviewRating}
             testimonials={testimonials}
           />
           <RelatedTours tours={relatedTours} />
