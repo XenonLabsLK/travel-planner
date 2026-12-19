@@ -3,8 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createImageUrlBuilder } from "@sanity/image-url";
-import { DestinationLandmarkGallery } from "@/components/destinations/DestinationLandmarkGallery";
 import { DestinationHero } from "@/components/destinations/DestinationHero";
+import { DestinationHeroPreload } from "@/components/destinations/DestinationHeroPreload";
+import { DestinationLandmarkGallery } from "@/components/destinations/DestinationLandmarkGallery";
 import {
   DESTINATION_TILE_ROW_CLASS,
   DestinationTileLink,
@@ -43,6 +44,7 @@ function getDestinationImageUrl(
   image: DestinationImage | null | undefined,
   width: number,
   height: number,
+  quality = 85,
 ) {
   if (!image?.asset?._ref) return null;
 
@@ -51,8 +53,31 @@ function getDestinationImageUrl(
     .width(width)
     .height(height)
     .fit("crop")
-    .quality(85)
+    .auto("format")
+    .quality(quality)
     .url();
+}
+
+const HERO_DESKTOP_WIDTHS = [960, 1280, 1600, 1920, 2200];
+const HERO_MOBILE_WIDTHS = [480, 640, 900];
+
+function getDestinationImageSrcSet(
+  image: DestinationImage | null | undefined,
+  widths: number[],
+  aspectRatio: number,
+  quality: number,
+) {
+  const candidates = widths.flatMap((width) => {
+    const url = getDestinationImageUrl(
+      image,
+      width,
+      Math.round(width / aspectRatio),
+      quality,
+    );
+    return url ? [`${url} ${width}w`] : [];
+  });
+
+  return candidates.length ? candidates.join(", ") : null;
 }
 
 export async function generateStaticParams() {
@@ -112,18 +137,39 @@ export default async function DestinationPage({ params }: PageProps) {
   ).catch(() => []);
 
   const destinationUrl = `${SITE_URL}/destinations/${destination.slug}`;
-  const heroImageUrl = getDestinationImageUrl(destination.image, 2200, 1100);
-  const mobileHeroImageUrl = getDestinationImageUrl(destination.image, 900, 760);
+  const heroImageUrl = getDestinationImageUrl(destination.image, 2200, 1100, 80);
+  const mobileHeroImageUrl = getDestinationImageUrl(
+    destination.image,
+    900,
+    760,
+    80,
+  );
+  const heroDesktopImageSrcSet = getDestinationImageSrcSet(
+    destination.image,
+    HERO_DESKTOP_WIDTHS,
+    2,
+    80,
+  );
+  const heroMobileImageSrcSet = getDestinationImageSrcSet(
+    destination.image,
+    HERO_MOBILE_WIDTHS,
+    900 / 760,
+    80,
+  );
+  const heroLqip =
+    destination.image?.assetData?.metadata?.lqip ?? null;
   const activitiesFeatureImageUrl = getDestinationImageUrl(
     destination.activitiesFeatureImage,
     900,
     1100,
+    80,
   );
   const landmarks = (destination.landmarks ?? []).map((landmark) => ({
     id: landmark._key,
     title: landmark.title,
     description: landmark.description,
-    imageUrl: getDestinationImageUrl(landmark.image, 1400, 900),
+    imageUrl: getDestinationImageUrl(landmark.image, 1400, 900, 80),
+    lqip: landmark.image?.assetData?.metadata?.lqip ?? null,
     alt: landmark.image?.alt ?? landmark.title,
   }));
   const detailIntro = (destination.detailDescription ?? destination.summary)
@@ -169,12 +215,21 @@ export default async function DestinationPage({ params }: PageProps) {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
+      <DestinationHeroPreload
+        desktopImageUrl={heroImageUrl}
+        desktopImageSrcSet={heroDesktopImageSrcSet}
+        mobileImageUrl={mobileHeroImageUrl}
+        mobileImageSrcSet={heroMobileImageSrcSet}
+      />
       <Header />
       <main className="w-full overflow-x-clip bg-background text-forest">
         <DestinationHero
           desktopImageUrl={heroImageUrl}
           mobileImageUrl={mobileHeroImageUrl}
+          desktopImageSrcSet={heroDesktopImageSrcSet}
+          mobileImageSrcSet={heroMobileImageSrcSet}
           imageAlt={destination.image?.alt ?? destination.title}
+          lqip={heroLqip}
           regionLabel={destination.primaryRegion ?? destination.region}
           headline={destination.heroHeadline ?? destination.title}
           summary={destination.summary}

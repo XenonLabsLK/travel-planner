@@ -140,6 +140,11 @@ const DESTINATION_DETAIL_FIELDS = `{
   "image": image{
     _type,
     asset,
+    "assetData": asset->{
+      _id,
+      url,
+      metadata { lqip, dimensions { width, height } }
+    },
     alt,
     hotspot,
     crop
@@ -147,6 +152,11 @@ const DESTINATION_DETAIL_FIELDS = `{
   "activitiesFeatureImage": activitiesFeatureImage{
     _type,
     asset,
+    "assetData": asset->{
+      _id,
+      url,
+      metadata { lqip, dimensions { width, height } }
+    },
     alt,
     hotspot,
     crop
@@ -161,7 +171,18 @@ const DESTINATION_DETAIL_FIELDS = `{
     _key,
     title,
     description,
-    "image": image{_type, asset, alt, hotspot, crop}
+    "image": image{
+      _type,
+      asset,
+      "assetData": asset->{
+        _id,
+        url,
+        metadata { lqip, dimensions { width, height } }
+      },
+      alt,
+      hotspot,
+      crop
+    }
   }
 }`;
 

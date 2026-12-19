@@ -21,6 +21,7 @@ export type DestinationLandmark = {
   title: string;
   description: string;
   imageUrl: string | null;
+  lqip?: string | null;
   alt: string;
 };
 
@@ -50,6 +51,8 @@ function LandmarkThumbnailButton({
           alt=""
           fill
           sizes={sizes}
+          placeholder={landmark.lqip ? "blur" : "empty"}
+          blurDataURL={landmark.lqip ?? undefined}
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
       ) : null}
@@ -357,6 +360,8 @@ export function DestinationLandmarkGallery({
                 fill
                 draggable={false}
                 sizes="(max-width: 768px) 100vw, 780px"
+                placeholder={activeLandmark.lqip ? "blur" : "empty"}
+                blurDataURL={activeLandmark.lqip ?? undefined}
                 className={styles.imageEnter}
               />
             ) : null}
