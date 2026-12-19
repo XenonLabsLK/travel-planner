@@ -76,6 +76,13 @@ const blogFetchOptions = {
   next: { revalidate: REVALIDATE.destination, tags: ["sanity:blog"] },
 };
 
+const homeBlogFetchOptions = {
+  next: {
+    revalidate: REVALIDATE.frequentSingleton,
+    tags: ["sanity:homePage", "sanity:blog"],
+  },
+};
+
 export function getBlogPosts(): Promise<BlogPostCard[]> {
   return client
     .withConfig({ perspective: "published" })
@@ -84,6 +91,17 @@ export function getBlogPosts(): Promise<BlogPostCard[]> {
       {},
       blogFetchOptions,
     );
+}
+
+export function getHomeFeaturedBlogPosts(): Promise<BlogPostCard[]> {
+  return client
+    .withConfig({ perspective: "published" })
+    .fetch<Array<BlogPostCard | null>>(
+      `coalesce(*[_type == "homePage"][0].featuredBlogPosts[]->{ ${blogCardFields} }, [])`,
+      {},
+      homeBlogFetchOptions,
+    )
+    .then((posts) => posts.filter((post): post is BlogPostCard => Boolean(post?.slug)));
 }
 
 export function getBlogPostSlugs(): Promise<string[]> {

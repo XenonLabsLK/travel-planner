@@ -4,11 +4,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { DestinationLandmarkGallery } from "@/components/destinations/DestinationLandmarkGallery";
+import { DestinationHero } from "@/components/destinations/DestinationHero";
 import {
   DESTINATION_TILE_ROW_CLASS,
   DestinationTileLink,
 } from "@/components/destinations/DestinationTileLink";
 import { DestinationTourLinks } from "@/components/destinations/DestinationTourLinks";
+import {
+  Reveal,
+  Reveal3D,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion/primitives";
 import { resolveBlogImage } from "@/lib/blog-images";
 import { getBlogPostsForDestination } from "@/sanity/queries/blog";
 import { Footer } from "@/components/layout/Footer";
@@ -164,110 +171,80 @@ export default async function DestinationPage({ params }: PageProps) {
       />
       <Header />
       <main className="w-full overflow-x-clip bg-background text-forest">
-        <section
-          aria-labelledby="destination-heading"
-          className="relative flex h-[380px] items-end overflow-hidden bg-forest sm:h-[460px] lg:h-[75svh]"
-        >
-          {heroImageUrl ? (
-            <picture className="absolute inset-0 block size-full">
-              <source media="(min-width: 640px)" srcSet={heroImageUrl} />
-              <img
-                src={mobileHeroImageUrl ?? heroImageUrl}
-                alt={destination.image?.alt ?? destination.title}
-                fetchPriority="high"
-                className="size-full object-cover"
-              />
-            </picture>
-          ) : null}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:bg-[linear-gradient(180deg,rgba(22,31,25,0.28)_0%,rgba(22,31,25,0.12)_40%,rgba(20,28,23,0.86)_100%)]"
-          />
-          <div className="relative z-10 mx-auto w-full max-w-[1213px] px-5 pb-5 text-background sm:px-8 sm:pb-16 lg:pb-20">
-            <p className="flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-xs font-medium tracking-wide text-background/85 sm:gap-2 sm:text-base">
-              <svg
-                aria-hidden="true"
-                className="size-3.5 shrink-0 sm:size-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
-              {destination.primaryRegion ?? destination.region}
-            </p>
-            <h1
-              id="destination-heading"
-              className="mt-1.5 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-xl leading-[1.15] font-bold sm:mt-2 sm:text-4xl sm:leading-[1.1] lg:text-[56px]"
-            >
-              {destination.heroHeadline ?? destination.title}
-            </h1>
-            <p className="mt-1.5 max-w-[740px] font-[family-name:var(--font-dm-sans)] text-xs leading-5 text-background/90 sm:mt-4 sm:text-lg sm:leading-7 lg:text-[20px] lg:leading-[1.5]">
-              {destination.summary}
-            </p>
-          </div>
-        </section>
+        <DestinationHero
+          desktopImageUrl={heroImageUrl}
+          mobileImageUrl={mobileHeroImageUrl}
+          imageAlt={destination.image?.alt ?? destination.title}
+          regionLabel={destination.primaryRegion ?? destination.region}
+          headline={destination.heroHeadline ?? destination.title}
+          summary={destination.summary}
+        />
 
         <div id="explore" className="scroll-mt-20">
           <div className="mx-auto max-w-[1213px] px-5 sm:px-8">
             <section className="pt-14 pb-8 sm:pt-20 sm:pb-8">
-              <p className="max-w-[900px] font-sans text-lg leading-8 text-forest/80">
-                {detailIntro}
-              </p>
+              <Reveal>
+                <p className="max-w-[900px] font-sans text-lg leading-8 text-forest/80">
+                  {detailIntro}
+                </p>
+              </Reveal>
 
               {destination.activities?.length ? (
                 <section aria-labelledby="activities-heading" className="mt-14 sm:mt-16">
                   <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1.85fr)_minmax(300px,1fr)] md:items-center md:gap-5">
                     <div>
-                      <div className="flex items-center gap-6">
-                        <h2
-                          id="activities-heading"
-                          className="shrink-0 font-serif text-3xl font-normal sm:text-[34px]"
-                        >
-                          Top Activities
-                        </h2>
-                        <span aria-hidden="true" className="h-px w-44 bg-[#e8951a]" />
-                      </div>
+                      <Reveal>
+                        <div className="flex items-center gap-6">
+                          <h2
+                            id="activities-heading"
+                            className="shrink-0 font-serif text-3xl font-normal sm:text-[34px]"
+                          >
+                            Top Activities
+                          </h2>
+                          <span aria-hidden="true" className="h-px w-44 bg-[#e8951a]" />
+                        </div>
+                      </Reveal>
 
                       <ol className="mt-4 divide-y divide-forest/15 border-y border-forest/15">
                         {destination.activities.map((activity, index) => (
-                          <li
-                            key={activity._key}
-                            className="grid gap-x-4 py-5 sm:grid-cols-[24px_1fr]"
-                          >
-                            <span className="font-serif text-lg italic text-[#9a5b00]">
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <div>
-                              <h3 className="font-serif text-lg leading-7 sm:text-xl">
-                                {activity.title}
-                              </h3>
-                              <p className="mt-1.5 font-sans text-sm leading-6 text-forest/75 sm:text-base">
-                                {activity.description}
-                              </p>
-                            </div>
+                          <li key={activity._key}>
+                            <Reveal
+                              delay={Math.min(index, 5) * 0.06}
+                              y={20}
+                              className="grid gap-x-4 py-5 sm:grid-cols-[24px_1fr]"
+                            >
+                              <span className="font-serif text-lg italic text-[#9a5b00]">
+                                {String(index + 1).padStart(2, "0")}
+                              </span>
+                              <div>
+                                <h3 className="font-serif text-lg leading-7 sm:text-xl">
+                                  {activity.title}
+                                </h3>
+                                <p className="mt-1.5 font-sans text-sm leading-6 text-forest/75 sm:text-base">
+                                  {activity.description}
+                                </p>
+                              </div>
+                            </Reveal>
                           </li>
                         ))}
                       </ol>
                     </div>
 
                     {activitiesFeatureImageUrl ? (
-                      <figure className="mt-6 w-full md:mt-0">
-                        <ArchPhotoFrame
-                          src={activitiesFeatureImageUrl}
-                          alt={
-                            destination.activitiesFeatureImage?.alt ??
-                            destination.title
-                          }
-                          caption={destination.activitiesImageCaption ?? undefined}
-                          showTopAccent={false}
-                          className="max-w-[360px]"
-                        />
-                      </figure>
+                      <Reveal3D className="mt-6 w-full md:mt-0">
+                        <figure className="w-full">
+                          <ArchPhotoFrame
+                            src={activitiesFeatureImageUrl}
+                            alt={
+                              destination.activitiesFeatureImage?.alt ??
+                              destination.title
+                            }
+                            caption={destination.activitiesImageCaption ?? undefined}
+                            showTopAccent={false}
+                            className="max-w-[360px]"
+                          />
+                        </figure>
+                      </Reveal3D>
                     ) : null}
                   </div>
                 </section>
@@ -301,63 +278,69 @@ export default async function DestinationPage({ params }: PageProps) {
                   />
                 ) : null}
                 {destination.quickFacts?.length ? (
-                  <div>
-                    <p className="font-sans text-xs font-semibold tracking-[0.13em] text-[#9a5b00]">
-                      AT A GLANCE
-                    </p>
-                    <h2 className="mt-2 font-serif text-3xl font-normal sm:text-[34px]">
-                      Quick Facts
-                    </h2>
-                    <dl className="mt-7">
-                      {destination.quickFacts.map((fact) => (
-                        <div
-                          key={fact._key}
-                          className="grid grid-cols-[minmax(90px,0.8fr)_minmax(0,1.2fr)] gap-4 border-t border-forest/10 py-4 last:border-b"
-                        >
-                          <dt className="font-sans text-sm font-medium text-forest/65 sm:text-base">
-                            {fact.label}
-                          </dt>
-                          <dd className="text-right font-sans text-sm font-medium leading-6 sm:text-base">
-                            {fact.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
+                  <Reveal>
+                    <div>
+                      <p className="font-sans text-xs font-semibold tracking-[0.13em] text-[#9a5b00]">
+                        AT A GLANCE
+                      </p>
+                      <h2 className="mt-2 font-serif text-3xl font-normal sm:text-[34px]">
+                        Quick Facts
+                      </h2>
+                      <dl className="mt-7">
+                        {destination.quickFacts.map((fact) => (
+                          <div
+                            key={fact._key}
+                            className="grid grid-cols-[minmax(90px,0.8fr)_minmax(0,1.2fr)] gap-4 border-t border-forest/10 py-4 last:border-b"
+                          >
+                            <dt className="font-sans text-sm font-medium text-forest/65 sm:text-base">
+                              {fact.label}
+                            </dt>
+                            <dd className="text-right font-sans text-sm font-medium leading-6 sm:text-base">
+                              {fact.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  </Reveal>
                 ) : null}
 
-                <aside>
-                  <p className="font-sans text-xs font-semibold tracking-[0.13em] text-[#9a5b00]">
-                    LOCAL ADVICE
-                  </p>
-                  <h2 className="mt-2 font-serif text-3xl font-normal sm:text-[34px]">
-                    Good to Know
-                  </h2>
-                  {destination.localAdvice?.length ? (
-                    <dl className="mt-7">
-                      {destination.localAdvice.map((advice) => (
-                        <div
-                          key={advice._key}
-                          className="grid gap-2 border-t border-forest/10 py-4 sm:grid-cols-[minmax(130px,0.8fr)_minmax(0,1.2fr)] sm:gap-4"
-                        >
-                          <dt className="font-sans text-sm font-medium sm:text-base">
-                            {advice.label}
-                          </dt>
-                          <dd className="font-sans text-sm leading-6 text-forest/75 sm:text-right sm:text-base">
-                            {advice.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : null}
-                </aside>
+                <Reveal delay={0.1}>
+                  <aside>
+                    <p className="font-sans text-xs font-semibold tracking-[0.13em] text-[#9a5b00]">
+                      LOCAL ADVICE
+                    </p>
+                    <h2 className="mt-2 font-serif text-3xl font-normal sm:text-[34px]">
+                      Good to Know
+                    </h2>
+                    {destination.localAdvice?.length ? (
+                      <dl className="mt-7">
+                        {destination.localAdvice.map((advice) => (
+                          <div
+                            key={advice._key}
+                            className="grid gap-2 border-t border-forest/10 py-4 sm:grid-cols-[minmax(130px,0.8fr)_minmax(0,1.2fr)] sm:gap-4"
+                          >
+                            <dt className="font-sans text-sm font-medium sm:text-base">
+                              {advice.label}
+                            </dt>
+                            <dd className="font-sans text-sm leading-6 text-forest/75 sm:text-right sm:text-base">
+                              {advice.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : null}
+                  </aside>
+                </Reveal>
               </section>
             ) : null}
 
             {destination.itineraryTip ? (
-              <p className="mt-2 mb-4 py-2 text-left font-handwriting text-[23px] leading-relaxed text-[#9a5b00] sm:mb-6">
-                {destination.itineraryTip}
-              </p>
+              <Reveal className="mt-2 mb-4 py-2 sm:mb-6" y={18}>
+                <p className="text-left font-handwriting text-[23px] leading-relaxed text-[#9a5b00]">
+                  {destination.itineraryTip}
+                </p>
+              </Reveal>
             ) : null}
 
             {landmarks.length ? (
@@ -374,16 +357,19 @@ export default async function DestinationPage({ params }: PageProps) {
                 aria-labelledby="destination-blog-heading"
                 className="mt-12 sm:mt-16"
               >
-                <h2
-                  id="destination-blog-heading"
-                  className="font-serif text-[22px] font-normal leading-tight sm:text-[26px]"
-                >
-                  From the blog
-                </h2>
+                <Reveal>
+                  <h2
+                    id="destination-blog-heading"
+                    className="font-serif text-[22px] font-normal leading-tight sm:text-[26px]"
+                  >
+                    From the blog
+                  </h2>
+                </Reveal>
                 <ul className={DESTINATION_TILE_ROW_CLASS}>
-                  {blogPostsForDestination.slice(0, 3).map((post) => (
+                  {blogPostsForDestination.slice(0, 3).map((post, index) => (
                     <DestinationTileLink
                       key={post._id}
+                      index={index}
                       href={`/blog/${post.slug}`}
                       title={post.title}
                       image={resolveBlogImage({
@@ -403,35 +389,44 @@ export default async function DestinationPage({ params }: PageProps) {
             aria-labelledby="destination-cta-heading"
             className="border-b border-forest/20 px-5 pt-12 pb-10 text-center sm:px-8 sm:pt-[72px]"
           >
-            <div className="mx-auto max-w-[640px]">
+            <StaggerGroup className="mx-auto max-w-[640px]">
               {destination.closingQuote ? (
-                <p className="font-handwriting text-xl leading-7 text-[#9a5b00] sm:text-2xl sm:leading-8">
-                  “{destination.closingQuote}”
-                </p>
+                <StaggerItem>
+                  <p className="font-handwriting text-xl leading-7 text-[#9a5b00] sm:text-2xl sm:leading-8">
+                    “{destination.closingQuote}”
+                  </p>
+                </StaggerItem>
               ) : null}
-              <h2
-                id="destination-cta-heading"
-                className="mx-auto mt-4 max-w-[640px] font-serif text-[30px] leading-[1.08] font-normal sm:text-[34px]"
-              >
-                {destination.closingTitle ??
-                  `Come explore ${destination.title} at first light.`}
-              </h2>
-              <p className="mx-auto mt-6 max-w-[500px] font-sans text-sm leading-5 text-forest/75 sm:text-[15px] sm:leading-[1.4]">
-                {destination.closingDescription ??
-                  `Tell me your dates and where you’re staying. I’ll help plan a day in ${destination.title} around your pace.`}
-              </p>
-              <Link
-                href="/contact"
-                className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full bg-amber px-6 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest transition-colors hover:bg-amber/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-              >
-                Contact Praneeth
-              </Link>
-            </div>
+              <StaggerItem>
+                <h2
+                  id="destination-cta-heading"
+                  className="mx-auto mt-4 max-w-[640px] font-serif text-[30px] leading-[1.08] font-normal sm:text-[34px]"
+                >
+                  {destination.closingTitle ??
+                    `Come explore ${destination.title} at first light.`}
+                </h2>
+              </StaggerItem>
+              <StaggerItem>
+                <p className="mx-auto mt-6 max-w-[500px] font-sans text-sm leading-5 text-forest/75 sm:text-[15px] sm:leading-[1.4]">
+                  {destination.closingDescription ??
+                    `Tell me your dates and where you’re staying. I’ll help plan a day in ${destination.title} around your pace.`}
+                </p>
+              </StaggerItem>
+              <StaggerItem>
+                <Link
+                  href="/contact"
+                  className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full bg-amber px-6 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-forest transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-amber/90 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  Contact Praneeth
+                </Link>
+              </StaggerItem>
+            </StaggerGroup>
             {destination.previousDestination?.slug || destination.nextDestination?.slug ? (
-              <nav
-                aria-label="Destination navigation"
-                className="mx-auto mt-10 grid w-full max-w-[920px] grid-cols-2 gap-3 sm:gap-5"
-              >
+              <Reveal delay={0.1}>
+                <nav
+                  aria-label="Destination navigation"
+                  className="mx-auto mt-10 grid w-full max-w-[920px] grid-cols-2 gap-3 sm:gap-5"
+                >
                 {destination.previousDestination?.slug ? (
                   <Link
                     href={`/destinations/${destination.previousDestination.slug}`}
@@ -505,6 +500,7 @@ export default async function DestinationPage({ params }: PageProps) {
                   <span aria-hidden="true" />
                 )}
               </nav>
+              </Reveal>
             ) : null}
           </section>
         </div>

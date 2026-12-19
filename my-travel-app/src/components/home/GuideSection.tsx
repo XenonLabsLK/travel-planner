@@ -191,8 +191,7 @@ export function GuideSection({
                   <ArchPhotoFrame
                     src={data.portraitUrl}
                     alt={guideData.image.alt}
-                    leftCaption="Praneeth Moremada"
-                    rightCaption="LOCAL HOST"
+                    caption="Praneeth Moremada"
                     accentClassName="mb-16 lg:mb-8"
                   />
                 </div>

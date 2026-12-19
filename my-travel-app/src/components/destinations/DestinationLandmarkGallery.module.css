@@ -38,9 +38,56 @@
   }
 }
 
+/* Gentle directional nudge on the gallery arrows (paused on hover/focus). */
+.nudgeLeft {
+  animation: landmark-nudge-left 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.nudgeRight {
+  animation: landmark-nudge-right 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.control:hover .nudgeLeft,
+.control:hover .nudgeRight,
+.control:focus-visible .nudgeLeft,
+.control:focus-visible .nudgeRight {
+  animation-play-state: paused;
+}
+
+@keyframes landmark-nudge-left {
+  0%,
+  58%,
+  100% {
+    transform: translateX(0);
+  }
+
+  64%,
+  72% {
+    transform: translateX(-2.5px);
+  }
+}
+
+@keyframes landmark-nudge-right {
+  0%,
+  58%,
+  100% {
+    transform: translateX(0);
+  }
+
+  64%,
+  72% {
+    transform: translateX(2.5px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .imageEnter,
   .imageExit {
+    animation: none;
+  }
+
+  .nudgeLeft,
+  .nudgeRight {
     animation: none;
   }
 }

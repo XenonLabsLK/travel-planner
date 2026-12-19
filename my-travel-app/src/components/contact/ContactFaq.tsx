@@ -27,7 +27,7 @@ export function ContactFaq({ items }: { items: FaqItem[] }) {
               <span>{item.question}</span>
               <span
                 aria-hidden="true"
-                className={`grid size-7 shrink-0 place-items-center rounded-full bg-white text-lg font-normal text-forest transition-transform duration-300 ${open ? "rotate-45" : "rotate-0"}`}
+                className={`grid size-7 shrink-0 place-items-center rounded-full border border-forest bg-transparent text-lg font-normal text-forest transition-transform duration-300 ${open ? "rotate-45" : "rotate-0"}`}
               >
                 +
               </span>

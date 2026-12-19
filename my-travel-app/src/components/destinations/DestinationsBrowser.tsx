@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { m } from "motion/react";
 import { Container } from "@/components/ui/Container";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 import { useMobileCardStack } from "@/components/tours/useMobileCardStack";
+import { Reveal3D } from "@/components/motion/primitives";
 import type { DestinationCardItem } from "@/sanity/queries/destinations";
 const INITIAL_DESTINATION_COUNT = 6;
 const DESTINATION_REGIONS = [
@@ -45,7 +47,7 @@ function DestinationCard({
     <article
       id={`destination-${destination.slug}`}
       aria-labelledby={`destination-${destination.slug}-heading`}
-      className="group/card relative mx-auto flex h-[460px] w-[400px] max-w-full min-w-0 flex-col overflow-hidden rounded-[24px] bg-forest shadow-[0_24px_48px_-18px_rgba(35,49,40,0.16)] transition-[box-shadow,transform] duration-500 hover:shadow-[0_32px_64px_-20px_rgba(35,49,40,0.3)] active:scale-[0.995] sm:h-[470px] sm:rounded-[30px] lg:h-[505px] scroll-mt-28"
+      className="group/card relative mx-auto flex h-[460px] w-full max-w-[400px] min-w-0 flex-col overflow-hidden rounded-[24px] bg-forest shadow-[0_24px_48px_-18px_rgba(35,49,40,0.16)] transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_32px_64px_-20px_rgba(35,49,40,0.3)] active:scale-[0.995] sm:h-[470px] sm:rounded-[30px] md:max-w-none lg:h-[505px] scroll-mt-28"
     >
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <SanityImageFrame
@@ -60,7 +62,7 @@ function DestinationCard({
           width={900}
           height={675}
           sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
-          className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
+          className="absolute inset-0 transition-transform duration-700 ease-out group-hover/card:scale-110 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
         />
         <div
           aria-hidden="true"
@@ -197,13 +199,20 @@ export function DestinationsBrowser({
               type="button"
               aria-pressed={selectedRegion === null}
               onClick={() => selectRegion(null)}
-              className={`min-h-9 shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:px-5 ${
+              className={`relative min-h-9 shrink-0 snap-start overflow-hidden whitespace-nowrap rounded-full border px-3.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:px-5 ${
                 selectedRegion === null
-                  ? "border-forest bg-forest text-background"
+                  ? "border-forest text-background"
                   : "border-[#E6E3DC] bg-white text-forest/70 hover:border-forest/30"
               }`}
             >
-              All places
+              {selectedRegion === null && (
+                <m.span
+                  layoutId="destination-filter-pill"
+                  className="absolute inset-0 rounded-full bg-forest"
+                  transition={{ type: "spring", stiffness: 320, damping: 32 }}
+                />
+              )}
+              <span className="relative z-10">All places</span>
             </button>
             {regions.map((region) => (
               <button
@@ -211,13 +220,20 @@ export function DestinationsBrowser({
                 type="button"
                 aria-pressed={selectedRegion === region}
                 onClick={() => selectRegion(region)}
-                className={`min-h-9 shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:px-5 ${
+                className={`relative min-h-9 shrink-0 snap-start overflow-hidden whitespace-nowrap rounded-full border px-3.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:min-h-10 sm:px-4 sm:text-sm lg:min-h-11 lg:px-5 ${
                   selectedRegion === region
-                    ? "border-forest bg-forest text-background"
+                    ? "border-forest text-background"
                     : "border-[#E6E3DC] bg-white text-forest/70 hover:border-forest/30"
                 }`}
               >
-                {region}
+                {selectedRegion === region && (
+                  <m.span
+                    layoutId="destination-filter-pill"
+                    className="absolute inset-0 rounded-full bg-forest"
+                    transition={{ type: "spring", stiffness: 320, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">{region}</span>
               </button>
             ))}
             </div>
@@ -261,19 +277,21 @@ export function DestinationsBrowser({
             <ul
               ref={listRef}
               id="destination-grid"
-              className="block list-none p-0 sm:grid sm:justify-items-center sm:gap-6 md:grid-cols-2 xl:grid-cols-3"
+              className="block list-none p-0 sm:grid sm:grid-cols-1 sm:gap-6 md:grid-cols-2 xl:grid-cols-3"
             >
-              {visibleDestinations.map((destination) => (
+              {visibleDestinations.map((destination, index) => (
                 <li
                   key={destination._id}
                   data-stack-item
-                  className="sticky top-24 mb-6 sm:static sm:mb-0 sm:h-full motion-reduce:static"
+                  className="sticky top-24 mb-6 min-w-0 sm:static sm:mb-0 sm:h-full sm:w-full motion-reduce:static"
                 >
                   <div
                     data-stack-inner
                     className="h-full origin-top transition-transform duration-200 ease-out motion-reduce:transition-none"
                   >
-                    <DestinationCard destination={destination} />
+                    <Reveal3D delay={(index % 3) * 0.06} className="h-full">
+                      <DestinationCard destination={destination} />
+                    </Reveal3D>
                   </div>
                 </li>
               ))}
