@@ -8,7 +8,14 @@ export type HomePageFaq = {
   answer: PortableTextBlock[];
 };
 
+export type HomeHeroImage = {
+  _key: string;
+  url: string;
+  alt?: string | null;
+};
+
 export type PlanJourneyImagesData = {
+  heroImages?: HomeHeroImage[] | null;
   bannerImageUrl?: string | null;
   bannerImageAlt?: string | null;
   faqs?: HomePageFaq[] | null;
@@ -16,6 +23,11 @@ export type PlanJourneyImagesData = {
 
 export const planJourneyImagesQuery = `
   *[_type == "homePage"][0] {
+    "heroImages": hero.galleryImages[defined(asset)]{
+      _key,
+      "url": asset->url + "?w=2000&q=85&fm=webp",
+      alt
+    },
     "bannerImageUrl": coalesce(planJourney.bannerImage.asset->url + "?w=1800&q=85&fm=webp", null),
     "bannerImageAlt": planJourney.bannerImage.alt,
     "faqs": planJourney.faqs[]{_key, question, answer}

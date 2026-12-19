@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { Footer } from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { DestinationsBrowser } from "@/components/destinations/DestinationsBrowser";
-import { DestinationsHero } from "@/components/destinations/DestinationsHero";
 import { TourFaq } from "@/components/tours/detail/TourFaq";
-import { Reveal } from "@/components/motion/primitives";
 import { ArchPhotoFrame } from "@/components/ui/ArchPhotoFrame";
 import { Container } from "@/components/ui/Container";
 import {
