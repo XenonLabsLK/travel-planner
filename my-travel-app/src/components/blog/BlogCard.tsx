@@ -21,14 +21,15 @@ export function BlogCard({
   index,
 }: {
   post: BlogPostCard;
-  index: number;
+  index?: number;
 }) {
   const blogImage = resolveBlogImage({
     heroImage: post.heroImage,
     relatedDestinationImage: post.relatedDestination?.image,
   });
   const destination = post.relatedDestination?.title;
-  const number = String(index + 1).padStart(2, "0");
+  const number =
+    typeof index === "number" ? String(index + 1).padStart(2, "0") : null;
 
   return (
     <article className="h-full min-w-0 border-t border-forest/15 pt-5">
@@ -37,8 +38,12 @@ export function BlogCard({
         className="group flex h-full min-w-0 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
       >
         <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${sans} text-[10px] font-semibold tracking-[0.16em] uppercase text-forest/50`}>
-          <span className="text-forest/35">{number}</span>
-          <span aria-hidden="true" className="text-forest/20">/</span>
+          {number ? (
+            <>
+              <span className="text-forest/35">{number}</span>
+              <span aria-hidden="true" className="text-forest/20">/</span>
+            </>
+          ) : null}
           {destination ? <span className="text-[#9a5b00]">{destination}</span> : <span>Field notes</span>}
         </div>
 
