@@ -7,7 +7,10 @@ import { EASE, MaskWords, RevealBlur } from "@/components/motion/primitives";
 type DestinationHeroProps = {
   desktopImageUrl: string | null;
   mobileImageUrl: string | null;
+  desktopImageSrcSet: string | null;
+  mobileImageSrcSet: string | null;
   imageAlt: string;
+  lqip: string | null;
   regionLabel: string;
   headline: string;
   summary: string;
@@ -21,7 +24,10 @@ type DestinationHeroProps = {
 export function DestinationHero({
   desktopImageUrl,
   mobileImageUrl,
+  desktopImageSrcSet,
+  mobileImageSrcSet,
   imageAlt,
+  lqip,
   regionLabel,
   headline,
   summary,
@@ -45,7 +51,26 @@ export function DestinationHero({
       {desktopImageUrl ? (
         <m.div
           className="absolute inset-0"
-          style={reduceMotion ? undefined : { y: mediaY }}
+          style={
+            reduceMotion
+              ? lqip
+                ? {
+                    backgroundImage: `url("${lqip}")`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }
+                : undefined
+              : {
+                  y: mediaY,
+                  ...(lqip
+                    ? {
+                        backgroundImage: `url("${lqip}")`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                      }
+                    : {}),
+                }
+          }
         >
           <m.div
             className="absolute inset-0"
@@ -54,11 +79,18 @@ export function DestinationHero({
             transition={{ duration: 1.5, ease: EASE }}
           >
             <picture className="absolute inset-0 block size-full">
-              <source media="(min-width: 640px)" srcSet={desktopImageUrl} />
+              <source
+                media="(min-width: 640px)"
+                srcSet={desktopImageSrcSet ?? desktopImageUrl ?? undefined}
+                sizes="100vw"
+              />
               <img
-                src={mobileImageUrl ?? desktopImageUrl}
+                src={mobileImageUrl ?? desktopImageUrl ?? undefined}
+                srcSet={mobileImageSrcSet ?? undefined}
+                sizes="100vw"
                 alt={imageAlt}
                 fetchPriority="high"
+                decoding="async"
                 className="size-full object-cover"
               />
             </picture>
