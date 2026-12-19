@@ -135,7 +135,6 @@ export default async function DestinationsPage() {
                   src={localHostImageUrl}
                   alt="Praneeth, your local host in Sri Lanka"
                   leftCaption="Praneeth"
-                  rightCaption="LOCAL HOST"
                   showTopAccent={false}
                   className="max-w-[340px]"
                 />
