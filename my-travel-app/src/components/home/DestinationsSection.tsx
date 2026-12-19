@@ -42,6 +42,7 @@ export function DestinationsSection({ destinations }: DestinationsSectionProps) 
           note="Four regions across the dry zone, central hills, and southern coast."
           ctaLabel="Browse all Destinations"
           ctaHref="/destinations"
+          centerOnMobile
         />
       </div>
       <LotusPageBreaker />
