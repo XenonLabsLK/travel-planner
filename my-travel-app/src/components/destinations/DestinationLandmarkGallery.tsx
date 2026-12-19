@@ -1,7 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import { m, useReducedMotion } from "motion/react";
+import {
+  EASE,
+  Reveal,
+  Reveal3D,
+  RevealBlur,
+} from "@/components/motion/primitives";
 import styles from "./DestinationLandmarkGallery.module.css";
 
 export type DestinationLandmark = {
@@ -55,7 +67,16 @@ export function DestinationLandmarkGallery({
   const [outgoingLandmark, setOutgoingLandmark] =
     useState<DestinationLandmark | null>(null);
   const landmarkTabsRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<{
+    x: number;
+    y: number;
+    pointerId: number;
+    active: boolean;
+  } | null>(null);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const activeLandmark = visibleLandmarks[activeIndex];
+  const reduceMotion = useReducedMotion();
   const sideLandmarks = visibleLandmarks
     .map((landmark, index) => ({ landmark, index }))
     .filter(({ index }) => index !== activeIndex);
@@ -108,16 +129,79 @@ export function DestinationLandmarkGallery({
     }
   }
 
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (visibleLandmarks.length < 2) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    swipeRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      pointerId: event.pointerId,
+      active: false,
+    };
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== event.pointerId) return;
+
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+
+    if (!swipe.active) {
+      // Only take over once the gesture is clearly horizontal so vertical
+      // page scrolling keeps working on touch screens.
+      if (Math.abs(dx) < 10 || Math.abs(dx) <= Math.abs(dy)) return;
+      swipe.active = true;
+      setDragging(true);
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture is best-effort (e.g. synthetic events).
+      }
+    }
+
+    setDragOffset(Math.max(-56, Math.min(56, dx * 0.35)));
+  }
+
+  function handlePointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== event.pointerId) return;
+
+    swipeRef.current = null;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    setDragging(false);
+    setDragOffset(0);
+
+    if (!swipe.active) return;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+
+    const step = dx < 0 ? 1 : -1;
+    selectLandmark(
+      (activeIndex + step + visibleLandmarks.length) % visibleLandmarks.length,
+    );
+  }
+
+  function handlePointerCancel() {
+    swipeRef.current = null;
+    setDragging(false);
+    setDragOffset(0);
+  }
+
   return (
     <section aria-labelledby="landmarks-heading" className="mt-8 sm:mt-10">
-      <h2
-        id="landmarks-heading"
-        className="font-serif text-3xl leading-tight font-normal sm:text-[42px]"
-        style={{ fontVariationSettings: '"opsz" 42' }}
-      >
-          Postcards from the Road
-      </h2>
+      <RevealBlur>
+        <h2
+          id="landmarks-heading"
+          className="font-serif text-3xl leading-tight font-normal sm:text-[42px]"
+          style={{ fontVariationSettings: '"opsz" 42' }}
+        >
+            Postcards from the Road
+        </h2>
+      </RevealBlur>
 
+      <Reveal>
       {visibleLandmarks.length > 1 ? (
         <div className="mt-5 flex items-center justify-between gap-3 md:hidden">
           <button
@@ -129,11 +213,11 @@ export function DestinationLandmarkGallery({
               )
             }
             aria-label="Previous landmark"
-            className="grid size-10 shrink-0 place-items-center rounded-full border border-forest/20 text-forest transition-colors hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            className={`${styles.control} grid size-10 shrink-0 place-items-center rounded-full border border-forest/20 text-forest transition-colors hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber`}
           >
             <svg
               aria-hidden="true"
-              className="size-5"
+              className={`size-5 ${styles.nudgeLeft}`}
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -161,11 +245,11 @@ export function DestinationLandmarkGallery({
               selectLandmark((activeIndex + 1) % visibleLandmarks.length)
             }
             aria-label="Next landmark"
-            className="grid size-10 shrink-0 place-items-center rounded-full border border-forest/20 text-forest transition-colors hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            className={`${styles.control} grid size-10 shrink-0 place-items-center rounded-full border border-forest/20 text-forest transition-colors hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber`}
           >
             <svg
               aria-hidden="true"
-              className="size-5"
+              className={`size-5 ${styles.nudgeRight}`}
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -214,8 +298,9 @@ export function DestinationLandmarkGallery({
           </button>
         ))}
       </div>
+      </Reveal>
 
-      <div
+      <Reveal3D
         className={`mt-4 grid gap-3 ${
           firstSideLandmark
             ? sideLandmarks.length === 4
@@ -224,27 +309,58 @@ export function DestinationLandmarkGallery({
             : ""
         }`}
       >
-        <div className="relative aspect-[1.6] min-h-0 overflow-hidden rounded-lg bg-[#efeade] md:aspect-auto">
-          {outgoingLandmark?.imageUrl ? (
-            <Image
-              key={outgoingLandmark.id}
-              src={outgoingLandmark.imageUrl}
-              alt=""
-              fill
-              sizes="(max-width: 768px) 100vw, 780px"
-              className={styles.imageExit}
-            />
-          ) : null}
-          {activeLandmark.imageUrl ? (
-            <Image
-              key={activeLandmark.id}
-              src={activeLandmark.imageUrl}
-              alt={activeLandmark.alt}
-              fill
-              sizes="(max-width: 768px) 100vw, 780px"
-              className={styles.imageEnter}
-            />
-          ) : null}
+        <div
+          className={`relative aspect-[1.6] min-h-0 touch-pan-y overflow-hidden rounded-lg bg-[#efeade] select-none md:aspect-auto ${
+            visibleLandmarks.length > 1
+              ? dragging
+                ? "cursor-grabbing"
+                : "md:cursor-grab"
+              : ""
+          }`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerCancel}
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              transform: `translate3d(${dragOffset}px, 0, 0) scale(${
+                1 - Math.abs(dragOffset) / 2400
+              })`,
+              filter:
+                dragOffset === 0
+                  ? undefined
+                  : `blur(${(Math.abs(dragOffset) / 48).toFixed(2)}px)`,
+              transition: dragging
+                ? "none"
+                : "transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1), filter 280ms cubic-bezier(0.2, 0.75, 0.25, 1)",
+              willChange: "transform, filter",
+            }}
+          >
+            {outgoingLandmark?.imageUrl ? (
+              <Image
+                key={outgoingLandmark.id}
+                src={outgoingLandmark.imageUrl}
+                alt=""
+                fill
+                draggable={false}
+                sizes="(max-width: 768px) 100vw, 780px"
+                className={styles.imageExit}
+              />
+            ) : null}
+            {activeLandmark.imageUrl ? (
+              <Image
+                key={activeLandmark.id}
+                src={activeLandmark.imageUrl}
+                alt={activeLandmark.alt}
+                fill
+                draggable={false}
+                sizes="(max-width: 768px) 100vw, 780px"
+                className={styles.imageEnter}
+              />
+            ) : null}
+          </div>
         </div>
         {firstSideLandmark ? (
           <div
@@ -305,18 +421,25 @@ export function DestinationLandmarkGallery({
             )}
           </div>
         ) : null}
-      </div>
+      </Reveal3D>
 
-      <h3
-        className={`mt-4 font-serif text-2xl font-normal sm:text-3xl ${
-          visibleLandmarks.length > 1 ? "hidden md:block" : ""
-        }`}
+      <m.div
+        key={activeLandmark.id}
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE }}
       >
-        {activeLandmark.title}
-      </h3>
-      <p className="mt-3 w-full font-sans text-base leading-7 text-forest/75 sm:text-lg sm:leading-[1.6]">
-        {activeLandmark.description}
-      </p>
+        <h3
+          className={`mt-4 font-serif text-2xl font-normal sm:text-3xl ${
+            visibleLandmarks.length > 1 ? "hidden md:block" : ""
+          }`}
+        >
+          {activeLandmark.title}
+        </h3>
+        <p className="mt-3 w-full font-sans text-base leading-7 text-forest/75 sm:text-lg sm:leading-[1.6]">
+          {activeLandmark.description}
+        </p>
+      </m.div>
     </section>
   );
 }
