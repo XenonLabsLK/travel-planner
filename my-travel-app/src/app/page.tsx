@@ -108,7 +108,7 @@ export default async function HomePage() {
       />
       <Header />
       <main>
-        <HeroSection />
+        <HeroSection images={planJourneyImages?.heroImages} />
         <GuideSection data={guideData} overallRatings={overallRatings} />
         <DestinationsSection destinations={destinations} />
         <PrivateToursSection tours={tours} />

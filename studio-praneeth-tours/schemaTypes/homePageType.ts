@@ -50,6 +50,37 @@ export const homePageType = defineType({
       validation: (rule) => rule.unique().max(3).error('Choose no more than three blog posts.'),
     }),
     defineField({
+      name: 'hero',
+      title: 'Home Hero Section',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'galleryImages',
+          title: 'Hero Background Images',
+          description:
+            'Add up to four photos for the home page hero. They crossfade as full-screen backgrounds, and the four-line indicator in the bottom-right corner shows which one is active.',
+          type: 'array',
+          of: [
+            defineArrayMember({
+              type: 'image',
+              options: {hotspot: true},
+              fields: [
+                defineField({
+                  name: 'alt',
+                  title: 'Alt Text',
+                  type: 'string',
+                  validation: (rule) => rule.required().min(8).max(125),
+                }),
+              ],
+              preview: {select: {title: 'alt', media: 'asset'}},
+            }),
+          ],
+          validation: (rule) =>
+            rule.max(4).error('Choose no more than four hero images.'),
+        }),
+      ],
+    }),
+    defineField({
       name: 'guide',
       title: 'Guide Section',
       type: 'object',

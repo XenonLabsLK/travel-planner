@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { m } from "motion/react";
 import { Container } from "@/components/ui/Container";
-import { Reveal } from "@/components/motion/primitives";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 import { useMobileCardStack } from "@/components/tours/useMobileCardStack";
 import { Reveal3D } from "@/components/motion/primitives";
