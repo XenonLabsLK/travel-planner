@@ -11,6 +11,12 @@ interface ArchPhotoFrameProps {
   frameClassName?: string;
   align?: "center" | "right";
   className?: string;
+  /** Load with the page instead of lazily (use for above-the-fold heroes). */
+  priority?: boolean;
+  /** Rendered sizes hint for the responsive image. */
+  sizes?: string;
+  /** Skip Next's optimizer when the source is already optimized (e.g. Sanity CDN). */
+  unoptimized?: boolean;
 }
 
 export function ArchPhotoFrame({
@@ -24,6 +30,9 @@ export function ArchPhotoFrame({
   frameClassName = "border border-border/70",
   align = "center",
   className = "",
+  priority = false,
+  sizes = "(max-width: 768px) 90vw, 420px",
+  unoptimized = false,
 }: ArchPhotoFrameProps) {
   return (
     <div
@@ -49,7 +58,9 @@ export function ArchPhotoFrame({
           src={src}
           alt={alt}
           fill
-          sizes="(max-width: 768px) 90vw, 420px"
+          priority={priority}
+          sizes={sizes}
+          unoptimized={unoptimized}
           className="object-cover object-top"
         />
       </div>
