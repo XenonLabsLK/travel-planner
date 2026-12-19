@@ -100,11 +100,13 @@ export default async function DestinationsPage() {
     1920,
     1080,
   );
-  const heroImageUrl = getDestinationImageUrl(landingPage?.heroImage, 900, 1100);
+  // Requested at the size the hero actually displays (~394px wide on desktop,
+  // ~284px on mobile at 0.72 scale), with headroom for 2x screens.
+  const heroImageUrl = getDestinationImageUrl(landingPage?.heroImage, 800, 978);
   const secondaryHeroImageUrl = getDestinationImageUrl(
     landingPage?.secondaryHeroImage,
-    500,
-    500,
+    420,
+    420,
   );
   const localHostImageUrl = guideSection?.portraitUrl ?? null;
 
@@ -115,7 +117,7 @@ export default async function DestinationsPage() {
         <Reveal>
           <section
             aria-labelledby="destinations-hero-heading"
-            className="relative min-h-screen overflow-hidden bg-forest text-white"
+            className="relative min-h-[100svh] overflow-hidden bg-forest text-white"
           >
             {heroBackgroundImageUrl ? (
               <div className="hero-media-zoom absolute inset-0">
@@ -134,35 +136,50 @@ export default async function DestinationsPage() {
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/10"
             />
-            <Container className="relative z-10 grid min-h-screen items-center gap-8 pt-36 pb-12 sm:pt-40 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:pt-28">
-              <div className="max-w-xl">
+            <Container className="relative z-10 grid min-h-[100svh] items-end gap-8 pt-36 pb-10 sm:pt-40 sm:pb-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10 lg:pt-28 lg:pb-20">
+              <div className="max-w-xl -translate-y-4 sm:-translate-y-10 lg:translate-y-0">
                 <h1
                   id="destinations-hero-heading"
-                  className="font-serif text-[clamp(2.75rem,7vw,5.25rem)] leading-[1.02] font-medium tracking-[-0.025em]"
+                  className="font-[family-name:var(--font-cinzel-decorative)] text-[34px] leading-[1.12] font-[600] tracking-[1px] sm:text-5xl lg:text-[56px]"
                 >
                   {destinationsPageCopy.title}
                 </h1>
                 <p className="mt-5 max-w-xl font-sans text-base leading-7 text-white/85 sm:text-lg sm:leading-8">
                   {destinationsPageCopy.introduction}
                 </p>
+
+                {/* Scroll cue (same as the home hero) */}
+                <div
+                  aria-hidden="true"
+                  className="mt-8 hidden flex-col items-start gap-2 text-white/70 lg:flex"
+                >
+                  <span className="font-sans text-[10px] font-semibold tracking-[0.3em] uppercase">
+                    Scroll
+                  </span>
+                  <span className="hero-scroll-drip h-10 w-px bg-white/25" />
+                </div>
               </div>
-              <div className="relative flex min-h-[390px] w-full max-w-[560px] items-center justify-center sm:min-h-[500px] lg:min-h-[590px] lg:justify-self-end">
+              <div className="relative flex min-h-[390px] w-full max-w-[560px] origin-bottom scale-[0.79] items-end justify-center sm:min-h-[500px] sm:scale-100 sm:justify-self-end lg:min-h-[590px]">
                 {heroImageUrl ? (
                   <ArchPhotoFrame
                     src={heroImageUrl}
                     alt={landingPage?.heroImage?.alt ?? ""}
                     showTopAccent={false}
                     align="right"
-                    className="w-[40%] max-w-[240px]"
-                    frameClassName="border-[5px] border-background shadow-2xl"
+                    priority
+                    unoptimized
+                    sizes="(max-width: 639px) 40vw, 400px"
+                    className="mb-10 w-[40%] max-w-[240px] sm:mb-12 lg:mb-16"
+                    frameClassName="border border-background shadow-2xl"
                   />
                 ) : null}
                 {secondaryHeroImageUrl ? (
-                  <div className="absolute bottom-2 left-0 z-20 h-40 w-40 overflow-hidden rounded-2xl border-4 border-background shadow-xl sm:bottom-5 sm:left-[4%] sm:h-52 sm:w-52">
+                  <div className="absolute bottom-0 left-0 z-20 h-40 w-40 overflow-hidden rounded-2xl border border-background shadow-xl sm:left-[4%] sm:h-52 sm:w-52">
                     <Image
                       src={secondaryHeroImageUrl}
                       alt={landingPage?.secondaryHeroImage?.alt ?? ""}
                       fill
+                      unoptimized
                       sizes="(max-width: 640px) 160px, 208px"
                       className="object-cover"
                     />

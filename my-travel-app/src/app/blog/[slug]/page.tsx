@@ -74,8 +74,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     heroImages: post.heroImages,
     destinationImage: post.relatedDestination?.image,
   });
-  const heroImage = heroImages[0] ?? null;
-  const heroImageUrl = heroImage?.assetData?.url;
+  const heroImageUrl = heroImages[0]?.assetData?.url;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -110,7 +109,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       />
       <Header />
       <main className="min-w-0 w-full bg-background text-forest">
-        {heroImage ? (
+        {heroImages.length > 0 ? (
           <section aria-labelledby="blog-post-heading">
             <div className="relative flex min-h-[100svh] w-full items-end overflow-hidden bg-forest">
               <BlogHeroSlideshow images={heroImages} />

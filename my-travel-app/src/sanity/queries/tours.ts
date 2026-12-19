@@ -44,7 +44,7 @@ const tourFields = `
   )
 `;
 
-export const toursLandingPageQuery = `
+const toursLandingPageQuery = `
   *[
     _type == "toursLandingPage" &&
     _id == "toursLandingPage"
@@ -150,7 +150,7 @@ const homeTourFields = `
   }
 `;
 
-export const homeToursQuery = `
+const homeToursQuery = `
   coalesce(
     array::compact(*[_type == "homePage"][0].featuredTours[]->{${homeTourFields}})[0...7],
     array::compact(*[_type == "toursLandingPage" && _id == "toursLandingPage"][0].tours[]->{${homeTourFields}})[0...7],
