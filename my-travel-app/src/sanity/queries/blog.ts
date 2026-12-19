@@ -32,17 +32,11 @@ export type BlogPostCard = {
   } | null;
 };
 
-export type BlogDestinationMedia = {
-  image?: SanityImageValue | null;
-  activitiesFeatureImage?: SanityImageValue | null;
-  landmarkImages?: Array<{ image?: SanityImageValue | null } | null> | null;
-};
-
 export type BlogPostDetail = BlogPostCard & {
   body: BlogPortableBlock[];
   seo?: { title?: string | null; description?: string | null } | null;
   relatedTour?: { title: string; slug: string } | null;
-  destinationImages?: BlogDestinationMedia | null;
+  heroImages?: Array<SanityImageValue | null> | null;
 };
 
 const imageFields = `
@@ -133,13 +127,7 @@ export function getBlogPostBySlug(slug: string): Promise<BlogPostDetail | null> 
         body,
         seo,
         "relatedTour": relatedTour->{"slug": slug.current, title},
-        "destinationImages": relatedDestination->{
-          "image": image { ${imageFields}, "alt": coalesce(alt, ^.title) },
-          "activitiesFeatureImage": activitiesFeatureImage { ${imageFields}, "alt": coalesce(alt, ^.title) },
-          "landmarkImages": landmarks[defined(image.asset)]{
-            "image": image { ${imageFields}, "alt": coalesce(alt, ^.title) }
-          }
-        }
+        "heroImages": heroImages[]{ ${imageFields}, "alt": coalesce(alt, ^.title) }
       }`,
       { slug },
       blogFetchOptions,
