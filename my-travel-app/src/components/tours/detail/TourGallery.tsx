@@ -152,7 +152,7 @@ export function TourGallery({ images }: { images: SanityImageValue[] }) {
               </span>
             </span>
             {image.alt ? (
-              <span className="mt-2 block truncate font-handwriting text-base leading-none text-forest/60">
+              <span className="mt-2 block truncate font-handwriting text-base leading-none text-forest">
                 {image.alt}
               </span>
             ) : null}
