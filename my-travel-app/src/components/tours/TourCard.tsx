@@ -7,7 +7,7 @@ import { toursPageCopy } from "@/data/toursPage";
 import type { TourCardData, TourReviewRatingData } from "@/sanity/queries/tours";
 import { SanityImageFrame } from "@/components/tours/SanityImageFrame";
 
-export type TourCardVariant = "overlay" | "panel" | "poster";
+type TourCardVariant = "overlay" | "panel" | "poster";
 
 type TourCardProps = {
   tour: TourCardData;
@@ -45,7 +45,7 @@ function RatingPills({ ratings }: { ratings: DisplayedRating[] }) {
             alt={`${source} logo`}
             width={source === "Google" ? 42 : 16}
             height={16}
-            unoptimized
+            unoptimized={source === "Tripadvisor"}
           />
         </a>
       ))}
@@ -167,7 +167,7 @@ export function TourCard({ tour, variant = "overlay" }: TourCardProps) {
   return (
     <article
       ref={cardRef}
-      className={`group/card relative flex h-full flex-col overflow-hidden rounded-[24px] shadow-[0_18px_32px_-16px_rgba(35,49,40,0.18)] transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_24px_40px_-18px_rgba(35,49,40,0.28)] active:scale-[0.995] sm:rounded-[30px] ${
+      className={`group/card relative flex h-full flex-col overflow-hidden rounded-[24px] shadow-[0_18px_32px_-16px_rgba(35,49,40,0.18)] transition-[box-shadow,transform] duration-500 hover:shadow-[0_24px_40px_-18px_rgba(35,49,40,0.28)] active:scale-[0.995] sm:rounded-[30px] ${
         touchActive ? "is-touch-active" : ""
       }`}
     >

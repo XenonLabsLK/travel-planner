@@ -136,7 +136,6 @@ function ChannelButton({
           alt=""
           width={logoWidth}
           height={logoHeight}
-          unoptimized
           className={logoClassName}
         />
       </span>

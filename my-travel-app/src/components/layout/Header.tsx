@@ -82,9 +82,9 @@ export default function Header() {
   };
 
   const pillTone = mobileMenuOpen
-    ? "border-border/80 bg-background/95 shadow-[var(--shadow-card)]"
+    ? "border-border/80 bg-white/85 shadow-[var(--shadow-card)]"
     : isScrolled
-      ? "border-border/80 bg-background/95 shadow-[var(--shadow-card)]"
+      ? "border-border/80 bg-white/85 shadow-[var(--shadow-card)]"
       : "border-white/40 bg-white/85 shadow-none";
 
   return (

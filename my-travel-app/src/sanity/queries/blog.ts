@@ -36,6 +36,7 @@ export type BlogPostDetail = BlogPostCard & {
   body: BlogPortableBlock[];
   seo?: { title?: string | null; description?: string | null } | null;
   relatedTour?: { title: string; slug: string } | null;
+  heroImages?: Array<SanityImageValue | null> | null;
 };
 
 const imageFields = `
@@ -125,7 +126,8 @@ export function getBlogPostBySlug(slug: string): Promise<BlogPostDetail | null> 
         ${blogCardFields},
         body,
         seo,
-        "relatedTour": relatedTour->{"slug": slug.current, title}
+        "relatedTour": relatedTour->{"slug": slug.current, title},
+        "heroImages": heroImages[]{ ${imageFields}, "alt": coalesce(alt, ^.title) }
       }`,
       { slug },
       blogFetchOptions,

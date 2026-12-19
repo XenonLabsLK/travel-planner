@@ -70,7 +70,6 @@ export function PrivateToursCarousel({ tours }: PrivateToursCarouselProps) {
                   src={prevImg}
                   alt={prevTour.image?.alt || prevTour.title}
                   fill
-                  unoptimized
                   sizes="200px"
                   className="object-cover transition-all duration-700 ease-out group-hover:scale-105"
                 />
@@ -227,7 +226,6 @@ export function PrivateToursCarousel({ tours }: PrivateToursCarouselProps) {
                   src={nextImg}
                   alt={nextTour.image?.alt || nextTour.title}
                   fill
-                  unoptimized
                   sizes="200px"
                   className="object-cover transition-all duration-700 ease-out group-hover:scale-105"
                 />
@@ -280,7 +278,6 @@ function CenterImageLayer({
         src={src}
         alt={alt}
         fill
-        unoptimized
         loading="eager"
         sizes="(max-width: 768px) 85vw, 360px"
         className="object-cover"

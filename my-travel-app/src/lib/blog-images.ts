@@ -16,3 +16,32 @@ export function resolveBlogImage(params: {
   }
   return null;
 }
+
+/**
+ * Hero imagery for a blog post: the hero images uploaded in Sanity for the
+ * slideshow, deduped by asset and capped at four. Without uploads it falls
+ * back to the related destination's single feature image (no slideshow).
+ */
+export function resolveBlogHeroImages(params: {
+  heroImages?: Array<SanityImageValue | null> | null;
+  destinationImage?: SanityImageValue | null;
+}): SanityImageValue[] {
+  const uploaded = params.heroImages ?? [];
+  const candidates = uploaded.some((image) => image?.asset)
+    ? uploaded
+    : [params.destinationImage];
+
+  const seen = new Set<string>();
+  const images: SanityImageValue[] = [];
+
+  for (const image of candidates) {
+    if (!image?.asset) continue;
+    const id = image.asset._ref;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    images.push(image);
+    if (images.length === 4) break;
+  }
+
+  return images;
+}

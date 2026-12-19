@@ -41,13 +41,14 @@ export function useMobileCardStack(refreshKey: unknown) {
 
     const reset = () => {
       getInners().forEach((inner) => {
-        inner.style.transform = "";
+        if (inner.style.transform !== "") inner.style.transform = "";
       });
     };
 
     let frame = 0;
     let isVisible = false;
     let offsets: number[] = [];
+    let active = false;
 
     // Measure document-space offsets only when layout changes (never per frame).
     const measure = () => {
@@ -58,11 +59,7 @@ export function useMobileCardStack(refreshKey: unknown) {
 
     const update = () => {
       frame = 0;
-
-      if (!query.matches || !isVisible) {
-        reset();
-        return;
-      }
+      if (!active || !isVisible) return;
 
       if (!offsets.length) measure();
       const inners = getInners();
@@ -84,46 +81,76 @@ export function useMobileCardStack(refreshKey: unknown) {
           if (offsets[next] - scrollY <= STICKY_TOP + 2) depth += 1;
         }
 
-        inner.style.transform =
+        const nextTransform =
           depth === 0
             ? ""
             : `translateY(${-depth * LIFT}px) scale(${1 - depth * SCALE_STEP})`;
+        if (inner.style.transform !== nextTransform) {
+          inner.style.transform = nextTransform;
+        }
       });
     };
 
     const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
+      if (!active || !isVisible || frame) return;
+      frame = window.requestAnimationFrame(update);
     };
 
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    let resizeObserver: ResizeObserver | null = null;
+    let visibilityObserver: IntersectionObserver | null = null;
 
-    // Re-measure cached offsets whenever the list's layout changes.
-    const resizeObserver = new ResizeObserver(() => {
-      offsets = [];
-      schedule();
-    });
-    resizeObserver.observe(list);
-
-    // Only do the per-frame work while the list is on (or near) screen.
-    const visibilityObserver = new IntersectionObserver(
-      (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? false;
-        if (isVisible) schedule();
-        else reset();
-      },
-      { rootMargin: "200px 0px" },
-    );
-    visibilityObserver.observe(list);
-
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      resizeObserver.disconnect();
-      visibilityObserver.disconnect();
+    const stop = () => {
+      active = false;
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      resizeObserver?.disconnect();
+      resizeObserver = null;
+      visibilityObserver?.disconnect();
+      visibilityObserver = null;
       reset();
+    };
+
+    const start = () => {
+      if (active) return;
+      active = true;
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      // Re-measure cached offsets whenever the list's layout changes.
+      resizeObserver = new ResizeObserver(() => {
+        offsets = [];
+        schedule();
+      });
+      resizeObserver.observe(list);
+
+      // Only do the per-frame work while the list is on (or near) screen.
+      visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0]?.isIntersecting ?? false;
+          if (isVisible) schedule();
+          else reset();
+        },
+        { rootMargin: "200px 0px" },
+      );
+      visibilityObserver.observe(list);
+      schedule();
+    };
+
+    const handleQueryChange = () => {
+      if (query.matches) start();
+      else stop();
+    };
+
+    handleQueryChange();
+    query.addEventListener("change", handleQueryChange);
+
+    return () => {
+      query.removeEventListener("change", handleQueryChange);
+      stop();
     };
   }, [refreshKey]);
 
