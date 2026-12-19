@@ -1,11 +1,51 @@
-import { ReviewRowCarousel } from "@/components/tours/detail/ReviewRowCarousel";
-import { ReviewStack } from "@/components/tours/detail/ReviewStack";
+"use client";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { EASE } from "@/components/motion/primitives";
 import type { TourReviewRatingData } from "@/sanity/queries/tours";
 import type { TourTestimonial } from "@/sanity/queries/tourDetail";
 
 const sans = "font-[family-name:var(--font-dm-sans)]";
+const dateFormatter = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
+});
 
-function ReviewPlatformLogo({ source }: { source: "Google" | "Tripadvisor" }) {
+function reviewerInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+function reviewDate(review: TourTestimonial) {
+  if (review.experienceDate) {
+    return `Visited ${dateFormatter.format(
+      new Date(`${review.experienceDate}T00:00:00`),
+    )}`;
+  }
+  if (review.reviewDate) {
+    return `Reviewed ${dateFormatter.format(
+      new Date(`${review.reviewDate}T00:00:00`),
+    )}`;
+  }
+  return null;
+}
+
+function platformOf(source: string): "Google" | "Tripadvisor" {
+  return source?.trim().toLowerCase() === "tripadvisor"
+    ? "Tripadvisor"
+    : "Google";
+}
+
+function ReviewPlatformLogo({
+  source,
+}: {
+  source: "Google" | "Tripadvisor";
+}) {
   if (source === "Google") {
     return (
       <svg className="size-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -30,7 +70,7 @@ function ReviewPlatformLogo({ source }: { source: "Google" | "Tripadvisor" }) {
   }
 
   return (
-    <svg className="size-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="size-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="12" fill="#34E0A1" />
       <path
         fill="#233128"
@@ -40,7 +80,7 @@ function ReviewPlatformLogo({ source }: { source: "Google" | "Tripadvisor" }) {
   );
 }
 
-function RatingBadge({
+function RatingMeta({
   source,
   rating,
 }: {
@@ -53,63 +93,42 @@ function RatingBadge({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${rating.value.toFixed(1)} out of 5 on ${source} as of ${rating.asOf}. Opens ${source} reviews.`}
-      className="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-2.5 shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+      className="inline-flex items-center gap-2.5 rounded-full border border-border bg-white px-3.5 py-2 transition-colors hover:border-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
     >
       <ReviewPlatformLogo source={source} />
-      <span>
-        <span className="flex items-center gap-2">
-          <span className={`${sans} text-sm font-bold text-forest`}>
-            {rating.value.toFixed(1)}
-          </span>
-          <span className="text-amber" aria-hidden="true">
-            ★★★★★
-          </span>
+      <span className="flex items-baseline gap-1.5">
+        <span className={`${sans} text-sm font-bold text-forest`}>
+          {rating.value.toFixed(1)}
         </span>
-        <span className={`block ${sans} text-[11px] text-forest/60`}>
-          {source} reviews
+        <span className="text-[10px] text-amber" aria-hidden="true">
+          ★★★★★
         </span>
+        <span className={`${sans} text-[11px] text-forest/55`}>{source}</span>
       </span>
     </a>
   );
 }
 
-function MobileRatingCard({
-  source,
-  rating,
-}: {
-  source: "Google" | "Tripadvisor";
-  rating: TourReviewRatingData;
-}) {
+function SourceMeta({ review }: { review: TourTestimonial }) {
+  const date = reviewDate(review);
   return (
-    <a
-      href={rating.sourceUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${rating.value.toFixed(1)} out of 5 on ${source} as of ${rating.asOf}. Opens ${source} reviews.`}
-      className="group relative w-[148px] max-w-[calc((100%-0.625rem)/2)] min-w-0 flex-none overflow-hidden rounded-2xl border border-[#E9E3D6] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-    >
-      <div className="relative flex items-center gap-1.5 bg-white/95 px-2 py-2">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-background ring-1 ring-[#E9E3D6]">
-          <ReviewPlatformLogo source={source} />
-        </span>
-        <span className="min-w-0">
-          <span className="flex items-baseline gap-1.5">
-            <span className={`${sans} text-base leading-none font-bold text-forest`}>
-              {rating.value.toFixed(1)}
-            </span>
-            <span
-              aria-hidden="true"
-              className="text-[9px] tracking-[0.05em] text-amber"
-            >
-              ★★★★★
-            </span>
-          </span>
-          <span className={`mt-0.5 block truncate ${sans} text-[8px] leading-tight text-forest/60`}>
-            {source} reviews
-          </span>
-        </span>
-      </div>
-    </a>
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <ReviewPlatformLogo source={platformOf(review.source)} />
+      {date ? (
+        <span className={`${sans} text-[11px] text-forest/55`}>{date}</span>
+      ) : null}
+      {review.sourceUrl ? (
+        <a
+          href={review.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${sans} inline-flex items-center gap-1 text-[11px] font-medium text-amber underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
+        >
+          Read original
+          <span aria-hidden="true">↗</span>
+        </a>
+      ) : null}
+    </span>
   );
 }
 
@@ -124,7 +143,27 @@ export function TourReviews({
   isOverall?: boolean;
   testimonials?: TourTestimonial[];
 }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  // Slide to the next reflection every 15 seconds unless paused.
+  useEffect(() => {
+    if (testimonials.length <= 1 || isPaused || reduceMotion) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % testimonials.length);
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [testimonials.length, isPaused, reduceMotion, activeIndex]);
+
   if (!google && !tripadvisor && testimonials.length === 0) return null;
+
+  const count = testimonials.length;
+  const active = testimonials[activeIndex] ?? null;
+  const step = (delta: number) => {
+    if (count === 0) return;
+    setActiveIndex((prev) => (prev + delta + count) % count);
+  };
 
   return (
     <section
@@ -133,7 +172,10 @@ export function TourReviews({
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="reviews-heading" className="font-serif text-3xl font-semibold text-forest">
+          <h2
+            id="reviews-heading"
+            className="font-serif text-3xl font-semibold text-forest"
+          >
             Traveler Reflections
           </h2>
           {google || tripadvisor ? (
@@ -144,28 +186,113 @@ export function TourReviews({
             </p>
           ) : null}
         </div>
-        <div className="hidden flex-wrap gap-3 sm:flex">
-          {google ? <RatingBadge source="Google" rating={google} /> : null}
-          {tripadvisor ? <RatingBadge source="Tripadvisor" rating={tripadvisor} /> : null}
-        </div>
+
+        {google || tripadvisor ? (
+          <div className="flex flex-wrap items-center gap-2.5">
+            {google ? <RatingMeta source="Google" rating={google} /> : null}
+            {tripadvisor ? (
+              <RatingMeta source="Tripadvisor" rating={tripadvisor} />
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      {google || tripadvisor ? (
-        <div className="section-content-gap flex items-stretch justify-center gap-2.5 sm:hidden">
-          {google ? (
-            <MobileRatingCard source="Google" rating={google} />
-          ) : null}
-          {tripadvisor ? (
-            <MobileRatingCard source="Tripadvisor" rating={tripadvisor} />
+      {active ? (
+        <div
+          className="section-content-gap border-t border-border pt-10"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={() => setIsPaused(false)}
+        >
+          {/* Reserved height keeps the section stable while quotes swap */}
+          <div className="min-h-[220px] sm:min-h-[280px]">
+            <AnimatePresence mode="wait" initial={false}>
+              <m.figure
+                key={active._key}
+                initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -16 }}
+                transition={{ duration: 0.4, ease: EASE }}
+              >
+                <blockquote className="line-clamp-5 max-w-[880px] font-serif text-[22px] leading-[1.4] text-forest sm:text-[30px] sm:leading-[1.35]">
+                  “{active.quote}”
+                </blockquote>
+
+                <figcaption className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <span
+                    aria-hidden="true"
+                    className={`grid size-9 shrink-0 place-items-center rounded-full border border-border bg-white ${sans} text-[11px] font-semibold text-forest`}
+                  >
+                    {reviewerInitials(active.reviewerName)}
+                  </span>
+                  <span className={`${sans} text-sm font-semibold text-forest`}>
+                    {active.reviewerName}
+                  </span>
+                  <span
+                    role="img"
+                    aria-label={`${active.stars} out of 5 stars`}
+                    className="text-sm leading-none tracking-[0.1em] text-amber"
+                  >
+                    {"★".repeat(active.stars)}
+                  </span>
+                  <SourceMeta review={active} />
+                </figcaption>
+              </m.figure>
+            </AnimatePresence>
+          </div>
+
+          {count > 1 ? (
+            <div className="mt-4 flex items-center justify-between gap-4 border-t border-border/60 pt-4">
+              <div className="flex items-center">
+                {testimonials.map((review, index) => {
+                  const isActive = index === activeIndex;
+                  return (
+                    <button
+                      key={review._key}
+                      type="button"
+                      onClick={() => setActiveIndex(index)}
+                      aria-label={`Show review ${index + 1} of ${count}`}
+                      aria-current={isActive ? "true" : undefined}
+                      className="group flex h-11 w-8 cursor-pointer items-center justify-center"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all ${
+                          isActive
+                            ? "w-6 bg-[#E8832A]"
+                            : "w-2 bg-text/25 group-hover:bg-text/45"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  aria-label="Previous review"
+                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-border text-forest transition-colors hover:border-forest/50 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                >
+                  <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  aria-label="Next review"
+                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-border text-forest transition-colors hover:border-forest/50 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                >
+                  <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           ) : null}
         </div>
-      ) : null}
-
-      {testimonials.length > 0 ? (
-        <>
-          <ReviewStack reviews={testimonials} className="section-content-gap" />
-          <ReviewRowCarousel reviews={testimonials} className="section-content-gap" />
-        </>
       ) : null}
     </section>
   );

@@ -12,8 +12,11 @@ import { GUIDE_SECTION_QUERY } from "@/sanity/queries/arch";
 import { getHomeDestinations } from "@/sanity/queries/destinations";
 import { getHomeTours } from "@/sanity/queries/tours";
 import { getHomeReviews, getOverallRatings } from "@/sanity/queries/reviews";
+import { getHomeFeaturedBlogPosts } from "@/sanity/queries/blog";
 import { getPlanJourneyImages } from "@/sanity/queries/homePage";
 import { PlanJourneySection } from "@/components/home/LastSection";
+import { HomeBlogSection } from "@/components/home/HomeBlogSection";
+import { LotusPageBreaker } from "@/components/tours/LotusPageBreaker";
 import { Footer } from "@/components/layout/Footer";
 
 import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SITE_URL } from "@/lib/tour-utils";
@@ -55,6 +58,7 @@ export default async function HomePage() {
     destinations,
     tours,
     reviews,
+    featuredBlogPosts,
     planJourneyImages,
     overallRatings,
   ] = await Promise.all([
@@ -62,6 +66,7 @@ export default async function HomePage() {
     getHomeDestinations(),
     getHomeTours(),
     getHomeReviews(),
+    getHomeFeaturedBlogPosts(),
     getPlanJourneyImages(),
     getOverallRatings(),
   ]);
@@ -103,12 +108,18 @@ export default async function HomePage() {
       />
       <Header />
       <main>
-        <HeroSection />
+        <HeroSection images={planJourneyImages?.heroImages} />
         <GuideSection data={guideData} overallRatings={overallRatings} />
         <DestinationsSection destinations={destinations} />
         <PrivateToursSection tours={tours} />
         <WhyTravelWithPraneethSection />
         <TestimonialsSection reviews={reviews} />
+        {featuredBlogPosts.length > 0 ? (
+          <>
+            <LotusPageBreaker bare />
+            <HomeBlogSection posts={featuredBlogPosts} />
+          </>
+        ) : null}
         <PlanJourneySection
           data={planJourneyImages}
           ctaHref="/contact"
