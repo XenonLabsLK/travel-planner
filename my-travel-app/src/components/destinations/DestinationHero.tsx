@@ -70,18 +70,18 @@ export function DestinationHero({
         className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:bg-[linear-gradient(180deg,rgba(22,31,25,0.28)_0%,rgba(22,31,25,0.12)_40%,rgba(20,28,23,0.86)_100%)]"
       />
       <m.div
-        className="relative z-10 mx-auto w-full max-w-[1213px] px-5 pb-10 text-background sm:px-8 sm:pb-16 lg:pb-24"
+        className="relative z-10 mx-auto w-full max-w-[1213px] px-5 pb-28 text-background sm:px-8 sm:pb-20 lg:pb-24"
         style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
       >
         <m.p
-          className="flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-xs font-medium tracking-wide text-background/85 sm:gap-2 sm:text-base"
+          className="flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-sm font-medium tracking-wide text-background/85 sm:gap-2 sm:text-base"
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE }}
         >
           <svg
             aria-hidden="true"
-            className="size-3.5 shrink-0 sm:size-4"
+            className="size-4 shrink-0 sm:size-4"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -96,12 +96,12 @@ export function DestinationHero({
         </m.p>
         <h1
           id="destination-heading"
-          className="mt-1.5 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-xl leading-[1.15] font-bold sm:mt-2 sm:text-4xl sm:leading-[1.1] lg:text-[56px]"
+          className="mt-2 max-w-3xl font-[family-name:var(--font-cinzel-decorative)] text-3xl leading-[1.15] font-bold sm:mt-2 sm:text-4xl sm:leading-[1.1] lg:text-[56px]"
         >
           <MaskWords text={headline} delay={0.05} />
         </h1>
         <RevealBlur delay={0.22}>
-          <p className="mt-1.5 max-w-[740px] font-[family-name:var(--font-dm-sans)] text-xs leading-5 text-background/90 sm:mt-4 sm:text-lg sm:leading-7 lg:text-[20px] lg:leading-[1.5]">
+          <p className="mt-3 max-w-[740px] font-[family-name:var(--font-dm-sans)] text-base leading-6 text-background/90 sm:mt-4 sm:text-lg sm:leading-7 lg:text-[20px] lg:leading-[1.5]">
             {summary}
           </p>
         </RevealBlur>
