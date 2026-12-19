@@ -71,10 +71,8 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const url = `${SITE_URL}/blog/${post.slug}`;
   const heroImages = resolveBlogHeroImages({
-    heroImage: post.heroImage,
+    heroImages: post.heroImages,
     destinationImage: post.relatedDestination?.image,
-    activitiesFeatureImage: post.destinationImages?.activitiesFeatureImage,
-    landmarkImages: post.destinationImages?.landmarkImages,
   });
   const heroImage = heroImages[0] ?? null;
   const heroImageUrl = heroImage?.assetData?.url;
